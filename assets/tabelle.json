@@ -1,5 +1,5 @@
 {
-  "versione": 0,
+  "versione": 1,
   "labels": {
     "Feriale_Scol_Lu_Ve": "Scolastico Lun–Ven",
     "Feriale_Scol_Sab": "Scolastico Sab",
@@ -845,5 +845,11 @@
     ],
     "ultimoGiornoScuola": "2027-06-08",
     "primoGiornoScuolaSecondoSemestre": "2027-09-15"
+  },
+  "adminPin": {
+    "algo": "PBKDF2-SHA256",
+    "iter": 310000,
+    "salt": "80722b2fe8d0e29e3af53dd0ca6f7515",
+    "hash": "87c1ae54a3cd15536c93000f64262f7b721911094a93b5369e8ab781a49d8a18"
   }
 }
