@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
      così Chrome riconosce questa app e non Muse. -->
-<link rel="manifest" href="manifest.json" crossorigin="use-credentials" />
+<link rel="manifest" href="manifest.json">
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
@@ -1096,6 +1096,10 @@ function pesoOf(period, turno){
    quel Periodo: un codice senza scheda, o con la scheda solo in un
    altro Periodo, non ha niente e non si prende niente da altri
    Periodi. Festivo e Altri turni non hanno schede TG Pagani: niente.
+   PA521 non è nei PDF TG: dalla foto M.A.I.O.R. del servizio
+   comandato (Lavoro 07.00, TicketPasto 1) ha Ticket in tutti i
+   Periodi feriali, dove il suo peso è già 07:00; in Festivo non
+   c'è e non ha niente.
    Serve per la scritta piccola accanto al turno principale
    selezionato e per i contatori Ticket e Diaria in Riepilogo
    (mese, semestre, totale anno), accanto a Festivi lavorati:
@@ -1129,7 +1133,7 @@ var DIARIA_TICKET = {
     "PA115":"Ticket","PA117":"Ticket","PA121":"Diaria","PA122":"Diaria","PA126":"Ticket","PA129":"Diaria",
     "PA130":"Ticket","PA134":"Ticket","PA136":"Diaria","PA139":"Ticket","PA142":"Ticket","PA143":"Diaria",
     "PA146":"Ticket","PA151":"Ticket","PA154":"Ticket","PA158":"Ticket","PA159":"Ticket","PA160":"Diaria",
-    "PA514":"Ticket","PA515":"Ticket","PA516":"Ticket","PA522":"Ticket"
+    "PA514":"Ticket","PA515":"Ticket","PA516":"Ticket","PA521":"Ticket","PA522":"Ticket"
   },
   "Feriale_Scol_Sab": {
     "PA001":"Ticket","PA002":"Diaria","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
@@ -1147,7 +1151,7 @@ var DIARIA_TICKET = {
     "PA103":"Ticket","PA104":"Ticket","PA109":"Ticket","PA110":"Ticket","PA112":"Ticket","PA113":"Diaria",
     "PA115":"Ticket","PA118":"Ticket","PA125":"Ticket","PA126":"Ticket","PA129":"Diaria","PA130":"Ticket",
     "PA131":"Ticket","PA142":"Diaria","PA145":"Ticket","PA148":"Ticket","PA151":"Ticket","PA154":"Ticket",
-    "PA514":"Ticket","PA515":"Ticket","PA516":"Ticket","PA522":"Ticket"
+    "PA514":"Ticket","PA515":"Ticket","PA516":"Ticket","PA521":"Ticket","PA522":"Ticket"
   },
   "Feriale_No_Scol_Lu_Ve": {
     "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
@@ -1167,7 +1171,7 @@ var DIARIA_TICKET = {
     "PA108":"Diaria","PA109":"Ticket","PA110":"Diaria","PA112":"Ticket","PA113":"Diaria","PA115":"Ticket",
     "PA117":"Ticket","PA121":"Diaria","PA129":"Diaria","PA130":"Ticket","PA133":"Ticket","PA145":"Ticket",
     "PA148":"Ticket","PA149":"Ticket","PA154":"Ticket","PA157":"Ticket","PA513":"Ticket","PA514":"Ticket",
-    "PA515":"Ticket","PA516":"Ticket","PA522":"Ticket"
+    "PA515":"Ticket","PA516":"Ticket","PA521":"Ticket","PA522":"Ticket"
   },
   "Feriale_No_Scol_Sab": {
     "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
@@ -1185,7 +1189,7 @@ var DIARIA_TICKET = {
     "PA100":"Ticket","PA101":"Diaria","PA104":"Ticket","PA108":"Diaria","PA110":"Diaria","PA112":"Ticket",
     "PA113":"Diaria","PA115":"Ticket","PA117":"Ticket","PA129":"Diaria","PA130":"Ticket","PA133":"Ticket",
     "PA145":"Ticket","PA148":"Ticket","PA154":"Ticket","PA513":"Ticket","PA514":"Ticket","PA515":"Ticket",
-    "PA516":"Ticket","PA522":"Ticket"
+    "PA516":"Ticket","PA521":"Ticket","PA522":"Ticket"
   },
   "Feriale_Est_Lu_Ve": {
     "PA001":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria","PA007":"Ticket",
@@ -1203,7 +1207,7 @@ var DIARIA_TICKET = {
     "PA101":"Diaria","PA104":"Ticket","PA106":"Ticket","PA109":"Ticket","PA110":"Ticket","PA112":"Ticket",
     "PA113":"Diaria","PA115":"Ticket","PA121":"Diaria","PA122":"Diaria","PA129":"Diaria","PA130":"Ticket",
     "PA139":"Ticket","PA142":"Ticket","PA148":"Ticket","PA154":"Ticket","PA514":"Ticket","PA515":"Ticket",
-    "PA516":"Ticket","PA522":"Ticket"
+    "PA516":"Ticket","PA521":"Ticket","PA522":"Ticket"
   },
   "Feriale_Est_Sab": {
     "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
@@ -1220,7 +1224,7 @@ var DIARIA_TICKET = {
     "PA098":"Ticket","PA099":"Ticket","PA101":"Diaria","PA104":"Ticket","PA109":"Ticket","PA110":"Ticket",
     "PA112":"Ticket","PA113":"Diaria","PA115":"Ticket","PA129":"Diaria","PA130":"Ticket","PA131":"Ticket",
     "PA142":"Ticket","PA148":"Ticket","PA151":"Ticket","PA154":"Ticket","PA514":"Ticket","PA515":"Ticket",
-    "PA516":"Ticket","PA522":"Ticket"
+    "PA516":"Ticket","PA521":"Ticket","PA522":"Ticket"
   }
 };
 function diariaTicketOf(period, turno){
@@ -2992,7 +2996,7 @@ document.getElementById("btnExportTables").addEventListener("click",function(){
   /* file centrale completo, con versione sempre più alta dell'ultima
      applicata o esportata da questo telefono: anche esportando due
      volte di fila, il secondo file è più nuovo del primo. Messo al
-     posto di assets/tabelle.json, all'apertura lo trovano tutti.
+     posto di data:application/json, all'apertura lo trovano tutti.
      Solo pesi, periodi, autobus, calendario e impronta del PIN. */
   tablesExportedVersion=Math.max(tablesVersion, tablesExportedVersion)+1;
   saveTables();
@@ -3620,7 +3624,7 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   window.addEventListener("load", function () {
     try {
       navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {
-        return navigator.serviceWorker.register("sw.js");
+        return
       }).catch(function () {});
     } catch (e) {}
   });
