@@ -47,7 +47,7 @@
   .top .dld{margin:2px 0 0;font-style:italic;font-size:13px;color:var(--muted);letter-spacing:.04em}
   .top .sub{margin:6px 0 0;color:var(--muted);font-size:15px}
   /* sticky counters bar */
-  .stickybar{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:1fr 1fr 1fr}
+  .stickybar{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:1fr 1.15fr 1fr .72fr}
   .stickybar.behind{visibility:hidden}
   .stickybar .cell{padding:2px 6px;text-align:center;min-width:0}
   .stickybar .cell + .cell{border-left:1px solid var(--line)}
@@ -93,8 +93,9 @@
   .datebox .full{font-size:12px;color:var(--muted)}
   .todaybadge{margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 8px}
   .festbadge{margin-top:4px;font-size:10.5px;line-height:1.15;font-weight:800;color:var(--surface);background:var(--amber);border-radius:999px;padding:3px 6px;text-align:center;max-width:58px}
-  .fields{display:grid;grid-template-columns:1fr;gap:8px}
-  @media (min-width:640px){ .fields{grid-template-columns:1fr 1fr} }
+  .fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+  .fields>*{min-width:0}
+  @media (min-width:640px){ .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
   .flabel{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
   select,input[type="text"],input[type="search"],input[type="password"]{width:100%;font:inherit;font-size:15.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);min-height:44px}
   select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -112,9 +113,11 @@
   .strd input{width:118px;text-align:center;font-variant-numeric:tabular-nums;font-weight:800}
   /* Straordinario: minuti a mano, elenco Turno straordinario e contatore
      a parte dello straordinario da turno, uno a fianco all'altro */
-  .strdwrap{display:grid;grid-template-columns:118px minmax(160px,1fr) 92px;gap:8px;align-items:end;flex:1 1 440px;min-width:min(440px,100%)}
+  .strdwrap{display:grid;grid-template-columns:118px minmax(160px,1fr) 92px;gap:8px;align-items:start;flex:1 1 440px;min-width:min(440px,100%)}
   .strdturno,.strdcounter{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .strdturno select{width:100%}
+  /* etichette alte uguali: STRD, campo Turno straordinario e contatore
+     restano allineati */
+  .strdwrap .strdlab{min-height:36px;display:flex;align-items:flex-end;line-height:1.2}
   .strdcounter .num{display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 4px;border:2px solid var(--accent);border-radius:12px;background:var(--accent-soft);font-variant-numeric:tabular-nums}
   .clearbtn{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px;min-height:44px;margin-left:auto}
   .clearbtn:hover{color:var(--neg)}
@@ -133,6 +136,32 @@
   .bussuggest button:hover,.bussuggest button:focus{background:var(--accent-soft)}
   .bussuggest button small{color:var(--muted);font-weight:600}
   .bussuggest .more{padding:8px 14px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+  /* Un solo campo Turno / Turno straordinario: a sinistra si scrive il
+     numero (129 -> PA129 con il peso del Periodo), la freccia dentro lo
+     stesso campo apre l'elenco completo. Niente secondo quadratino. */
+  .turnowrap{min-width:0}
+  .turnofield{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--surface2);overflow:hidden;min-width:0}
+  .turnofield:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+  .turnofield input[type="text"]{flex:1;min-width:0;width:auto;border:0;background:transparent;border-radius:0;font-variant-numeric:tabular-nums;font-weight:700}
+  .turnofield input[type="text"]:focus{outline:none}
+  .turnofield input[type="text"]::placeholder{font-weight:500}
+  .turnoarrow{flex:0 0 48px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .turnoarrow svg{width:20px;height:20px;flex:none}
+  .turnoarrow:hover,.turnoarrow:focus{color:var(--accent)}
+  /* suggerimento turno: stesso aspetto grande dei suggerimenti autobus,
+     codice a sinistra e peso del Periodo a destra */
+  .turnosuggest button{font-size:19px}
+  .turnosuggest button span,.turnosuggest button small{white-space:nowrap}
+  .turnosuggest button[aria-selected="true"]{background:var(--accent-soft)}
+  .turnosuggest .more{border-top:0;font-size:14.5px;line-height:1.35;padding:10px 14px}
+  /* elenco completo nello stesso campo: si scorre dentro il riquadro */
+  .turnolist{max-height:320px;overflow-y:auto}
+  /* scritta piccola Diaria / Ticket accanto al turno selezionato */
+  .turnolabrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;min-height:21px}
+  .turnolabrow .flabel{margin-bottom:0}
+  .dtbadge{display:inline-block;font-size:12.5px;font-weight:800;line-height:1.45;color:var(--ink);background:var(--accent-soft);border:1px solid var(--accent);border-radius:999px;padding:0 9px;white-space:nowrap}
+  .strdturno .dtbadge{margin-top:4px;align-self:flex-start}
+  .witem .code small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
   .busadminlist{display:flex;gap:6px;flex-wrap:wrap;max-height:264px;overflow-y:auto;padding:2px;margin-top:10px}
   /* panels */
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin:0 0 14px}
@@ -249,7 +278,8 @@
     .top .sub{font-size:13.5px;margin-top:3px}
       .helptext{font-size:14.5px;margin-bottom:7px}
     .stickybar{padding:6px 2px;margin:9px 0;border-radius:12px}
-    .stickybar .lab{font-size:10px}
+    .stickybar .cell{padding:2px 3px}
+    .stickybar .lab{font-size:9.5px;letter-spacing:.02em}
     .stickybar .val{font-size:20px}
     nav.tabs{gap:6px;margin-bottom:10px}
     nav.tabs button{min-height:52px;font-size:15.5px;border-radius:12px;padding:6px}
@@ -286,6 +316,9 @@
     .buschip{font-size:14.5px;padding:4px 6px 4px 11px}
     .buschip button{min-height:36px;min-width:36px}
     .bussuggest button{min-height:50px;font-size:16px;padding:9px 12px}
+    .turnosuggest button{min-height:54px;font-size:16.5px;padding:9px 10px}
+    .turnoarrow{flex-basis:44px}
+    .turnolist{max-height:300px}
     .result{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:4px 14px}
     .result .num{font-size:18px}
     .result .lab{font-size:11px}
@@ -293,7 +326,9 @@
     .strd{flex-direction:column;align-items:stretch;gap:2px}
     .strdwrap .strdlab{flex:none;font-size:10.5px;letter-spacing:.02em;min-height:30px;display:flex;align-items:flex-end;line-height:1.2}
     .strd input{width:96px;min-height:47px;font-size:19px}
-    .strdturno select{min-height:47px;padding:9px 6px;font-size:15.5px}
+    .strdturno .turnofield input[type="text"]{min-height:47px;padding:9px 2px 9px 8px;font-size:15.5px}
+    .strdturno .turnofield input[type="text"]::placeholder{font-size:13.5px}
+    .strdturno .turnoarrow{flex-basis:36px}
     .strdcounter .num{min-height:47px;font-size:17px;border-radius:11px}
       .clearbtn{grid-column:1/-1;justify-self:end;margin-left:0;min-height:44px;font-size:14px;padding:8px 12px}
     .panel{padding:12px;border-radius:14px}
@@ -303,6 +338,84 @@
     .confirmbox button{min-height:50px;font-size:16px}
     .sum-simple{padding:11px 13px;font-size:15.5px;border-radius:14px}
     .sum-simple strong{font-size:17.5px}
+    h2.sec{font-size:21px}
+  }
+
+  /* Computer (da 640px in su): stessa bozza, ma compatta e
+     ridimensionabile. La larghezza segue la finestra (fluida fino
+     a 980px, poi centrata) e tasti, campi e schede sono più
+     piccoli che sul cellulare, così si vedono più giorni insieme
+     restando leggibili. Sul cellulare (sotto i 640px) non cambia
+     niente: questo blocco non si applica. */
+  @media (min-width:640px){
+    body{font-size:15px}
+    .wrap{max-width:min(980px,100%);padding:0 clamp(12px,2.5vw,24px) 36px}
+    header.top{padding:10px 0 0}
+    .top h1{font-size:30px}
+    .top .dld{font-size:12px}
+    .top .sub{font-size:13.5px;margin-top:3px}
+    .helptext{font-size:14px;margin-bottom:7px}
+    .namebox{padding:12px 14px;border-radius:14px;margin-top:10px}
+    .namebox .nlab{font-size:13px;margin-bottom:5px}
+    .opchip{min-height:40px;font-size:14.5px;padding:7px 14px}
+    .opbtns{display:flex;gap:8px;margin-top:8px}
+    .opbtns #btnOpSave{grid-column:auto;min-height:42px;font-size:15.5px}
+    .stickybar{padding:6px 4px;margin:10px 0;border-radius:12px}
+    .stickybar .lab{font-size:10.5px}
+    .stickybar .val{font-size:22px}
+    .day{scroll-margin-top:84px}
+    nav.tabs{gap:7px;margin-bottom:10px}
+    nav.tabs button{min-height:44px;font-size:15.5px;border-radius:12px;padding:7px}
+    .months{gap:7px;margin-bottom:10px}
+    .months button{min-height:46px;border-radius:12px;padding:5px 4px}
+    .months button .m{font-size:15px}
+    .months button .s{font-size:12.5px}
+    .semlabel{font-size:11px}
+    .toolbar{gap:7px;margin:4px 0 10px}
+    .toolbar .btn{flex:0 1 auto}
+    .btn{min-height:40px;font-size:14.5px;padding:8px 14px;border-radius:11px}
+    .btn.big{min-height:52px;font-size:17.5px;border-radius:13px;padding:10px}
+    .transfer{gap:9px;margin:10px 0}
+    .days{gap:7px}
+    .day{padding:10px 12px;border-radius:14px;grid-template-columns:54px 1fr;gap:5px 12px}
+    .datebox .dnum{font-size:30px}
+    .datebox .dow{font-size:12.5px}
+    .datebox .full{font-size:11.5px}
+    .todaybadge{font-size:11.5px;padding:3px 9px;margin-top:4px}
+    .fields{gap:7px}
+    .flabel{font-size:11.5px;margin-bottom:2px}
+    select,input[type="text"],input[type="search"],input[type="password"]{font-size:15px;padding:8px 10px;min-height:42px;border-radius:11px}
+    .quick{gap:7px}
+    .quick button{min-height:42px;font-size:15px;border-radius:12px;padding:8px 6px}
+    .busrow .btn{min-height:42px}
+    .buschip{font-size:14.5px;padding:4px 6px 4px 11px}
+    .buschip button{min-height:34px;min-width:34px}
+    .bussuggest button{min-height:44px;font-size:15.5px;padding:8px 12px}
+    .turnosuggest button{min-height:46px;font-size:16px}
+    .turnoarrow{flex-basis:42px}
+    .turnolist{max-height:280px}
+    .result{gap:10px}
+    .result .num{font-size:18px}
+    .result .lab{font-size:11px}
+    .strdwrap{grid-template-columns:104px minmax(150px,1fr) 84px;gap:7px;flex-basis:400px;min-width:min(400px,100%)}
+    .strdwrap .strdlab{font-size:11px;min-height:28px}
+    .strd input{width:104px;min-height:42px;font-size:18px}
+    .strdcounter .num{min-height:42px;font-size:17px;border-radius:11px}
+    .clearbtn{min-height:40px;font-size:14px;padding:8px 12px}
+    .panel{padding:12px 14px;border-radius:14px;margin-bottom:10px}
+    .panel h3{font-size:16px}
+    .confirmbox{padding:13px;border-radius:14px}
+    .confirmbox p{font-size:15px}
+    .confirmbox button{min-height:46px;font-size:15.5px}
+    .sum-simple{padding:11px 14px;font-size:15px;border-radius:14px}
+    .sum-simple strong{font-size:17px}
+    .sumgrid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px}
+    .sumcard{padding:10px 12px;border-radius:12px}
+    .sumcard h3{font-size:14.5px}
+    .sumcard dl{font-size:13.5px}
+    table.detail th,table.detail td{padding:6px 8px;font-size:13.5px}
+    .wlist{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px}
+    .witem{padding:7px 10px;border-radius:11px}
     h2.sec{font-size:21px}
   }
 </style>
@@ -342,6 +455,7 @@
     <div class="cell"><div class="lab">Saldo totale</div><div class="val" id="kpiSaldo">0:00</div></div>
     <div class="cell"><div class="lab">Media giornaliera</div><div class="val" id="kpiMedia">—</div></div>
     <div class="cell"><div class="lab">Giorni inseriti</div><div class="val" id="kpiGiorni">0 <small>/ 365</small></div></div>
+    <div class="cell" id="kpiMalattiaCell" aria-label="Giorni di malattia segnati: 0"><div class="lab">Malattia</div><div class="val" id="kpiMalattia">0</div></div>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Sezioni">
@@ -378,7 +492,7 @@
     </div>
     <div class="sumgrid" id="sumGrid"></div>
     <table class="detail" id="sumTable">
-      <thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Somma pesi</th><th>STRD</th><th>Turno str.</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media giorno</th></tr></thead>
+      <thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Ticket</th><th>Diaria</th><th>Somma pesi</th><th>STRD</th><th>Turno str.</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media giorno</th></tr></thead>
       <tbody></tbody>
     </table>
   </section>
@@ -923,6 +1037,148 @@ function pesoOf(period, turno){
   }
   return toMin(w);
 }
+/* Diaria e Ticket dai PDF TG Pagani caricati, Periodo per Periodo e
+   codice per codice: in fondo a ogni scheda c'è Diaria 9 oppure
+   TicketPasto 1. Qui ci sono solo i turni PA con la loro scheda in
+   quel Periodo: un codice senza scheda, o con la scheda solo in un
+   altro Periodo, non ha niente e non si prende niente da altri
+   Periodi. Festivo e Altri turni non hanno schede TG Pagani: niente.
+   Serve per la scritta piccola accanto al turno principale
+   selezionato e per i contatori Ticket e Diaria in Riepilogo
+   (mese, semestre, totale anno), accanto a Festivi lavorati:
+   conta solo il turno principale, con Ticket o Diaria in quel
+   Periodo. Quando lo straordinario è segnato come Turno
+   straordinario, la sua indennità accessoria Diaria/Ticket va
+   persa: non si conta nei contatori e non esce nemmeno la
+   scritta accanto al Turno straordinario (esempio: PA001 turno
+   principale Ticket 1, Turno straordinario PA129 Diaria 0).
+   Non entra in saldo, media, giorni inseriti, Malattia, STRD e
+   Totale da turno. Il festivo lavorato conta il suo turno
+   principale, se in quel Periodo dai PDF risulta Ticket o Diaria. */
+var DIARIA_TICKET = {
+  "Feriale_Scol_Lu_Ve": {
+    "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
+    "PA007":"Ticket","PA008":"Diaria","PA009":"Diaria","PA010":"Diaria","PA011":"Diaria","PA012":"Diaria",
+    "PA013":"Diaria","PA014":"Ticket","PA015":"Ticket","PA016":"Ticket","PA017":"Ticket","PA018":"Diaria",
+    "PA019":"Ticket","PA020":"Diaria","PA021":"Diaria","PA022":"Ticket","PA023":"Diaria","PA024":"Ticket",
+    "PA025":"Ticket","PA026":"Ticket","PA027":"Ticket","PA028":"Ticket","PA029":"Diaria","PA030":"Ticket",
+    "PA031":"Diaria","PA032":"Ticket","PA033":"Diaria","PA034":"Diaria","PA035":"Ticket","PA036":"Ticket",
+    "PA037":"Ticket","PA038":"Diaria","PA039":"Ticket","PA040":"Diaria","PA041":"Diaria","PA042":"Diaria",
+    "PA043":"Diaria","PA044":"Diaria","PA045":"Diaria","PA046":"Diaria","PA047":"Ticket","PA048":"Ticket",
+    "PA049":"Diaria","PA050":"Ticket","PA051":"Ticket","PA052":"Ticket","PA054":"Ticket","PA055":"Ticket",
+    "PA056":"Diaria","PA057":"Ticket","PA058":"Diaria","PA060":"Ticket","PA061":"Ticket","PA062":"Diaria",
+    "PA063":"Diaria","PA064":"Ticket","PA065":"Ticket","PA066":"Ticket","PA067":"Diaria","PA068":"Diaria",
+    "PA069":"Diaria","PA070":"Diaria","PA071":"Ticket","PA072":"Ticket","PA073":"Diaria","PA074":"Diaria",
+    "PA075":"Ticket","PA076":"Diaria","PA079":"Ticket","PA082":"Diaria","PA084":"Diaria","PA088":"Diaria",
+    "PA089":"Ticket","PA090":"Diaria","PA091":"Ticket","PA094":"Ticket","PA095":"Ticket","PA096":"Diaria",
+    "PA097":"Ticket","PA098":"Ticket","PA099":"Ticket","PA100":"Ticket","PA101":"Diaria","PA103":"Ticket",
+    "PA104":"Ticket","PA106":"Diaria","PA109":"Ticket","PA110":"Ticket","PA112":"Ticket","PA113":"Diaria",
+    "PA115":"Ticket","PA117":"Ticket","PA121":"Diaria","PA122":"Diaria","PA126":"Ticket","PA129":"Diaria",
+    "PA130":"Ticket","PA134":"Ticket","PA136":"Diaria","PA139":"Ticket","PA142":"Ticket","PA143":"Diaria",
+    "PA146":"Ticket","PA151":"Ticket","PA154":"Ticket","PA158":"Ticket","PA159":"Ticket","PA160":"Diaria",
+    "PA514":"Ticket","PA515":"Ticket","PA516":"Ticket","PA522":"Ticket"
+  },
+  "Feriale_Scol_Sab": {
+    "PA001":"Ticket","PA002":"Diaria","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
+    "PA007":"Ticket","PA008":"Diaria","PA009":"Diaria","PA010":"Diaria","PA011":"Diaria","PA013":"Diaria",
+    "PA014":"Ticket","PA015":"Ticket","PA016":"Ticket","PA018":"Diaria","PA019":"Ticket","PA020":"Diaria",
+    "PA021":"Ticket","PA022":"Diaria","PA023":"Diaria","PA024":"Ticket","PA025":"Ticket","PA026":"Ticket",
+    "PA028":"Ticket","PA029":"Diaria","PA031":"Diaria","PA032":"Ticket","PA034":"Ticket","PA035":"Ticket",
+    "PA036":"Ticket","PA037":"Ticket","PA038":"Diaria","PA041":"Ticket","PA043":"Diaria","PA044":"Diaria",
+    "PA045":"Diaria","PA046":"Diaria","PA047":"Ticket","PA048":"Ticket","PA049":"Ticket","PA051":"Ticket",
+    "PA052":"Diaria","PA053":"Diaria","PA055":"Ticket","PA056":"Diaria","PA057":"Ticket","PA058":"Ticket",
+    "PA061":"Ticket","PA062":"Diaria","PA065":"Ticket","PA067":"Diaria","PA068":"Diaria","PA069":"Diaria",
+    "PA070":"Ticket","PA071":"Ticket","PA072":"Diaria","PA073":"Diaria","PA074":"Diaria","PA076":"Diaria",
+    "PA079":"Ticket","PA084":"Diaria","PA088":"Diaria","PA090":"Ticket","PA091":"Ticket","PA094":"Ticket",
+    "PA095":"Ticket","PA096":"Diaria","PA097":"Ticket","PA098":"Ticket","PA099":"Ticket","PA101":"Diaria",
+    "PA103":"Ticket","PA104":"Ticket","PA109":"Ticket","PA110":"Ticket","PA112":"Ticket","PA113":"Diaria",
+    "PA115":"Ticket","PA118":"Ticket","PA125":"Ticket","PA126":"Ticket","PA129":"Diaria","PA130":"Ticket",
+    "PA131":"Ticket","PA142":"Diaria","PA145":"Ticket","PA148":"Ticket","PA151":"Ticket","PA154":"Ticket",
+    "PA514":"Ticket","PA515":"Ticket","PA516":"Ticket","PA522":"Ticket"
+  },
+  "Feriale_No_Scol_Lu_Ve": {
+    "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
+    "PA007":"Ticket","PA008":"Diaria","PA009":"Diaria","PA010":"Ticket","PA011":"Diaria","PA012":"Ticket",
+    "PA013":"Diaria","PA014":"Ticket","PA015":"Ticket","PA016":"Ticket","PA017":"Diaria","PA018":"Diaria",
+    "PA019":"Ticket","PA020":"Diaria","PA021":"Diaria","PA022":"Ticket","PA023":"Diaria","PA024":"Ticket",
+    "PA025":"Ticket","PA026":"Ticket","PA027":"Diaria","PA028":"Ticket","PA029":"Diaria","PA030":"Diaria",
+    "PA031":"Diaria","PA032":"Ticket","PA034":"Diaria","PA035":"Ticket","PA036":"Diaria","PA037":"Ticket",
+    "PA038":"Diaria","PA040":"Diaria","PA041":"Diaria","PA042":"Ticket","PA043":"Diaria","PA044":"Diaria",
+    "PA045":"Diaria","PA046":"Diaria","PA047":"Ticket","PA048":"Ticket","PA049":"Diaria","PA050":"Ticket",
+    "PA051":"Ticket","PA052":"Ticket","PA053":"Ticket","PA055":"Ticket","PA056":"Diaria","PA058":"Ticket",
+    "PA059":"Ticket","PA060":"Ticket","PA061":"Ticket","PA062":"Ticket","PA064":"Ticket","PA065":"Ticket",
+    "PA067":"Diaria","PA069":"Diaria","PA072":"Diaria","PA073":"Diaria","PA074":"Diaria","PA076":"Diaria",
+    "PA079":"Ticket","PA082":"Ticket","PA084":"Ticket","PA088":"Diaria","PA089":"Ticket","PA090":"Ticket",
+    "PA091":"Ticket","PA092":"Diaria","PA094":"Ticket","PA095":"Ticket","PA096":"Diaria","PA097":"Ticket",
+    "PA098":"Ticket","PA099":"Ticket","PA100":"Ticket","PA101":"Diaria","PA104":"Ticket","PA106":"Diaria",
+    "PA108":"Diaria","PA109":"Ticket","PA110":"Diaria","PA112":"Ticket","PA113":"Diaria","PA115":"Ticket",
+    "PA117":"Ticket","PA121":"Diaria","PA129":"Diaria","PA130":"Ticket","PA133":"Ticket","PA145":"Ticket",
+    "PA148":"Ticket","PA149":"Ticket","PA154":"Ticket","PA157":"Ticket","PA513":"Ticket","PA514":"Ticket",
+    "PA515":"Ticket","PA516":"Ticket","PA522":"Ticket"
+  },
+  "Feriale_No_Scol_Sab": {
+    "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
+    "PA007":"Ticket","PA008":"Diaria","PA009":"Diaria","PA010":"Ticket","PA011":"Diaria","PA012":"Ticket",
+    "PA013":"Diaria","PA014":"Ticket","PA015":"Ticket","PA016":"Ticket","PA017":"Diaria","PA018":"Diaria",
+    "PA019":"Ticket","PA020":"Diaria","PA021":"Ticket","PA022":"Ticket","PA023":"Diaria","PA024":"Ticket",
+    "PA025":"Ticket","PA026":"Ticket","PA027":"Ticket","PA028":"Ticket","PA031":"Diaria","PA032":"Ticket",
+    "PA034":"Diaria","PA035":"Ticket","PA036":"Diaria","PA037":"Ticket","PA041":"Diaria","PA043":"Diaria",
+    "PA044":"Diaria","PA045":"Diaria","PA046":"Diaria","PA047":"Ticket","PA048":"Ticket","PA049":"Diaria",
+    "PA051":"Ticket","PA052":"Ticket","PA053":"Ticket","PA055":"Ticket","PA056":"Diaria","PA058":"Ticket",
+    "PA059":"Ticket","PA061":"Ticket","PA062":"Ticket","PA065":"Ticket","PA067":"Diaria","PA069":"Diaria",
+    "PA070":"Ticket","PA072":"Diaria","PA073":"Diaria","PA074":"Diaria","PA076":"Diaria","PA079":"Ticket",
+    "PA082":"Ticket","PA084":"Ticket","PA088":"Diaria","PA090":"Ticket","PA091":"Ticket","PA092":"Diaria",
+    "PA094":"Ticket","PA095":"Ticket","PA096":"Diaria","PA097":"Ticket","PA098":"Ticket","PA099":"Ticket",
+    "PA100":"Ticket","PA101":"Diaria","PA104":"Ticket","PA108":"Diaria","PA110":"Diaria","PA112":"Ticket",
+    "PA113":"Diaria","PA115":"Ticket","PA117":"Ticket","PA129":"Diaria","PA130":"Ticket","PA133":"Ticket",
+    "PA145":"Ticket","PA148":"Ticket","PA154":"Ticket","PA513":"Ticket","PA514":"Ticket","PA515":"Ticket",
+    "PA516":"Ticket","PA522":"Ticket"
+  },
+  "Feriale_Est_Lu_Ve": {
+    "PA001":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria","PA007":"Ticket",
+    "PA008":"Diaria","PA009":"Diaria","PA010":"Ticket","PA011":"Diaria","PA013":"Diaria","PA014":"Ticket",
+    "PA015":"Ticket","PA016":"Ticket","PA018":"Diaria","PA019":"Ticket","PA020":"Diaria","PA021":"Ticket",
+    "PA022":"Diaria","PA023":"Diaria","PA024":"Ticket","PA025":"Ticket","PA026":"Ticket","PA028":"Ticket",
+    "PA029":"Diaria","PA030":"Ticket","PA031":"Diaria","PA032":"Ticket","PA035":"Ticket","PA036":"Diaria",
+    "PA037":"Ticket","PA038":"Ticket","PA039":"Ticket","PA040":"Diaria","PA041":"Ticket","PA044":"Diaria",
+    "PA045":"Diaria","PA046":"Diaria","PA047":"Ticket","PA048":"Ticket","PA049":"Diaria","PA051":"Ticket",
+    "PA052":"Diaria","PA053":"Ticket","PA054":"Ticket","PA055":"Ticket","PA056":"Diaria","PA057":"Ticket",
+    "PA058":"Diaria","PA060":"Ticket","PA061":"Ticket","PA062":"Diaria","PA065":"Ticket","PA066":"Ticket",
+    "PA067":"Diaria","PA069":"Diaria","PA071":"Ticket","PA072":"Ticket","PA073":"Diaria","PA074":"Diaria",
+    "PA079":"Ticket","PA084":"Diaria","PA088":"Diaria","PA089":"Ticket","PA090":"Ticket","PA091":"Ticket",
+    "PA094":"Ticket","PA095":"Ticket","PA096":"Diaria","PA097":"Ticket","PA098":"Ticket","PA099":"Ticket",
+    "PA101":"Diaria","PA104":"Ticket","PA106":"Ticket","PA109":"Ticket","PA110":"Ticket","PA112":"Ticket",
+    "PA113":"Diaria","PA115":"Ticket","PA121":"Diaria","PA122":"Diaria","PA129":"Diaria","PA130":"Ticket",
+    "PA139":"Ticket","PA142":"Ticket","PA148":"Ticket","PA154":"Ticket","PA514":"Ticket","PA515":"Ticket",
+    "PA516":"Ticket","PA522":"Ticket"
+  },
+  "Feriale_Est_Sab": {
+    "PA001":"Ticket","PA002":"Ticket","PA003":"Ticket","PA004":"Diaria","PA005":"Ticket","PA006":"Diaria",
+    "PA007":"Ticket","PA008":"Diaria","PA009":"Diaria","PA010":"Ticket","PA011":"Diaria","PA013":"Diaria",
+    "PA014":"Ticket","PA015":"Ticket","PA016":"Ticket","PA018":"Diaria","PA019":"Ticket","PA020":"Diaria",
+    "PA021":"Ticket","PA022":"Diaria","PA023":"Diaria","PA024":"Ticket","PA025":"Ticket","PA026":"Ticket",
+    "PA027":"Ticket","PA028":"Ticket","PA029":"Diaria","PA031":"Diaria","PA032":"Ticket","PA035":"Ticket",
+    "PA036":"Diaria","PA037":"Ticket","PA038":"Ticket","PA041":"Ticket","PA044":"Diaria","PA045":"Diaria",
+    "PA046":"Diaria","PA047":"Ticket","PA048":"Ticket","PA049":"Diaria","PA051":"Ticket","PA052":"Diaria",
+    "PA053":"Ticket","PA055":"Ticket","PA056":"Diaria","PA057":"Ticket","PA058":"Diaria","PA061":"Ticket",
+    "PA062":"Diaria","PA065":"Ticket","PA067":"Diaria","PA069":"Diaria","PA070":"Ticket","PA071":"Ticket",
+    "PA072":"Ticket","PA073":"Diaria","PA074":"Diaria","PA079":"Ticket","PA084":"Diaria","PA088":"Diaria",
+    "PA090":"Ticket","PA091":"Ticket","PA094":"Ticket","PA095":"Ticket","PA096":"Diaria","PA097":"Ticket",
+    "PA098":"Ticket","PA099":"Ticket","PA101":"Diaria","PA104":"Ticket","PA109":"Ticket","PA110":"Ticket",
+    "PA112":"Ticket","PA113":"Diaria","PA115":"Ticket","PA129":"Diaria","PA130":"Ticket","PA131":"Ticket",
+    "PA142":"Ticket","PA148":"Ticket","PA151":"Ticket","PA154":"Ticket","PA514":"Ticket","PA515":"Ticket",
+    "PA516":"Ticket","PA522":"Ticket"
+  }
+};
+function diariaTicketOf(period, turno){
+  turno=normalizeTurnoCode(turno);
+  if(!period || !/^PA\d+$/.test(turno)) return "";
+  /* se il codice non c'è più nelle tabelle di quel Periodo, niente
+     scritta: il giorno è fuori dai conti e resta solo il codice */
+  if(pesoOf(period,turno)===null) return "";
+  var tab=DIARIA_TICKET[period];
+  return (tab && tab[turno]) || "";
+}
 function parseStrd(v){
   if(v===null||v===undefined) return 0;
   var s=String(v).trim(); if(!s) return 0;
@@ -949,21 +1205,23 @@ function parseStrdInput(v){
   return neg? -mins : mins;
 }
 /* Turno straordinario: un secondo turno PA, scelto dall'elenco dei
-   turni PA del Periodo del giorno (per esempio PA129). Il suo peso
-   compare come straordinario ed entra nel saldo, ma NON entra nella
-   media: la media resta quella del turno normale, con lo STRD in
-   minuti come prima. Il contatore a parte somma solo questo
-   straordinario da turno. Il Turno straordinario ha il suo Periodo,
-   salvato nel giorno (strdTurnoPeriodo): se il Periodo del giorno è
-   stato cambiato a mano rispetto al calendario e poi si tocca Altri
-   Turni, il Turno straordinario resta sul suo Periodo con il suo
-   valore esatto (per esempio PA129 estivo 06:19 resta 06:19 in saldo
-   e contatore), senza cambiare di pochi minuti e senza essere tolto,
+   turni PA del Periodo del giorno (per esempio PA129). Fa un conto
+   a sé: il suo peso va solo nel contatore a parte Totale da turno e
+   NON entra nel saldo e NON entra nella media. Nel saldo entra solo
+   lo straordinario inserito a mano STRD (per esempio 00:30 oppure
+   01:00), come prima; la media resta quella del turno normale, con
+   lo STRD in minuti come prima. Il Turno straordinario ha il suo
+   Periodo, salvato nel giorno (strdTurnoPeriodo): se il Periodo del
+   giorno è stato cambiato a mano rispetto al calendario e poi si
+   tocca Altri Turni, il Turno straordinario resta sul suo Periodo
+   con il suo valore esatto (per esempio PA129 estivo 06:19 resta
+   06:19 nel contatore a parte), senza cambiare di pochi minuti e
+   senza essere tolto,
    anche se in Altri turni e nel Periodo del calendario quel codice
    non c'è. Solo senza un Periodo salvato (giorni vecchi già in Altri
    turni) vale il Periodo del calendario di quel giorno, come prima.
-   Su una festività comandata lavorata e su un giorno fuori dai conti
-   resta escluso come tutto il resto del giorno. */
+   Su una festività comandata resta sempre fuori dai conti, come lo
+   STRD in minuti: vedi isFestivoComandato qui sotto. */
 function normalizeStrdTurno(raw){ return normalizeTurnoCode(raw); }
 function strdTurnoPeriod(period, key, savedPeriod){
   if(savedPeriod && savedPeriod!=="Altri_Turni") return savedPeriod;
@@ -1032,6 +1290,17 @@ function commitEntry(key, e){
   else entries[key] = e;
   saveEntries();
 }
+/* Festività comandata dal calendario (per esempio 1 gennaio):
+   fuori dai conti sempre per gli straordinari. STRD in minuti e
+   Turno straordinario segnati quel giorno restano visibili nel
+   giorno e in Esporta, ma non entrano mai in saldo, media, giorni
+   contati, Differenza del giorno, totale STRD e Totale da turno:
+   né con un turno di lavoro, né senza turno principale, né con
+   Riposo, Malattia o un'altra voce a 06:30. Senza turno principale
+   i soli straordinari non creano un giorno contato. Una domenica
+   normale non è una festività comandata: lì straordinari e turno
+   contano normalmente, anche con Periodo Festivo. */
+function isFestivoComandato(key){ return isCalendarHoliday(key); }
 /* Festivo lavorato escluso: solo una festività comandata dal
    calendario (per esempio 1 gennaio) con un turno di lavoro, qualunque
    Periodo sia stato scelto per prenderlo. Resta visibile nella
@@ -1041,7 +1310,9 @@ function commitEntry(key, e){
    normalmente: differenza -01:40, saldo e media aggiornati.
    Riposo, Ferie, Malattia, Legge 104, Infortunio, DISP e le altre
    voci simili si possono scegliere liberamente anche domenica e
-   festivo e contano a 06:30, come sempre. */
+   festivo e contano a 06:30, come sempre (la Malattia anche nel suo
+   contatore): su una festività comandata sono solo i loro
+   straordinari a restare fuori dai conti. */
 function isFestivoLavorato(key, period, turno){
   turno=normalizeTurnoCode(turno);
   return isCalendarHoliday(key) && !!turno && FIXED_CODES.indexOf(turno)<0 && pesoOf(period,turno)!==null;
@@ -1054,41 +1325,74 @@ function isFestivoLavorato(key, period, turno){
    il codice non viene rimesso o non si sceglie un altro turno.
    Vale anche su una festività comandata: senza peso non è un festivo
    lavorato contato nel Riepilogo. Un giorno con solo STRD e nessun
-   turno non è questo caso e resta contato come prima. */
+   turno non è questo caso: conta come prima, tranne su una festività
+   comandata, dove gli straordinari sono fuori dai conti sempre. */
 function isTurnoFuoriConti(period, turno){
   turno=normalizeTurnoCode(turno);
   return !!turno && pesoOf(period,turno)===null;
 }
+/* Contatori Ticket e Diaria del Riepilogo: conta solo il turno
+   principale selezionato, se dai PDF, nel suo Periodo, risulta
+   Ticket o Diaria (la stessa scritta accanto al turno principale).
+   Il Turno straordinario non si conta mai qui: la sua indennità
+   accessoria va persa. Niente scheda in quel Periodo, niente
+   conteggio: non si prende niente da altri Periodi. */
+function countDiariaTicket(acc, period, turno){
+  var dt=diariaTicketOf(period,turno);
+  if(dt==="Ticket") acc.ticketCount++;
+  else if(dt==="Diaria") acc.diariaCount++;
+}
 function monthStats(mi){
   var M=MONTHS[mi], count=0, sumPeso=0, sumStrd=0, strdCounted=0, festCount=0;
   var sumStrdTurno=0, strdTurnoCount=0;
+  var dtCount={ticketCount:0, diariaCount:0};
   for(var d=1; d<=M.days; d++){
     var key=keyOf(M.y,M.m,d);
     var e=entries[key]; if(!e) continue;
     var sv=parseStrd(e.strd);
-    if(isFestivoLavorato(key,e.period,e.turno)){ festCount++; continue; }
+    /* festivo lavorato: fuori da saldo e media come prima, ma il
+       turno principale selezionato conta per Ticket/Diaria se in
+       quel Periodo dai PDF risulta Ticket o Diaria (in Periodo
+       Festivo non ci sono schede: niente) */
+    if(isFestivoLavorato(key,e.period,e.turno)){ festCount++; countDiariaTicket(dtCount,e.period,e.turno); continue; }
     if(isTurnoFuoriConti(e.period,e.turno)) continue;
-    sumStrd+=sv;
-    /* straordinario da turno: entra nel saldo e nel suo contatore,
-       mai nella media (strdCounted resta solo lo STRD in minuti) */
-    var stp=entryStrdTurnoPeso(key,e);
+    /* festività comandata: STRD e Turno straordinario valgono zero
+       in ogni contatore, anche senza turno principale e anche con
+       Riposo/Malattia (che contano a 06:30 come sempre) */
+    var svContato=isFestivoComandato(key) ? 0 : sv;
+    sumStrd+=svContato;
+    /* straordinario da turno: conto a sé, va solo nel suo contatore
+       Totale da turno. Non entra nel saldo (nel saldo entra solo lo
+       STRD inserito a mano, sumStrd) e non entra nella media
+       (strdCounted resta solo lo STRD in minuti) */
+    var stp=isFestivoComandato(key) ? null : entryStrdTurnoPeso(key,e);
+    /* il Turno straordinario NON conta per Ticket/Diaria: la sua
+       indennità accessoria va persa, conta solo il turno principale
+       (sotto). Nel suo contatore Totale da turno entra solo se il
+       peso è sopra zero, come prima. Su una festività comandata
+       stp è null e resta fuori, come da tutti i conti */
     if(stp!==null && stp>0){ sumStrdTurno+=stp; strdTurnoCount++; }
     if(!e.turno) continue;
-    var p=pesoOf(e.period,e.turno); if(p===null||p<=0) continue;
-    count++; sumPeso+=p; strdCounted+=sv;
+    var p=pesoOf(e.period,e.turno); if(p===null) continue;
+    /* Ticket/Diaria segue il turno selezionato e la sua scritta,
+       anche con peso a zero messo nelle tabelle; giorni, saldo e
+       media restano come prima e contano solo i pesi sopra zero */
+    countDiariaTicket(dtCount,e.period,e.turno);
+    if(p<=0) continue;
+    count++; sumPeso+=p; strdCounted+=svContato;
   }
-  var saldo = sumPeso - count*REF_MIN + sumStrd + sumStrdTurno;
-  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, strdCounted:strdCounted, festCount:festCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+  var saldo = sumPeso - count*REF_MIN + sumStrd;
+  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, strdCounted:strdCounted, festCount:festCount, ticketCount:dtCount.ticketCount, diariaCount:dtCount.diariaCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
 function totalStats(){
-  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0,sumStrdTurno=0,strdTurnoCount=0;
-  for(var i=0;i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; }
-  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, festCount:festCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0,sumStrdTurno=0,strdTurnoCount=0,ticketCount=0,diariaCount=0;
+  for(var i=0;i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; ticketCount+=s.ticketCount; diariaCount+=s.diariaCount; }
+  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, festCount:festCount, ticketCount:ticketCount, diariaCount:diariaCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
 function semesterStats(fromIdx, toIdx){
-  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0,sumStrdTurno=0,strdTurnoCount=0;
-  for(var i=fromIdx;i<=toIdx && i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; }
-  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, festCount:festCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0,sumStrdTurno=0,strdTurnoCount=0,ticketCount=0,diariaCount=0;
+  for(var i=fromIdx;i<=toIdx && i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; ticketCount+=s.ticketCount; diariaCount+=s.diariaCount; }
+  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, festCount:festCount, ticketCount:ticketCount, diariaCount:diariaCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
 /* Solo avvisi necessari: errori e cose non andate a buon fine.
    Le azioni normali non mostrano notifiche: si vede gia' il tasto
@@ -1106,12 +1410,26 @@ var TARGET_KEY = keyOf(TARGET.getFullYear(), TARGET.getMonth(), TARGET.getDate()
 var TODAY_IN_RANGE = NOW >= RANGE_START && NOW <= RANGE_END;
 var curMonth = TARGET.getMonth();
 /* ---------- rendering: contatori + mesi ---------- */
+/* Giorni di Malattia segnati nell'anno dalla persona attiva:
+   contatore piccolo sempre a vista nella barra in alto. Si aggiorna
+   da solo a ogni renderKpis, quindi con il tasto Malattia, dall'elenco
+   Altri turni, con Importa, Azzera giorno/mese e cambio persona. */
+function countMalattiaDays(){
+  var n=0;
+  Object.keys(entries).forEach(function(k){
+    if(entries[k] && normalizeTurnoCode(entries[k].turno)==="MALATTIA") n++;
+  });
+  return n;
+}
 function renderKpis(){
   var t=totalStats();
   var el=document.getElementById("kpiSaldo");
   el.textContent=fmtDur(t.saldo); el.className="val"+(t.count||t.sumStrd||t.sumStrdTurno?(t.saldo>0?" pos":(t.saldo<0?" neg":"")):"");
   document.getElementById("kpiMedia").textContent = t.count? fmtClock(t.media) : "—";
   document.getElementById("kpiGiorni").innerHTML = t.count + ' <small>/ '+TOTAL_DAYS+'</small>';
+  var malattia=countMalattiaDays();
+  document.getElementById("kpiMalattia").textContent = malattia;
+  document.getElementById("kpiMalattiaCell").setAttribute("aria-label", "Giorni di malattia segnati: "+malattia);
   var pills=document.getElementById("monthPills"); pills.innerHTML="";
   MONTHS.forEach(function(M,i){
     if(i===0){ var l1=document.createElement("div"); l1.className="semlabel"; l1.textContent="Gen – Giu"; pills.appendChild(l1); }
@@ -1227,56 +1545,107 @@ function codesForPeriod(period){
   });
   return out;
 }
-function buildTurnoOptions(period, selected){
-  var seen={}, codes=[];
-  codesForPeriod(period).forEach(function(raw){
-    var c=normalizeTurnoCode(raw);
-    if(c && !seen[c]){ seen[c]=1; codes.push(c); }
-  });
-  /* Il turno di un giorno già inserito resta visibile nel campo chiuso
-     di quel giorno (e, per Riposo, Ferie e Malattia, dal tasto
-     selezionato), ma non rientra nell'elenco aperto: nei Periodi
-     normali e in Festivo l'elenco mostra sempre solo i turni PA di
-     quel Periodo, anche se il giorno ha già Malattia, Riposo, Ferie o
-     un'altra assenza, e anche se un codice è stato tolto dalle
-     tabelle. Le assenze si scelgono solo in Altri turni, dove stanno
-     nell'elenco e restano selezionate in modo visibile. */
-  var selCode=normalizeTurnoCode(selected);
-  var html='<option value="">— Turno —</option>';
-  if(selCode && !seen[selCode]){
-    var selPeso=pesoOf(period,selCode);
-    html+='<option value="'+esc(selCode)+'" selected hidden>'+esc(turnoDisplay(selCode))+(selPeso===null?"":" · "+esc(fmtStrd(selPeso)))+"</option>";
-  }
-  codes.forEach(function(c){
-    var label = turnoDisplay(c);
-    var peso = pesoOf(period,c);
-    html+='<option value="'+esc(c)+'"'+(c===selCode?" selected":"")+'>'+esc(label)+(peso===null?"":" · "+esc(fmtStrd(peso)))+"</option>";
-  });
-  return html;
+/* Come si vede il turno già salvato nel suo unico campo chiuso:
+   solo il codice (PA121, Riposo), come prima. L'orario non si
+   ripete qui: resta nei suggerimenti e nell'elenco per scegliere,
+   e sotto resta Peso del turno. Resta visibile anche se è
+   un'assenza in un Periodo normale o un codice tolto dalle tabelle. */
+function turnoFieldLabel(period, code){
+  code=normalizeTurnoCode(code);
+  if(!code) return "";
+  return turnoDisplay(code);
 }
-/* Elenco Turno straordinario: solo i turni PA del Periodo del giorno,
-   dal primo in poi, con il loro peso. Nessuna assenza, come nell'elenco
-   Turno normale. Il turno straordinario già scelto resta visibile nel
-   campo chiuso anche se è stato tolto dalle tabelle. */
-function buildStrdTurnoOptions(period, key, selected, savedPeriod){
+function strdTurnoFieldLabel(period, key, code, savedPeriod){
+  code=normalizeStrdTurno(code);
+  if(!code) return "";
+  return code;
+}
+/* Elenco completo Turno, aperto dalla freccia dello stesso campo:
+   — Turno — per togliere, poi i codici di quel Periodo dal primo in
+   poi, senza doppioni. Nei Periodi normali e in Festivo solo i turni
+   PA di quel Periodo: il turno già inserito, se è Malattia, Riposo,
+   Ferie o un'altra assenza (o un codice tolto dalle tabelle), resta
+   visibile nel campo chiuso ma non rientra nell'elenco aperto. Le
+   assenze si scelgono solo in Altri turni, dove stanno nell'elenco e
+   restano selezionate in modo visibile. */
+function turnoListItems(period){
+  var items=[{code:"", label:"— Turno —", peso:null}];
+  codesForPeriod(period).forEach(function(c){
+    items.push({code:c, label:turnoDisplay(c), peso:pesoOf(period,c)});
+  });
+  return items;
+}
+/* Elenco completo Turno straordinario, aperto dalla freccia dello
+   stesso campo: — Nessuno — per togliere, poi solo i turni PA del
+   Periodo del giorno, dal primo in poi, con il loro peso e senza
+   doppioni. Nessuna assenza, come nell'elenco Turno normale. */
+function strdTurnoListItems(period, key, savedPeriod){
   var eff=strdTurnoPeriod(period,key,savedPeriod);
-  var seen={}, codes=[];
+  var seen={}, items=[{code:"", label:"— Nessuno —", peso:null}];
   orderedCodes(eff).forEach(function(raw){
     var c=normalizeTurnoCode(raw);
-    if(/^PA\d+$/.test(c) && !seen[c]){ seen[c]=1; codes.push(c); }
+    if(/^PA\d+$/.test(c) && !seen[c]){
+      seen[c]=1;
+      items.push({code:c, label:c, peso:pesoOf(eff,c)});
+    }
   });
-  var selCode=normalizeStrdTurno(selected);
-  var html='<option value="">— Nessuno —</option>';
-  if(selCode && !seen[selCode]){
-    var selPeso=strdTurnoPeso(period,key,selCode,savedPeriod);
-    html+='<option value="'+esc(selCode)+'" selected hidden>'+esc(selCode)+(selPeso===null?"":" · "+esc(fmtStrd(selPeso)))+"</option>";
-  }
-  codes.forEach(function(c){
-    var peso=pesoOf(eff,c);
-    html+='<option value="'+esc(c)+'"'+(c===selCode?" selected":"")+'>'+esc(c)+(peso===null?"":" · "+esc(fmtStrd(peso)))+"</option>";
-  });
-  return html;
+  return items;
 }
+/* Suggerimenti turno mentre si scrive il numero, come per gli autobus:
+   129 propone PA129, 12 propone PA012 e i PA12x senza scegliere niente
+   da solo, 1 propone PA001 e i PA1x. Solo codici PA che ci sono in quel
+   Periodo, con il peso di quel Periodo: nessuna assenza, nessun
+   doppione, massimo 8 suggerimenti grandi. Un numero che in quel
+   Periodo non c'è non propone niente e non tocca il turno già salvato:
+   si salva solo toccando un suggerimento. L'elenco completo resta
+   raggiungibile dalla freccia dello stesso campo, da PA001 in poi. */
+function turnoSuggestions(period, typed){
+  var digits=String(typed||"").replace(/\D/g,"");
+  if(!digits || !period) return [];
+  var q=digits.replace(/^0+/,"") || "0";
+  var seen={}, out=[];
+  orderedCodes(period).forEach(function(raw){
+    var c=normalizeTurnoCode(raw);
+    if(!/^PA\d+$/.test(c) || seen[c]) return;
+    seen[c]=1;
+    var num=c.slice(2);
+    var numShort=num.replace(/^0+/,"") || "0";
+    if(numShort.indexOf(q)!==0 && num.indexOf(digits)!==0) return;
+    var peso=pesoOf(period,c);
+    if(peso===null) return;
+    out.push({code:c, peso:peso, n:parseInt(num,10)});
+  });
+  out.sort(function(a,b){ return (a.n-b.n) || (a.code<b.code?-1:(a.code>b.code?1:0)); });
+  return out.slice(0,8).map(function(m){ return {code:m.code, peso:m.peso}; });
+}
+/* Chiude il riquadro (suggerimenti o elenco completo) di un campo
+   Turno e rimette nel campo il turno già salvato: un numero scritto
+   ma non toccato, o inesistente in quel Periodo, non cambia niente. */
+function closeTurnoPanel(panel){
+  var wrap=(panel.closest)? panel.closest(".turnowrap") : null;
+  panel.classList.add("hidden"); panel.innerHTML=""; panel.classList.remove("turnolist");
+  if(wrap){
+    var inp=wrap.querySelector("input[data-code]");
+    if(inp){ inp.value=inp.getAttribute("data-label")||""; inp.setAttribute("aria-expanded","false"); }
+    var arrow=wrap.querySelector(".turnoarrow");
+    if(arrow) arrow.setAttribute("aria-expanded","false");
+  }
+}
+function closeOtherTurnoPanels(except){
+  document.querySelectorAll(".turnopanel:not(.hidden)").forEach(function(p){
+    if(p!==except) closeTurnoPanel(p);
+  });
+}
+/* Toccando fuori dal campo Turno il suo riquadro si chiude e torna
+   il turno già salvato. */
+document.addEventListener("click",function(ev){
+  /* un tocco che ha ridisegnato la pagina (per esempio Altri Turni,
+     che apre subito l'elenco nello stesso campo) non deve chiudere
+     il riquadro appena aperto: il suo bersaglio non è più in pagina */
+  if(ev.target && !document.contains(ev.target)) return;
+  if(ev.target && ev.target.closest && ev.target.closest(".turnowrap")) return;
+  closeOtherTurnoPanels(null);
+});
 function buildPeriodOptions(selected){
   var html="";
   /* il Periodo del giorno è sempre visibile e cambiabile, anche se non è più
@@ -1319,10 +1688,25 @@ function renderDays(){
     var strdMin = e? parseStrd(e.strd) : 0;
     var strdTurno = e? normalizeStrdTurno(e.strdTurno) : "";
     var strdTurnoPeriodo = e? e.strdTurnoPeriodo : "";
-    var stPesoDay = strdTurnoPeso(period,key,strdTurno,strdTurnoPeriodo);
-    var strdTurnoMin = (stPesoDay!==null && stPesoDay>0) ? stPesoDay : 0;
-    var diff = (isFestivoLavorato(key,period,turno) || isTurnoFuoriConti(period,turno)) ? null : (peso===null? ((strdMin+strdTurnoMin)? strdMin+strdTurnoMin : null) : peso-REF_MIN + strdMin + strdTurnoMin);
+    /* Differenza del giorno = quanto il giorno muove il saldo: peso
+       del turno meno 06:30 più solo lo STRD inserito a mano. Il
+       Turno straordinario non c'entra: sta nel suo contatore a
+       parte, quindi con il solo Turno straordinario e nessun turno
+       principale non c'è Differenza, come saldo e media fermi.
+       Festività comandata: anche lo STRD a mano resta segnato nel
+       suo campo ma la Differenza non lo conta (Riposo/Malattia:
+       0:00; senza turno principale: nessuna Differenza) */
+    var strdMinContato = isFestivoComandato(key) ? 0 : strdMin;
+    var diff = (isFestivoLavorato(key,period,turno) || isTurnoFuoriConti(period,turno)) ? null : (peso===null? (strdMinContato? strdMinContato : null) : peso-REF_MIN + strdMinContato);
     var chips = dayBuses.map(function(b){ return '<span class="buschip">'+esc(b)+'<button type="button" data-bus-del="'+esc(b)+'" aria-label="Togli autobus '+esc(b)+'">×</button></span>'; }).join("");
+    var turnoLabel = turnoFieldLabel(period,turno);
+    var strdTurnoLabel = strdTurnoFieldLabel(period,key,strdTurno,strdTurnoPeriodo);
+    /* scritta piccola Diaria / Ticket solo del turno principale
+       selezionato, del suo Periodo: senza scheda in quel Periodo
+       resta vuota. Accanto al Turno straordinario niente scritta:
+       la sua indennità accessoria va persa e non si conta */
+    var dtBadge = diariaTicketOf(period,turno);
+    var turnoChevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     var row=document.createElement("div");
     row.id="day-"+key;
     row.className="day"+((dow===0||dow===6)?" weekend":"")+((e&&(e.turno||strdMin||strdTurno||dayBuses.length))?" filled":"")+(key===TARGET_KEY?" today":"");
@@ -1330,7 +1714,10 @@ function renderDays(){
       '<div class="datebox"><span class="dnum">'+d+'</span><span class="dow">'+DOW_IT[dow]+'</span><span class="full">'+M.short+' 2027</span>'+(key===TARGET_KEY&&TODAY_IN_RANGE?'<span class="todaybadge">Oggi</span>':"")+(isFestivoLavorato(key,period,turno)?'<span class="festbadge">Festivo lavorato</span>':"")+'</div>'+
       '<div class="fields">'+
         '<div><label class="flabel">Periodo</label><select data-f="period" aria-label="Periodo del '+d+" "+M.n+'">'+buildPeriodOptions(period)+'</select></div>'+
-        '<div><label class="flabel">Turno</label><select data-f="turno" aria-label="Turno del '+d+" "+M.n+'">'+buildTurnoOptions(period,turno)+'</select></div>'+
+        '<div class="turnowrap"><div class="turnolabrow"><label class="flabel" for="turno-'+key+'">Turno</label>'+(dtBadge?'<span class="dtbadge">'+dtBadge+'</span>':"")+'</div><div class="turnofield">'+
+          '<input type="text" id="turno-'+key+'" data-f="turno" data-code="'+esc(turno)+'" data-label="'+esc(turnoLabel)+'" value="'+esc(turnoLabel)+'" placeholder="Scrivi numero turno, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="turnopanel-'+key+'" aria-label="Turno del '+d+" "+M.n+(dtBadge?", "+dtBadge:"")+': scrivi il numero o apri l\'elenco con la freccia" />'+
+          '<button type="button" class="turnoarrow" data-f="turnoArrow" aria-expanded="false" aria-controls="turnopanel-'+key+'" aria-label="Apri elenco turno del '+d+" "+M.n+'">'+turnoChevron+'</button></div>'+
+          '<div class="bussuggest turnosuggest turnopanel hidden" id="turnopanel-'+key+'" data-f="turnoSuggest" role="listbox" aria-label="Elenco turno del '+d+" "+M.n+'"></div></div>'+
       '</div>'+
       '<div class="quickwrap">'+
         '<div class="quick" aria-label="Scelte rapide">'+
@@ -1351,7 +1738,10 @@ function renderDays(){
         '<span class="cell"><span class="lab">Differenza</span><span class="num '+(diff===null?"":(diff>0?"pos":(diff<0?"neg":"")))+'" data-r="diff">'+(diff===null?"—":fmtDur(diff))+'</span></span>'+
         '<div class="strdwrap">'+
           '<span class="strd"><label class="strdlab" for="strd-'+key+'">Straordinario (STRD)</label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Straordinario del '+d+" "+M.n+'" /></span>'+
-          '<span class="strdturno"><label class="strdlab" for="strdturno-'+key+'">Turno straordinario</label><select id="strdturno-'+key+'" data-f="strdTurno" aria-label="Turno straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+'">'+buildStrdTurnoOptions(period,key,strdTurno,strdTurnoPeriodo)+'</select></span>'+
+          '<span class="strdturno turnowrap"><label class="strdlab" for="strdturno-'+key+'">Turno straordinario</label><span class="turnofield">'+
+          '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
+          '<button type="button" class="turnoarrow" data-f="strdTurnoArrow" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Apri elenco turno straordinario del '+d+" "+M.n+'">'+turnoChevron+'</button></span>'+
+          '<div class="bussuggest turnosuggest turnopanel hidden" id="strdturnopanel-'+key+'" data-f="strdTurnoSuggest" role="listbox" aria-label="Elenco turno straordinario del '+d+" "+M.n+'"></div></span>'+
           '<span class="strdcounter"><span class="strdlab">Totale da turno</span><span class="num" data-r="strdTurnoTotal" aria-label="Contatore straordinario da turno, totale anno '+esc(fmtDur(totalStrdTurno))+'">'+fmtDur(totalStrdTurno)+'</span></span>'+
         '</div>'+
         '<button type="button" class="clearbtn" data-q="CLEAR" aria-label="Azzera giorno '+d+" "+M.n+' 2027">Azzera giorno</button>'+
@@ -1359,8 +1749,16 @@ function renderDays(){
     (function(key, dayLabel, shownPeriod){
       var dayRow=row; /* la scheda di QUESTO giorno: la Differenza si aggiorna qui */
       var pSel=row.querySelector('[data-f="period"]');
-      var tSel=row.querySelector('[data-f="turno"]');
-      var stSel=row.querySelector('[data-f="strdTurno"]');
+      var tInp=row.querySelector('[data-f="turno"]');
+      var tArrow=row.querySelector('[data-f="turnoArrow"]');
+      var tSug=row.querySelector('[data-f="turnoSuggest"]');
+      var stInp=row.querySelector('[data-f="strdTurno"]');
+      var stArrow=row.querySelector('[data-f="strdTurnoArrow"]');
+      var stSug=row.querySelector('[data-f="strdTurnoSuggest"]');
+      /* il turno già salvato sta nel campo (data-code): quello che si
+         scrive a mano non lo cambia finché non si tocca un
+         suggerimento o una voce dell'elenco */
+      function savedTurnoCode(){ return tInp.getAttribute("data-code")||""; }
       var sInp=row.querySelector('[data-f="strd"]');
       var bInp=row.querySelector('[data-f="busNew"]');
       var bSug=row.querySelector('[data-f="busSuggest"]');
@@ -1404,25 +1802,161 @@ function renderDays(){
         }
         applyPeriod();
       });
-      tSel.addEventListener("change",function(){
+      /* Scelta del turno dall'elenco completo o dal suggerimento
+         numerico: stessa strada e stesso salvataggio, così Periodo,
+         peso, saldo e media si comportano come prima. */
+      function applyTurnoChoice(code){
         var chosenPeriod=pSel.value, restored=false;
-        if(FIXED_CODES.indexOf(tSel.value)>=0 && chosenPeriod==="Altri_Turni" && periodBeforeAltri[key]){
+        if(FIXED_CODES.indexOf(code)>=0 && chosenPeriod==="Altri_Turni" && periodBeforeAltri[key]){
           chosenPeriod=periodBeforeAltri[key]; restored=true;
         }
         delete periodBeforeAltri[key];
         var cur=getEntry(key, chosenPeriod);
-        cur.period=chosenPeriod; if(restored) cur.periodManual=true; cur.turno=tSel.value; entries[key]=cur; commitEntry(key,cur); renderAll();
-      });
-      stSel.addEventListener("change",function(){
+        cur.period=chosenPeriod; if(restored) cur.periodManual=true; cur.turno=code; entries[key]=cur; commitEntry(key,cur); renderAll();
+      }
+      function applyStrdTurnoChoice(code){
         var cur=getEntry(key, pSel.value);
         /* il codice si sceglie dall'elenco del suo Periodo: quel
            Periodo resta salvato nel giorno insieme al codice */
         var effPeriod=strdTurnoPeriod(pSel.value, key, cur.strdTurnoPeriodo);
-        cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
-        cur.strdTurno=stSel.value;
+        cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
+        cur.strdTurno=code;
         if(effPeriod && effPeriod!=="Altri_Turni") cur.strdTurnoPeriodo=effPeriod;
         entries[key]=cur; commitEntry(key,cur); renderAll();
-      });
+      }
+      /* Un solo campo, per Turno normale e Turno straordinario: o si
+         scrive il numero a mano con la tastiera numerica (129) ed esce
+         il suggerimento col codice e il peso del Periodo di quel campo
+         (PA129, 06:16; nel campo chiuso selezionato resta solo PA129),
+         o si tocca la freccia dentro lo stesso campo e si
+         trova l'elenco completo di quel Periodo. Scrivere non salva
+         niente, nemmeno 12 da solo: si salva toccando il suggerimento
+         o la voce dell'elenco. Un numero che in quel Periodo non c'è
+         non cambia il turno già salvato: uscendo dal campo torna lui. */
+      function wireTurnoField(inp, arrow, sug, periodOf, listItemsOf, validatePick, applyChoice){
+        var mode=""; /* "", "suggest" oppure "list" */
+        function savedLabel(){ return inp.getAttribute("data-label")||""; }
+        function setExpanded(open){
+          inp.setAttribute("aria-expanded", open?"true":"false");
+          arrow.setAttribute("aria-expanded", open?"true":"false");
+        }
+        function hide(restore){
+          mode="";
+          sug.classList.add("hidden"); sug.innerHTML=""; sug.classList.remove("turnolist");
+          setExpanded(false);
+          if(restore) inp.value=savedLabel();
+        }
+        function wirePicks(fromList){
+          sug.querySelectorAll("[data-turno-pick]").forEach(function(btn){
+            btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
+            btn.addEventListener("click",function(){
+              var code=btn.getAttribute("data-turno-pick")||"";
+              /* ricontrollo al tocco: il codice deve esserci ancora
+                 nel Periodo di questo campo, con il suo peso. Se non
+                 c'è più, il turno già salvato non viene toccato. */
+              if(!validatePick(code, fromList)){ hide(true); return; }
+              applyChoice(code);
+            });
+          });
+        }
+        function showSuggestions(){
+          var digits=String(inp.value||"").replace(/\D/g,"");
+          if(!digits){ hide(false); return; }
+          closeOtherTurnoPanels(sug);
+          var period=periodOf();
+          var matches=turnoSuggestions(period, digits);
+          mode="suggest";
+          sug.classList.remove("turnolist");
+          if(!matches.length){
+            sug.innerHTML='<div class="more">Nessun turno con questo numero in «'+esc(PERIOD_LABEL[period]||period)+'»</div>';
+          } else {
+            sug.innerHTML=matches.map(function(m){
+              return '<button type="button" role="option" aria-selected="false" data-turno-pick="'+esc(m.code)+'"><span>'+esc(m.code)+'</span><small>'+esc(fmtStrd(m.peso))+'</small></button>';
+            }).join("");
+            wirePicks(false);
+          }
+          sug.classList.remove("hidden");
+          setExpanded(true);
+        }
+        function showList(){
+          closeOtherTurnoPanels(sug);
+          var saved=inp.getAttribute("data-code")||"";
+          mode="list";
+          sug.innerHTML=listItemsOf().map(function(it){
+            return '<button type="button" role="option" aria-selected="'+(it.code===saved)+'" data-turno-pick="'+esc(it.code)+'"><span>'+esc(it.label)+'</span>'+(it.peso===null?"":'<small>'+esc(fmtStrd(it.peso))+'</small>')+'</button>';
+          }).join("");
+          sug.classList.add("turnolist");
+          sug.classList.remove("hidden");
+          setExpanded(true);
+          wirePicks(true);
+          /* l'elenco si apre sul turno già scelto, se sta in questo
+             elenco; altrimenti dall'inizio, da PA001 in poi */
+          var sel=saved? sug.querySelector('[aria-selected="true"]') : null;
+          if(sel){
+            sug.scrollTop=Math.max(0, sel.getBoundingClientRect().top - sug.getBoundingClientRect().top + sug.scrollTop - 8);
+          } else {
+            sug.scrollTop=0;
+          }
+        }
+        inp.addEventListener("focus",function(){
+          /* toccando il campo si seleziona tutto: scrivendo il numero
+             si ricomincia da capo, senza cancellare a mano il turno
+             già salvato, che resta finché non si tocca un suggerimento */
+          setTimeout(function(){ try{ inp.select(); }catch(e){} },0);
+        });
+        inp.addEventListener("input",function(){
+          var digits=String(inp.value||"").replace(/\D/g,"").slice(0,6);
+          if(inp.value!==digits) inp.value=digits;
+          showSuggestions();
+        });
+        inp.addEventListener("blur",function(){
+          setTimeout(function(){
+            if(document.activeElement===inp) return;
+            hide(true);
+          },200);
+        });
+        inp.addEventListener("keydown",function(ev){
+          if(ev.key==="Enter") ev.preventDefault();
+          if(ev.key==="Escape"){ hide(true); inp.blur(); }
+          if(ev.key==="ArrowDown"){
+            ev.preventDefault();
+            if(mode!=="list" || sug.classList.contains("hidden")){ inp.value=savedLabel(); showList(); }
+          }
+        });
+        arrow.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
+        arrow.addEventListener("click",function(){
+          if(mode==="list" && !sug.classList.contains("hidden")) hide(true);
+          else { inp.value=savedLabel(); showList(); }
+        });
+        arrow.addEventListener("keydown",function(ev){
+          if(ev.key==="Escape") hide(true);
+        });
+      }
+      wireTurnoField(tInp, tArrow, tSug,
+        function(){ return pSel.value; },
+        function(){ return turnoListItems(pSel.value); },
+        function(code, fromList){
+          if(!code) return true; /* — Turno — toglie il turno */
+          if(fromList) return codesForPeriod(pSel.value).indexOf(code)>=0 && pesoOf(pSel.value,code)!==null;
+          return /^PA\d+$/.test(code) && pesoOf(pSel.value,code)!==null;
+        },
+        applyTurnoChoice);
+      wireTurnoField(stInp, stArrow, stSug,
+        function(){
+          var cur=entries[key]||null;
+          return strdTurnoPeriod(pSel.value, key, cur?cur.strdTurnoPeriodo:"");
+        },
+        function(){
+          var cur=entries[key]||null;
+          return strdTurnoListItems(pSel.value, key, cur?cur.strdTurnoPeriodo:"");
+        },
+        function(code){
+          if(!code) return true; /* — Nessuno — toglie il turno straordinario */
+          var cur=entries[key]||null;
+          var eff=strdTurnoPeriod(pSel.value, key, cur?cur.strdTurnoPeriodo:"");
+          return /^PA\d+$/.test(code) && pesoOf(eff,code)!==null;
+        },
+        applyStrdTurnoChoice);
       /* STRD semplice: tastiera numerica, si scrivono solo i minuti e il
          campo mostra subito ore:minuti (30 -> 00:30, 60 -> 01:00,
          90 -> 01:30, 480 -> 08:00). Niente tasto due punti, nessun limite.
@@ -1440,14 +1974,18 @@ function renderDays(){
       function strdApply(){
         var mins=strdMins();
         var cur=getEntry(key, pSel.value);
-        cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
+        cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
         cur.strd=mins? fmtStrd(mins) : "";
         entries[key]=cur; saveEntries();
         renderKpis(); renderSummary();
         var p=pesoOf(cur.period,cur.turno);
-        var stp=entryStrdTurnoPeso(key,cur);
-        var stMin=(stp!==null && stp>0)?stp:0;
-        var df=(isFestivoLavorato(key,cur.period,cur.turno) || isTurnoFuoriConti(cur.period,cur.turno)) ? null : (p===null? ((mins+stMin)? mins+stMin : null) : p-REF_MIN+mins+stMin);
+        /* Differenza come nel render del giorno: solo peso meno
+           06:30 più lo STRD a mano; il Turno straordinario sta nel
+           suo contatore a parte e qui non entra. Festività
+           comandata: anche scrivendo lo STRD, Differenza, saldo e
+           media non si muovono per gli straordinari */
+        var minsContati=isFestivoComandato(key) ? 0 : mins;
+        var df=(isFestivoLavorato(key,cur.period,cur.turno) || isTurnoFuoriConti(cur.period,cur.turno)) ? null : (p===null? (minsContati? minsContati : null) : p-REF_MIN+minsContati);
         var dEl=dayRow.querySelector('[data-r="diff"]');
         if(dEl){ dEl.textContent=(df===null?"—":fmtDur(df)); dEl.className="num "+(df===null?"":(df>0?"pos":(df<0?"neg":""))); }
       }
@@ -1493,7 +2031,7 @@ function renderDays(){
         var mins=strdMins();
         var cur=getEntry(key, pSel.value);
         var already=cur.strd||"";
-        cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
+        cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
         /* salvato e mostrato sempre come ore:minuti (00:30, 01:00, 08:00):
            il calcolo non cambia, parseStrd legge lo stesso numero di minuti */
         cur.strd=mins? fmtStrd(mins) : "";
@@ -1509,7 +2047,7 @@ function renderDays(){
         /* matricola nuova: entra nell'elenco, così la prossima volta viene suggerita */
         if(busList.indexOf(v)<0){ busList.push(v); busList=sortBuses(busList); saveBuses(); }
         var cur=getEntry(key, pSel.value);
-        cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
+        cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
         if(cur.buses.indexOf(v)<0) cur.buses.push(v);
         entries[key]=cur; commitEntry(key,cur); renderAll();
       }
@@ -1576,8 +2114,12 @@ function renderDays(){
               if(curA.turno && pesoOf("Altri_Turni",curA.turno)===null) curA.turno="";
               if(!curA.strdTurnoPeriodo && pSel.value!=="Altri_Turni") curA.strdTurnoPeriodo=pSel.value;
               entries[key]=curA; commitEntry(key,curA); renderAll();
-              var sel=document.querySelector('#day-'+key+' [data-f="turno"]');
-              if(sel){ sel.scrollIntoView({behavior:"smooth",block:"center"}); sel.focus(); }
+              /* l'elenco di Altri turni si apre subito nello stesso
+                 campo Turno, senza tastiera: si tocca la voce e basta */
+              var arrow=document.querySelector('#day-'+key+' [data-f="turnoArrow"]');
+              var field=document.querySelector('#day-'+key+' [data-f="turno"]');
+              if(arrow) arrow.click();
+              if(field) field.scrollIntoView({behavior:"smooth",block:"center"});
             }
             if(turnoAMissing){
               askConfirm(dayLabel+": il turno "+turnoDisplay(turnoA)+" non c'è in Altri turni e verrà tolto.\nContinuare?",
@@ -1614,7 +2156,7 @@ function renderSummary(){
   if(simple){
     var tt=totalStats();
     var who=curOperator? (" di <strong>"+esc(curOperator)+"</strong>") : "";
-    simple.innerHTML = "Giorni: <strong>"+tt.count+" / "+TOTAL_DAYS+"</strong>"+who+(tt.festCount? "<br />Festivi lavorati: <strong>"+tt.festCount+"</strong>" : "")+(tt.strdTurnoCount? "<br />Straordinario da turno: <strong>"+fmtDur(tt.sumStrdTurno)+"</strong> ("+tt.strdTurnoCount+(tt.strdTurnoCount===1?" turno":" turni")+")" : "")+"<br />Saldo totale: <strong>"+fmtDur(tt.saldo)+"</strong> · Media al giorno: <strong>"+(tt.count?fmtClock(tt.media):"—")+"</strong>";
+    simple.innerHTML = "Giorni: <strong>"+tt.count+" / "+TOTAL_DAYS+"</strong>"+who+(tt.festCount? "<br />Festivi lavorati: <strong>"+tt.festCount+"</strong>" : "")+"<br />Ticket: <strong>"+tt.ticketCount+"</strong> · Diaria: <strong>"+tt.diariaCount+"</strong>"+(tt.strdTurnoCount? "<br />Straordinario da turno: <strong>"+fmtDur(tt.sumStrdTurno)+"</strong> ("+tt.strdTurnoCount+(tt.strdTurnoCount===1?" turno":" turni")+")" : "")+"<br />Saldo totale: <strong>"+fmtDur(tt.saldo)+"</strong> · Media al giorno: <strong>"+(tt.count?fmtClock(tt.media):"—")+"</strong>";
   }
   var tbody=document.querySelector("#sumTable tbody"); tbody.innerHTML="";
   var prog=0;
@@ -1624,6 +2166,8 @@ function renderSummary(){
     card.innerHTML="<h3>"+M.n+"</h3><dl>"+
       "<dt>Giorni</dt><dd>"+s.count+"</dd>"+
       (s.festCount? "<dt>Festivi lavorati</dt><dd>"+s.festCount+"</dd>" : "")+
+      "<dt>Ticket</dt><dd>"+s.ticketCount+"</dd>"+
+      "<dt>Diaria</dt><dd>"+s.diariaCount+"</dd>"+
       "<dt>STRD</dt><dd>"+fmtDur(s.sumStrd)+"</dd>"+
       "<dt>Str. da turno</dt><dd>"+fmtDur(s.sumStrdTurno)+"</dd>"+
       "<dt>Saldo</dt><dd>"+((s.count||s.sumStrd||s.sumStrdTurno)?fmtDur(s.saldo):"—")+"</dd>"+
@@ -1634,6 +2178,8 @@ function renderSummary(){
     tr.innerHTML="<td>"+M.n+"</td>"+
       '<td data-l="Giorni">'+s.count+"</td>"+
       '<td data-l="Festivi lavorati">'+(s.festCount?s.festCount:"—")+"</td>"+
+      '<td data-l="Ticket">'+s.ticketCount+"</td>"+
+      '<td data-l="Diaria">'+s.diariaCount+"</td>"+
       '<td data-l="Somma pesi">'+(s.count?fmtDur(s.sumPeso):"—")+"</td>"+
       '<td data-l="STRD">'+fmtDur(s.sumStrd)+"</td>"+
       '<td data-l="Straordinario da turno">'+fmtDur(s.sumStrdTurno)+"</td>"+
@@ -1648,6 +2194,8 @@ function renderSummary(){
     sc.innerHTML="<h3>"+pair[0]+"</h3><dl>"+
       "<dt>Giorni</dt><dd>"+pair[1].count+" / "+pair[2]+"</dd>"+
       (pair[1].festCount? "<dt>Festivi lavorati</dt><dd>"+pair[1].festCount+"</dd>" : "")+
+      "<dt>Ticket</dt><dd>"+pair[1].ticketCount+"</dd>"+
+      "<dt>Diaria</dt><dd>"+pair[1].diariaCount+"</dd>"+
       "<dt>STRD</dt><dd>"+fmtDur(pair[1].sumStrd)+"</dd>"+
       "<dt>Str. da turno</dt><dd>"+fmtDur(pair[1].sumStrdTurno)+"</dd>"+
       "<dt>Saldo</dt><dd>"+fmtDur(pair[1].saldo)+"</dd>"+
@@ -1659,6 +2207,8 @@ function renderSummary(){
   card.innerHTML="<h3>Totale anno 2027</h3><dl>"+
     "<dt>Giorni</dt><dd>"+t.count+" / "+TOTAL_DAYS+"</dd>"+
     (t.festCount? "<dt>Festivi lavorati</dt><dd>"+t.festCount+"</dd>" : "")+
+    "<dt>Ticket</dt><dd>"+t.ticketCount+"</dd>"+
+    "<dt>Diaria</dt><dd>"+t.diariaCount+"</dd>"+
     "<dt>STRD</dt><dd>"+fmtDur(t.sumStrd)+"</dd>"+
     "<dt>Str. da turno</dt><dd>"+fmtDur(t.sumStrdTurno)+"</dd>"+
     "<dt>Saldo</dt><dd>"+fmtDur(t.saldo)+"</dd>"+
@@ -1668,6 +2218,8 @@ function renderSummary(){
   tr.innerHTML="<td><strong>Totale</strong></td>"+
     '<td data-l="Giorni"><strong>'+t.count+"</strong></td>"+
     '<td data-l="Festivi lavorati"><strong>'+(t.festCount?t.festCount:"—")+"</strong></td>"+
+    '<td data-l="Ticket"><strong>'+t.ticketCount+"</strong></td>"+
+    '<td data-l="Diaria"><strong>'+t.diariaCount+"</strong></td>"+
     '<td data-l="Somma pesi"><strong>'+(t.count?fmtDur(t.sumPeso):"—")+"</strong></td>"+
     '<td data-l="STRD"><strong>'+fmtDur(t.sumStrd)+"</strong></td>"+
     '<td data-l="Straordinario da turno"><strong>'+fmtDur(t.sumStrdTurno)+"</strong></td>"+
@@ -1695,7 +2247,8 @@ function renderWeights(){
     var wStr=isFixed0630(c)?"06:30":WEIGHTS[period][c];
     var mins=toMin(wStr); var df=mins-REF_MIN;
     var div=document.createElement("div"); div.className="witem";
-    div.innerHTML='<span class="code">'+esc(turnoDisplay(c))+'</span><span><span class="w">'+esc(wStr)+'</span> <span class="df" style="color:'+(df>0?"var(--pos)":(df<0?"var(--neg)":"var(--muted)"))+'">('+(df>0?"+":"")+fmtDur(df)+")</span></span>";
+    var dt=diariaTicketOf(period,c);
+    div.innerHTML='<span class="code">'+esc(turnoDisplay(c))+(dt?'<small>'+dt+'</small>':"")+'</span><span><span class="w">'+esc(wStr)+'</span> <span class="df" style="color:'+(df>0?"var(--pos)":(df<0?"var(--neg)":"var(--muted)"))+'">('+(df>0?"+":"")+fmtDur(df)+")</span></span>";
     list.appendChild(div);
   });
   if(!codes.length) list.innerHTML='<p style="color:var(--muted)">Nessun codice.</p>';
@@ -2288,7 +2841,7 @@ document.getElementById("btnExportTables").addEventListener("click",function(){
   /* file centrale completo, con versione sempre più alta dell'ultima
      applicata o esportata da questo telefono: anche esportando due
      volte di fila, il secondo file è più nuovo del primo. Messo al
-     posto di data:application/json;base64,ewogICJ2ZXJzaW9uZSI6IDAsCiAgImxhYmVscyI6IHsKICAgICJGZXJpYWxlX1Njb2xfTHVfVmUiOiAiU2NvbGFzdGljbyBMdW7igJNWZW4iLAogICAgIkZlcmlhbGVfU2NvbF9TYWIiOiAiU2NvbGFzdGljbyBTYWIiLAogICAgIkZlcmlhbGVfTm9fU2NvbF9MdV9WZSI6ICJObyBzY29sLiBMdW7igJNWZW4iLAogICAgIkZlcmlhbGVfTm9fU2NvbF9TYWIiOiAiTm8gc2NvbC4gU2FiIiwKICAgICJGZXJpYWxlX0VzdF9MdV9WZSI6ICJFc3Rpdm8gTHVu4oCTVmVuIiwKICAgICJGZXJpYWxlX0VzdF9TYWIiOiAiRXN0aXZvIFNhYiIsCiAgICAiRmVzdGl2byI6ICJGZXN0aXZvIiwKICAgICJBbHRyaV9UdXJuaSI6ICJBbHRyaSB0dXJuaSIKICB9LAogICJ3ZWlnaHRzIjogewogICAgIkZlcmlhbGVfU2NvbF9MdV9WZSI6IHsKICAgICAgIlBBMDAxIjogIjA2OjEyIiwKICAgICAgIlBBMDAyIjogIjA2OjQyIiwKICAgICAgIlBBMDAzIjogIjA3OjAzIiwKICAgICAgIlBBMDA0IjogIjA3OjE2IiwKICAgICAgIlBBMDA1IjogIjA2OjExIiwKICAgICAgIlBBMDA2IjogIjA2OjA2IiwKICAgICAgIlBBMDA3IjogIjA2OjEwIiwKICAgICAgIlBBMDA4IjogIjA3OjE4IiwKICAgICAgIlBBMDA5IjogIjA3OjMyIiwKICAgICAgIlBBMDEwIjogIjA2OjQ2IiwKICAgICAgIlBBMDExIjogIjA2OjE4IiwKICAgICAgIlBBMDEyIjogIjA3OjMxIiwKICAgICAgIlBBMDEzIjogIjA2OjI2IiwKICAgICAgIlBBMDE0IjogIjA2OjA1IiwKICAgICAgIlBBMDE1IjogIjA1OjU1IiwKICAgICAgIlBBMDE2IjogIjA2OjE5IiwKICAgICAgIlBBMDE3IjogIjA3OjUxIiwKICAgICAgIlBBMDE4IjogIjA3OjA1IiwKICAgICAgIlBBMDE5IjogIjA3OjUwIiwKICAgICAgIlBBMDIwIjogIjA2OjQyIiwKICAgICAgIlBBMDIxIjogIjA3OjQ5IiwKICAgICAgIlBBMDIyIjogIjA2OjA5IiwKICAgICAgIlBBMDIzIjogIjA2OjUxIiwKICAgICAgIlBBMDI0IjogIjA2OjMwIiwKICAgICAgIlBBMDI1IjogIjA3OjIzIiwKICAgICAgIlBBMDI2IjogIjA2OjU5IiwKICAgICAgIlBBMDI3IjogIjA3OjI5IiwKICAgICAgIlBBMDI4IjogIjA3OjM2IiwKICAgICAgIlBBMDI5IjogIjA2OjM1IiwKICAgICAgIlBBMDMwIjogIjA3OjE0IiwKICAgICAgIlBBMDMxIjogIjA3OjQ3IiwKICAgICAgIlBBMDMyIjogIjA2OjA5IiwKICAgICAgIlBBMDMzIjogIjA3OjI0IiwKICAgICAgIlBBMDM0IjogIjA2OjUwIiwKICAgICAgIlBBMDM1IjogIjA2OjMwIiwKICAgICAgIlBBMDM2IjogIjA3OjU1IiwKICAgICAgIlBBMDM3IjogIjA2OjE1IiwKICAgICAgIlBBMDM4IjogIjA3OjE0IiwKICAgICAgIlBBMDM5IjogIjA1OjMwIiwKICAgICAgIlBBMDQwIjogIjA2OjU0IiwKICAgICAgIlBBMDQxIjogIjA3OjI2IiwKICAgICAgIlBBMDQyIjogIjA2OjIyIiwKICAgICAgIlBBMDQzIjogIjA2OjMzIiwKICAgICAgIlBBMDQ0IjogIjA3OjQwIiwKICAgICAgIlBBMDQ1IjogIjA2OjA2IiwKICAgICAgIlBBMDQ2IjogIjA2OjM1IiwKICAgICAgIlBBMDQ3IjogIjA2OjA1IiwKICAgICAgIlBBMDQ4IjogIjA2OjE1IiwKICAgICAgIlBBMDQ5IjogIjA2OjUwIiwKICAgICAgIlBBMDUwIjogIjA2OjA1IiwKICAgICAgIlBBMDUxIjogIjA1OjM0IiwKICAgICAgIlBBMDUyIjogIjA1OjQwIiwKICAgICAgIlBBMDUzIjogIjA2OjQzIiwKICAgICAgIlBBMDU0IjogIjA2OjAxIiwKICAgICAgIlBBMDU1IjogIjA2OjI1IiwKICAgICAgIlBBMDU2IjogIjA2OjI4IiwKICAgICAgIlBBMDU3IjogIjA2OjM3IiwKICAgICAgIlBBMDU4IjogIjA2OjQ4IiwKICAgICAgIlBBMDU5IjogIjA3OjU4IiwKICAgICAgIlBBMDYwIjogIjA1OjU1IiwKICAgICAgIlBBMDYxIjogIjA1OjQwIiwKICAgICAgIlBBMDYyIjogIjA3OjI3IiwKICAgICAgIlBBMDYzIjogIjA2OjM3IiwKICAgICAgIlBBMDY0IjogIjA2OjA4IiwKICAgICAgIlBBMDY1IjogIjA2OjMwIiwKICAgICAgIlBBMDY2IjogIjA1OjIyIiwKICAgICAgIlBBMDY3IjogIjA2OjMwIiwKICAgICAgIlBBMDY4IjogIjA3OjA3IiwKICAgICAgIlBBMDY5IjogIjA3OjE3IiwKICAgICAgIlBBMDcwIjogIjA2OjM3IiwKICAgICAgIlBBMDcxIjogIjA3OjMzIiwKICAgICAgIlBBMDcyIjogIjA1OjM2IiwKICAgICAgIlBBMDczIjogIjA2OjM2IiwKICAgICAgIlBBMDc0IjogIjA3OjAwIiwKICAgICAgIlBBMDc1IjogIjA1OjU1IiwKICAgICAgIlBBMDc2IjogIjA3OjAzIiwKICAgICAgIlBBMDc5IjogIjA3OjExIiwKICAgICAgIlBBMDgyIjogIjA3OjI4IiwKICAgICAgIlBBMDg0IjogIjA3OjQwIiwKICAgICAgIlBBMDg4IjogIjA2OjUzIiwKICAgICAgIlBBMDg5IjogIjA2OjA0IiwKICAgICAgIlBBMDkwIjogIjA2OjQwIiwKICAgICAgIlBBMDkxIjogIjA2OjMwIiwKICAgICAgIlBBMDk0IjogIjA1OjU4IiwKICAgICAgIlBBMDk1IjogIjA3OjEwIiwKICAgICAgIlBBMDk2IjogIjA2OjIxIiwKICAgICAgIlBBMDk3IjogIjA2OjI1IiwKICAgICAgIlBBMDk4IjogIjA2OjAzIiwKICAgICAgIlBBMDk5IjogIjA2OjM0IiwKICAgICAgIlBBMTAwIjogIjA1OjI1IiwKICAgICAgIlBBMTAxIjogIjA3OjEyIiwKICAgICAgIlBBMTAzIjogIjA2OjUyIiwKICAgICAgIlBBMTA0IjogIjA2OjAzIiwKICAgICAgIlBBMTA2IjogIjA3OjAyIiwKICAgICAgIlBBMTA5IjogIjA3OjAzIiwKICAgICAgIlBBMTEwIjogIjA2OjE1IiwKICAgICAgIlBBMTEyIjogIjA2OjExIiwKICAgICAgIlBBMTEzIjogIjA3OjEwIiwKICAgICAgIlBBMTE1IjogIjA2OjE4IiwKICAgICAgIlBBMTE3IjogIjA2OjA1IiwKICAgICAgIlBBMTIxIjogIjA2OjMyIiwKICAgICAgIlBBMTIyIjogIjA3OjEwIiwKICAgICAgIlBBMTI2IjogIjA2OjEwIiwKICAgICAgIlBBMTI5IjogIjA2OjE2IiwKICAgICAgIlBBMTMwIjogIjA2OjE4IiwKICAgICAgIlBBMTM0IjogIjA2OjQ2IiwKICAgICAgIlBBMTM2IjogIjA2OjM5IiwKICAgICAgIlBBMTM5IjogIjA2OjMzIiwKICAgICAgIlBBMTQyIjogIjA3OjEyIiwKICAgICAgIlBBMTQzIjogIjA3OjI1IiwKICAgICAgIlBBMTQ2IjogIjA2OjAyIiwKICAgICAgIlBBMTUxIjogIjA2OjU5IiwKICAgICAgIlBBMTUyIjogIjA3OjI0IiwKICAgICAgIlBBMTU0IjogIjA2OjAxIiwKICAgICAgIlBBMTU4IjogIjA0OjU1IiwKICAgICAgIlBBMTU5IjogIjA2OjEzIiwKICAgICAgIlBBMTYwIjogIjA3OjIxIiwKICAgICAgIlBBNTE0IjogIjA2OjMwIiwKICAgICAgIlBBNTE1IjogIjA2OjMwIiwKICAgICAgIlBBNTE2IjogIjA2OjMwIiwKICAgICAgIlBBNTIxIjogIjA3OjAwIiwKICAgICAgIlBBNTIyIjogIjA2OjMwIgogICAgfSwKICAgICJGZXJpYWxlX1Njb2xfU2FiIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDIiOiAiMDc6MDAiLAogICAgICAiUEEwMDMiOiAiMDc6MDMiLAogICAgICAiUEEwMDQiOiAiMDc6MTYiLAogICAgICAiUEEwMDUiOiAiMDY6MTEiLAogICAgICAiUEEwMDYiOiAiMDY6MDYiLAogICAgICAiUEEwMDciOiAiMDU6NDkiLAogICAgICAiUEEwMDgiOiAiMDc6MTgiLAogICAgICAiUEEwMDkiOiAiMDc6MzIiLAogICAgICAiUEEwMTAiOiAiMDY6NDYiLAogICAgICAiUEEwMTEiOiAiMDY6MTgiLAogICAgICAiUEEwMTMiOiAiMDY6MjYiLAogICAgICAiUEEwMTQiOiAiMDY6MDUiLAogICAgICAiUEEwMTUiOiAiMDU6NTUiLAogICAgICAiUEEwMTYiOiAiMDY6NTAiLAogICAgICAiUEEwMTgiOiAiMDc6MDUiLAogICAgICAiUEEwMTkiOiAiMDc6NTAiLAogICAgICAiUEEwMjAiOiAiMDY6NDIiLAogICAgICAiUEEwMjEiOiAiMDY6MDUiLAogICAgICAiUEEwMjIiOiAiMDY6NDgiLAogICAgICAiUEEwMjMiOiAiMDY6NTEiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMjUiOiAiMDY6MTkiLAogICAgICAiUEEwMjYiOiAiMDY6NTkiLAogICAgICAiUEEwMjgiOiAiMDc6MzYiLAogICAgICAiUEEwMjkiOiAiMDc6MTAiLAogICAgICAiUEEwMzEiOiAiMDc6NDciLAogICAgICAiUEEwMzIiOiAiMDY6MDkiLAogICAgICAiUEEwMzQiOiAiMDY6MDciLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwMzYiOiAiMDc6NTciLAogICAgICAiUEEwMzciOiAiMDY6MTUiLAogICAgICAiUEEwMzgiOiAiMDY6MTEiLAogICAgICAiUEEwNDEiOiAiMDY6MDQiLAogICAgICAiUEEwNDMiOiAiMDY6MzMiLAogICAgICAiUEEwNDQiOiAiMDc6NDAiLAogICAgICAiUEEwNDUiOiAiMDY6MDYiLAogICAgICAiUEEwNDYiOiAiMDY6MzUiLAogICAgICAiUEEwNDciOiAiMDY6MDUiLAogICAgICAiUEEwNDgiOiAiMDY6MTUiLAogICAgICAiUEEwNDkiOiAiMDc6MjQiLAogICAgICAiUEEwNTEiOiAiMDU6MzQiLAogICAgICAiUEEwNTIiOiAiMDc6MjgiLAogICAgICAiUEEwNTMiOiAiMDc6MjAiLAogICAgICAiUEEwNTUiOiAiMDY6MjUiLAogICAgICAiUEEwNTYiOiAiMDY6MjgiLAogICAgICAiUEEwNTciOiAiMDY6MzgiLAogICAgICAiUEEwNTgiOiAiMDc6MjkiLAogICAgICAiUEEwNTkiOiAiMDc6NDEiLAogICAgICAiUEEwNjEiOiAiMDc6NTEiLAogICAgICAiUEEwNjIiOiAiMDc6MjciLAogICAgICAiUEEwNjUiOiAiMDY6MzAiLAogICAgICAiUEEwNjciOiAiMDY6MzAiLAogICAgICAiUEEwNjgiOiAiMDc6MDciLAogICAgICAiUEEwNjkiOiAiMDc6MTciLAogICAgICAiUEEwNzAiOiAiMDY6NDgiLAogICAgICAiUEEwNzEiOiAiMDY6NDUiLAogICAgICAiUEEwNzIiOiAiMDc6MjEiLAogICAgICAiUEEwNzMiOiAiMDY6MzYiLAogICAgICAiUEEwNzQiOiAiMDc6MDAiLAogICAgICAiUEEwNzYiOiAiMDc6MDMiLAogICAgICAiUEEwNzkiOiAiMDc6MTEiLAogICAgICAiUEEwODQiOiAiMDc6NDAiLAogICAgICAiUEEwODgiOiAiMDY6NTMiLAogICAgICAiUEEwOTAiOiAiMDY6MDUiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiLAogICAgICAiUEEwOTQiOiAiMDU6NTgiLAogICAgICAiUEEwOTUiOiAiMDc6MTAiLAogICAgICAiUEEwOTYiOiAiMDY6MjEiLAogICAgICAiUEEwOTciOiAiMDY6MjUiLAogICAgICAiUEEwOTgiOiAiMDY6MDMiLAogICAgICAiUEEwOTkiOiAiMDU6MzAiLAogICAgICAiUEExMDEiOiAiMDc6MTIiLAogICAgICAiUEExMDMiOiAiMDY6NTIiLAogICAgICAiUEExMDQiOiAiMDY6MDMiLAogICAgICAiUEExMDkiOiAiMDY6MDUiLAogICAgICAiUEExMTAiOiAiMDY6MTUiLAogICAgICAiUEExMTIiOiAiMDY6MTEiLAogICAgICAiUEExMTMiOiAiMDc6MTAiLAogICAgICAiUEExMTUiOiAiMDY6MTgiLAogICAgICAiUEExMTgiOiAiMDY6MzIiLAogICAgICAiUEExMjUiOiAiMDY6MTIiLAogICAgICAiUEExMjYiOiAiMDY6MTAiLAogICAgICAiUEExMjkiOiAiMDY6MTYiLAogICAgICAiUEExMzAiOiAiMDY6MTgiLAogICAgICAiUEExMzEiOiAiMDc6MjMiLAogICAgICAiUEExMzkiOiAiMDY6MzMiLAogICAgICAiUEExNDIiOiAiMDY6NDciLAogICAgICAiUEExNDUiOiAiMDY6NTQiLAogICAgICAiUEExNDgiOiAiMDg6MDUiLAogICAgICAiUEExNTEiOiAiMDU6MzUiLAogICAgICAiUEExNTQiOiAiMDc6MDYiLAogICAgICAiUEE1MTQiOiAiMDY6MzAiLAogICAgICAiUEE1MTUiOiAiMDY6MzAiLAogICAgICAiUEE1MTYiOiAiMDY6MzAiLAogICAgICAiUEE1MjEiOiAiMDc6MDAiLAogICAgICAiUEE1MjIiOiAiMDY6MzAiCiAgICB9LAogICAgIkZlcmlhbGVfTm9fU2NvbF9MdV9WZSI6IHsKICAgICAgIlBBMDAxIjogIjA2OjEyIiwKICAgICAgIlBBMDAzIjogIjA3OjAzIiwKICAgICAgIlBBMDA0IjogIjA3OjE2IiwKICAgICAgIlBBMDA1IjogIjA2OjExIiwKICAgICAgIlBBMDA2IjogIjA2OjA2IiwKICAgICAgIlBBMDA3IjogIjA2OjU1IiwKICAgICAgIlBBMDA4IjogIjA3OjE4IiwKICAgICAgIlBBMDA5IjogIjA3OjMyIiwKICAgICAgIlBBMDEwIjogIjA2OjExIiwKICAgICAgIlBBMDExIjogIjA2OjE4IiwKICAgICAgIlBBMDEyIjogIjA2OjU2IiwKICAgICAgIlBBMDEzIjogIjA2OjI2IiwKICAgICAgIlBBMDE0IjogIjA2OjA1IiwKICAgICAgIlBBMDE1IjogIjA1OjU1IiwKICAgICAgIlBBMDE2IjogIjA2OjUwIiwKICAgICAgIlBBMDE3IjogIjA2OjM5IiwKICAgICAgIlBBMDE4IjogIjA2OjM5IiwKICAgICAgIlBBMDE5IjogIjA3OjUwIiwKICAgICAgIlBBMDIwIjogIjA2OjQyIiwKICAgICAgIlBBMDIxIjogIjA2OjA1IiwKICAgICAgIlBBMDIyIjogIjA2OjQ1IiwKICAgICAgIlBBMDIzIjogIjA2OjUxIiwKICAgICAgIlBBMDI0IjogIjA2OjMwIiwKICAgICAgIlBBMDI1IjogIjA3OjAwIiwKICAgICAgIlBBMDI2IjogIjA2OjU5IiwKICAgICAgIlBBMDI3IjogIjA3OjQwIiwKICAgICAgIlBBMDI4IjogIjA3OjM2IiwKICAgICAgIlBBMDI5IjogIjA3OjEwIiwKICAgICAgIlBBMDMxIjogIjA3OjQ3IiwKICAgICAgIlBBMDMyIjogIjA2OjA5IiwKICAgICAgIlBBMDM0IjogIjA2OjUwIiwKICAgICAgIlBBMDM1IjogIjA2OjMwIiwKICAgICAgIlBBMDM2IjogIjA2OjI4IiwKICAgICAgIlBBMDM3IjogIjA2OjE1IiwKICAgICAgIlBBMDM4IjogIjA2OjU5IiwKICAgICAgIlBBMDM5IjogIjA1OjU2IiwKICAgICAgIlBBMDQwIjogIjA3OjI4IiwKICAgICAgIlBBMDQxIjogIjA3OjI2IiwKICAgICAgIlBBMDQyIjogIjA1OjAyIiwKICAgICAgIlBBMDQzIjogIjA2OjMzIiwKICAgICAgIlBBMDQ0IjogIjA3OjQwIiwKICAgICAgIlBBMDQ1IjogIjA2OjA2IiwKICAgICAgIlBBMDQ2IjogIjA2OjM1IiwKICAgICAgIlBBMDQ3IjogIjA2OjA1IiwKICAgICAgIlBBMDQ4IjogIjA2OjE1IiwKICAgICAgIlBBMDQ5IjogIjA2OjUwIiwKICAgICAgIlBBMDUxIjogIjA1OjM0IiwKICAgICAgIlBBMDUyIjogIjA1OjI3IiwKICAgICAgIlBBMDUzIjogIjA1OjU4IiwKICAgICAgIlBBMDU0IjogIjA2OjUzIiwKICAgICAgIlBBMDU1IjogIjA2OjI1IiwKICAgICAgIlBBMDU2IjogIjA2OjI4IiwKICAgICAgIlBBMDU3IjogIjA3OjE2IiwKICAgICAgIlBBMDU4IjogIjA1OjM1IiwKICAgICAgIlBBMDYwIjogIjA1OjI4IiwKICAgICAgIlBBMDYxIjogIjA1OjQwIiwKICAgICAgIlBBMDYyIjogIjA2OjMzIiwKICAgICAgIlBBMDYzIjogIjA3OjE0IiwKICAgICAgIlBBMDY0IjogIjA2OjA4IiwKICAgICAgIlBBMDY1IjogIjA2OjMwIiwKICAgICAgIlBBMDY2IjogIjA1OjIyIiwKICAgICAgIlBBMDY3IjogIjA2OjMwIiwKICAgICAgIlBBMDY5IjogIjA3OjE3IiwKICAgICAgIlBBMDcwIjogIjA2OjM3IiwKICAgICAgIlBBMDcxIjogIjA2OjM1IiwKICAgICAgIlBBMDcyIjogIjA3OjAwIiwKICAgICAgIlBBMDczIjogIjA2OjM2IiwKICAgICAgIlBBMDc0IjogIjA3OjAwIiwKICAgICAgIlBBMDc2IjogIjA3OjAzIiwKICAgICAgIlBBMDc5IjogIjA3OjExIiwKICAgICAgIlBBMDg0IjogIjA3OjQwIiwKICAgICAgIlBBMDg4IjogIjA2OjUzIiwKICAgICAgIlBBMDg5IjogIjA2OjA0IiwKICAgICAgIlBBMDkwIjogIjA2OjA1IiwKICAgICAgIlBBMDkxIjogIjA2OjMwIiwKICAgICAgIlBBMDk0IjogIjA1OjU4IiwKICAgICAgIlBBMDk1IjogIjA1OjQ1IiwKICAgICAgIlBBMDk2IjogIjA2OjIxIiwKICAgICAgIlBBMDk3IjogIjA2OjI1IiwKICAgICAgIlBBMDk4IjogIjA2OjAzIiwKICAgICAgIlBBMDk5IjogIjA2OjMwIiwKICAgICAgIlBBMTAxIjogIjA3OjEyIiwKICAgICAgIlBBMTA0IjogIjA2OjAzIiwKICAgICAgIlBBMTA2IjogIjA3OjAyIiwKICAgICAgIlBBMTA5IjogIjA2OjQzIiwKICAgICAgIlBBMTEwIjogIjA1OjU0IiwKICAgICAgIlBBMTEyIjogIjA2OjExIiwKICAgICAgIlBBMTEzIjogIjA3OjEwIiwKICAgICAgIlBBMTE1IjogIjA2OjE4IiwKICAgICAgIlBBMTIxIjogIjA2OjI5IiwKICAgICAgIlBBMTIyIjogIjA3OjAwIiwKICAgICAgIlBBMTI2IjogIjA2OjAyIiwKICAgICAgIlBBMTI5IjogIjA1OjUwIiwKICAgICAgIlBBMTMwIjogIjA2OjE4IiwKICAgICAgIlBBMTM5IjogIjA1OjM2IiwKICAgICAgIlBBMTQyIjogIjA2OjA5IiwKICAgICAgIlBBMTQ2IjogIjA0OjU4IiwKICAgICAgIlBBMTQ4IjogIjA3OjU4IiwKICAgICAgIlBBMTU0IjogIjA2OjAxIiwKICAgICAgIlBBNTE0IjogIjA2OjMwIiwKICAgICAgIlBBNTE1IjogIjA2OjMwIiwKICAgICAgIlBBNTE2IjogIjA2OjMwIiwKICAgICAgIlBBNTIxIjogIjA3OjAwIiwKICAgICAgIlBBNTIyIjogIjA2OjMwIgogICAgfSwKICAgICJGZXJpYWxlX05vX1Njb2xfU2FiIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDMiOiAiMDc6MDMiLAogICAgICAiUEEwMDQiOiAiMDc6MTYiLAogICAgICAiUEEwMDUiOiAiMDY6MTEiLAogICAgICAiUEEwMDYiOiAiMDY6MDYiLAogICAgICAiUEEwMDciOiAiMDY6NTUiLAogICAgICAiUEEwMDgiOiAiMDc6MTgiLAogICAgICAiUEEwMDkiOiAiMDc6MzIiLAogICAgICAiUEEwMTAiOiAiMDY6MTEiLAogICAgICAiUEEwMTEiOiAiMDY6MTgiLAogICAgICAiUEEwMTIiOiAiMDY6NTYiLAogICAgICAiUEEwMTMiOiAiMDY6MjYiLAogICAgICAiUEEwMTQiOiAiMDY6MDUiLAogICAgICAiUEEwMTUiOiAiMDU6NTUiLAogICAgICAiUEEwMTYiOiAiMDY6NTAiLAogICAgICAiUEEwMTciOiAiMDY6MzkiLAogICAgICAiUEEwMTgiOiAiMDY6MzkiLAogICAgICAiUEEwMTkiOiAiMDc6NTAiLAogICAgICAiUEEwMjAiOiAiMDY6NDIiLAogICAgICAiUEEwMjEiOiAiMDY6MDUiLAogICAgICAiUEEwMjIiOiAiMDY6NDUiLAogICAgICAiUEEwMjMiOiAiMDY6NTEiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMjUiOiAiMDc6MDAiLAogICAgICAiUEEwMjYiOiAiMDY6NTkiLAogICAgICAiUEEwMjciOiAiMDc6NDAiLAogICAgICAiUEEwMjgiOiAiMDc6MzYiLAogICAgICAiUEEwMjkiOiAiMDc6MTAiLAogICAgICAiUEEwMzEiOiAiMDc6NDciLAogICAgICAiUEEwMzIiOiAiMDY6MDkiLAogICAgICAiUEEwMzQiOiAiMDY6NTAiLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwMzYiOiAiMDY6MjgiLAogICAgICAiUEEwMzciOiAiMDY6MTUiLAogICAgICAiUEEwMzgiOiAiMDY6NTkiLAogICAgICAiUEEwMzkiOiAiMDU6NTYiLAogICAgICAiUEEwNDAiOiAiMDc6MjgiLAogICAgICAiUEEwNDEiOiAiMDc6MjYiLAogICAgICAiUEEwNDIiOiAiMDU6MDIiLAogICAgICAiUEEwNDMiOiAiMDY6MzMiLAogICAgICAiUEEwNDQiOiAiMDc6NDAiLAogICAgICAiUEEwNDUiOiAiMDY6MDYiLAogICAgICAiUEEwNDYiOiAiMDY6MzUiLAogICAgICAiUEEwNDciOiAiMDY6MDUiLAogICAgICAiUEEwNDgiOiAiMDY6MTUiLAogICAgICAiUEEwNDkiOiAiMDY6NTAiLAogICAgICAiUEEwNTEiOiAiMDU6MzQiLAogICAgICAiUEEwNTIiOiAiMDU6MjciLAogICAgICAiUEEwNTMiOiAiMDU6NTgiLAogICAgICAiUEEwNTQiOiAiMDY6NTMiLAogICAgICAiUEEwNTUiOiAiMDY6MjUiLAogICAgICAiUEEwNTYiOiAiMDY6MjgiLAogICAgICAiUEEwNTciOiAiMDc6MTYiLAogICAgICAiUEEwNTgiOiAiMDU6MzUiLAogICAgICAiUEEwNjAiOiAiMDU6MjgiLAogICAgICAiUEEwNjEiOiAiMDU6NDAiLAogICAgICAiUEEwNjIiOiAiMDY6MzMiLAogICAgICAiUEEwNjMiOiAiMDc6MTQiLAogICAgICAiUEEwNjQiOiAiMDY6MDgiLAogICAgICAiUEEwNjUiOiAiMDY6MzAiLAogICAgICAiUEEwNjYiOiAiMDU6MjIiLAogICAgICAiUEEwNjciOiAiMDY6MzAiLAogICAgICAiUEEwNjkiOiAiMDc6MTciLAogICAgICAiUEEwNzAiOiAiMDY6MzciLAogICAgICAiUEEwNzEiOiAiMDY6MzUiLAogICAgICAiUEEwNzIiOiAiMDc6MDAiLAogICAgICAiUEEwNzMiOiAiMDY6MzYiLAogICAgICAiUEEwNzQiOiAiMDc6MDAiLAogICAgICAiUEEwNzYiOiAiMDc6MDMiLAogICAgICAiUEEwNzkiOiAiMDc6MTEiLAogICAgICAiUEEwODQiOiAiMDc6NDAiLAogICAgICAiUEEwODgiOiAiMDY6NTMiLAogICAgICAiUEEwODkiOiAiMDY6MDQiLAogICAgICAiUEEwOTAiOiAiMDY6MDUiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiLAogICAgICAiUEEwOTQiOiAiMDU6NTgiLAogICAgICAiUEEwOTUiOiAiMDU6NDUiLAogICAgICAiUEEwOTYiOiAiMDY6MjEiLAogICAgICAiUEEwOTciOiAiMDY6MjUiLAogICAgICAiUEEwOTgiOiAiMDY6MDMiLAogICAgICAiUEEwOTkiOiAiMDY6MzAiLAogICAgICAiUEExMDEiOiAiMDc6MTIiLAogICAgICAiUEExMDQiOiAiMDY6MDMiLAogICAgICAiUEExMDYiOiAiMDc6MDIiLAogICAgICAiUEExMTAiOiAiMDU6NTQiLAogICAgICAiUEExMTIiOiAiMDY6MTEiLAogICAgICAiUEExMTMiOiAiMDc6MTAiLAogICAgICAiUEExMTUiOiAiMDY6MTgiLAogICAgICAiUEExMjEiOiAiMDY6MjkiLAogICAgICAiUEExMjIiOiAiMDc6MDAiLAogICAgICAiUEExMjYiOiAiMDY6MDIiLAogICAgICAiUEExMjkiOiAiMDU6NTAiLAogICAgICAiUEExMzAiOiAiMDY6MTgiLAogICAgICAiUEExMzEiOiAiMDU6MzYiLAogICAgICAiUEExNDIiOiAiMDY6MDkiLAogICAgICAiUEExNDgiOiAiMDc6NTgiLAogICAgICAiUEExNTQiOiAiMDY6MDEiLAogICAgICAiUEE1MTQiOiAiMDY6MzAiLAogICAgICAiUEE1MTUiOiAiMDY6MzAiLAogICAgICAiUEE1MTYiOiAiMDY6MzAiLAogICAgICAiUEE1MjEiOiAiMDc6MDAiLAogICAgICAiUEE1MjIiOiAiMDY6MzAiCiAgICB9LAogICAgIkZlcmlhbGVfRXN0X0x1X1ZlIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDMiOiAiMDc6MDMiLAogICAgICAiUEEwMDQiOiAiMDc6MTYiLAogICAgICAiUEEwMDUiOiAiMDY6MTEiLAogICAgICAiUEEwMDYiOiAiMDY6MDYiLAogICAgICAiUEEwMDciOiAiMDY6NTUiLAogICAgICAiUEEwMDgiOiAiMDc6MTgiLAogICAgICAiUEEwMDkiOiAiMDc6MzIiLAogICAgICAiUEEwMTAiOiAiMDY6MTEiLAogICAgICAiUEEwMTEiOiAiMDY6MTgiLAogICAgICAiUEEwMTMiOiAiMDY6MjYiLAogICAgICAiUEEwMTQiOiAiMDY6MDUiLAogICAgICAiUEEwMTUiOiAiMDU6NTUiLAogICAgICAiUEEwMTYiOiAiMDY6NTAiLAogICAgICAiUEEwMTgiOiAiMDY6NDUiLAogICAgICAiUEEwMTkiOiAiMDY6NTAiLAogICAgICAiUEEwMjAiOiAiMDY6NDIiLAogICAgICAiUEEwMjEiOiAiMDY6MDUiLAogICAgICAiUEEwMjIiOiAiMDY6MzgiLAogICAgICAiUEEwMjMiOiAiMDY6NTEiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMjUiOiAiMDc6MDAiLAogICAgICAiUEEwMjYiOiAiMDY6NTkiLAogICAgICAiUEEwMjgiOiAiMDc6MzYiLAogICAgICAiUEEwMjkiOiAiMDc6MTAiLAogICAgICAiUEEwMzAiOiAiMDU6NDgiLAogICAgICAiUEEwMzEiOiAiMDc6NDciLAogICAgICAiUEEwMzIiOiAiMDY6MDkiLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwMzYiOiAiMDY6MjgiLAogICAgICAiUEEwMzciOiAiMDY6MTUiLAogICAgICAiUEEwMzgiOiAiMDY6NTkiLAogICAgICAiUEEwMzkiOiAiMDU6NTYiLAogICAgICAiUEEwNDAiOiAiMDc6MjgiLAogICAgICAiUEEwNDEiOiAiMDc6MjYiLAogICAgICAiUEEwNDQiOiAiMDc6NDAiLAogICAgICAiUEEwNDUiOiAiMDY6MDYiLAogICAgICAiUEEwNDYiOiAiMDY6MzUiLAogICAgICAiUEEwNDciOiAiMDY6MDUiLAogICAgICAiUEEwNDgiOiAiMDY6MTUiLAogICAgICAiUEEwNDkiOiAiMDY6NDciLAogICAgICAiUEEwNTEiOiAiMDU6MzQiLAogICAgICAiUEEwNTIiOiAiMDU6MjciLAogICAgICAiUEEwNTMiOiAiMDc6MDEiLAogICAgICAiUEEwNTQiOiAiMDc6MzUiLAogICAgICAiUEEwNTUiOiAiMDY6MjUiLAogICAgICAiUEEwNTYiOiAiMDY6MjgiLAogICAgICAiUEEwNTciOiAiMDc6MTYiLAogICAgICAiUEEwNTgiOiAiMDY6NTUiLAogICAgICAiUEEwNjAiOiAiMDc6MTEiLAogICAgICAiUEEwNjEiOiAiMDU6NDAiLAogICAgICAiUEEwNjIiOiAiMDY6MzMiLAogICAgICAiUEEwNjUiOiAiMDY6MzAiLAogICAgICAiUEEwNjYiOiAiMDU6NTAiLAogICAgICAiUEEwNjciOiAiMDY6MzAiLAogICAgICAiUEEwNjkiOiAiMDc6MTciLAogICAgICAiUEEwNzAiOiAiMDY6MzciLAogICAgICAiUEEwNzEiOiAiMDY6MzUiLAogICAgICAiUEEwNzIiOiAiMDY6NTgiLAogICAgICAiUEEwNzMiOiAiMDY6MzYiLAogICAgICAiUEEwNzQiOiAiMDc6MDAiLAogICAgICAiUEEwNzkiOiAiMDc6MTEiLAogICAgICAiUEEwODQiOiAiMDc6NDAiLAogICAgICAiUEEwODgiOiAiMDY6MTMiLAogICAgICAiUEEwODkiOiAiMDY6MDQiLAogICAgICAiUEEwOTAiOiAiMDY6MDUiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiLAogICAgICAiUEEwOTQiOiAiMDU6NTgiLAogICAgICAiUEEwOTUiOiAiMDU6NDUiLAogICAgICAiUEEwOTYiOiAiMDY6MjEiLAogICAgICAiUEEwOTciOiAiMDY6MjUiLAogICAgICAiUEEwOTgiOiAiMDY6MDMiLAogICAgICAiUEEwOTkiOiAiMDY6NDQiLAogICAgICAiUEExMDEiOiAiMDc6MTUiLAogICAgICAiUEExMDQiOiAiMDY6MDMiLAogICAgICAiUEExMDYiOiAiMDU6NTMiLAogICAgICAiUEExMDkiOiAiMDY6NDMiLAogICAgICAiUEExMTAiOiAiMDY6MjkiLAogICAgICAiUEExMTIiOiAiMDU6MTciLAogICAgICAiUEExMTMiOiAiMDc6MTAiLAogICAgICAiUEExMTUiOiAiMDY6MTgiLAogICAgICAiUEExMjEiOiAiMDY6MjkiLAogICAgICAiUEExMjIiOiAiMDc6MDAiLAogICAgICAiUEExMjkiOiAiMDY6MTkiLAogICAgICAiUEExMzAiOiAiMDY6MTgiLAogICAgICAiUEExMzkiOiAiMDU6MTgiLAogICAgICAiUEExNDIiOiAiMDY6MDkiLAogICAgICAiUEExNDYiOiAiMDQ6NTgiLAogICAgICAiUEExNDgiOiAiMDc6MjEiLAogICAgICAiUEExNTEiOiAiMDU6MTYiLAogICAgICAiUEExNTQiOiAiMDc6MDYiLAogICAgICAiUEE1MTQiOiAiMDY6MzAiLAogICAgICAiUEE1MTUiOiAiMDY6MzAiLAogICAgICAiUEE1MTYiOiAiMDY6MzAiLAogICAgICAiUEE1MjEiOiAiMDc6MDAiLAogICAgICAiUEE1MjIiOiAiMDY6MzAiCiAgICB9LAogICAgIkZlcmlhbGVfRXN0X1NhYiI6IHsKICAgICAgIlBBMDAxIjogIjA2OjEyIiwKICAgICAgIlBBMDAyIjogIjA1OjU2IiwKICAgICAgIlBBMDAzIjogIjA3OjAzIiwKICAgICAgIlBBMDA0IjogIjA3OjE2IiwKICAgICAgIlBBMDA1IjogIjA2OjExIiwKICAgICAgIlBBMDA2IjogIjA2OjA2IiwKICAgICAgIlBBMDA3IjogIjA2OjU1IiwKICAgICAgIlBBMDA4IjogIjA3OjE4IiwKICAgICAgIlBBMDA5IjogIjA3OjMyIiwKICAgICAgIlBBMDEwIjogIjA2OjExIiwKICAgICAgIlBBMDExIjogIjA2OjE4IiwKICAgICAgIlBBMDEzIjogIjA2OjI2IiwKICAgICAgIlBBMDE0IjogIjA2OjA1IiwKICAgICAgIlBBMDE1IjogIjA1OjU1IiwKICAgICAgIlBBMDE2IjogIjA2OjUwIiwKICAgICAgIlBBMDE4IjogIjA2OjQ1IiwKICAgICAgIlBBMDE5IjogIjA2OjUwIiwKICAgICAgIlBBMDIwIjogIjA2OjQyIiwKICAgICAgIlBBMDIxIjogIjA2OjA1IiwKICAgICAgIlBBMDIyIjogIjA2OjM4IiwKICAgICAgIlBBMDIzIjogIjA2OjUxIiwKICAgICAgIlBBMDI0IjogIjA2OjMwIiwKICAgICAgIlBBMDI1IjogIjA3OjAwIiwKICAgICAgIlBBMDI2IjogIjA2OjU5IiwKICAgICAgIlBBMDI3IjogIjA3OjM1IiwKICAgICAgIlBBMDI4IjogIjA3OjM2IiwKICAgICAgIlBBMDI5IjogIjA3OjEwIiwKICAgICAgIlBBMDMwIjogIjA1OjQ4IiwKICAgICAgIlBBMDMxIjogIjA3OjQ3IiwKICAgICAgIlBBMDMyIjogIjA2OjA5IiwKICAgICAgIlBBMDM1IjogIjA2OjMwIiwKICAgICAgIlBBMDM2IjogIjA2OjI4IiwKICAgICAgIlBBMDM3IjogIjA2OjE1IiwKICAgICAgIlBBMDM4IjogIjA2OjU5IiwKICAgICAgIlBBMDM5IjogIjA1OjU2IiwKICAgICAgIlBBMDQwIjogIjA3OjI4IiwKICAgICAgIlBBMDQxIjogIjA3OjI2IiwKICAgICAgIlBBMDQ0IjogIjA3OjQwIiwKICAgICAgIlBBMDQ1IjogIjA2OjA2IiwKICAgICAgIlBBMDQ2IjogIjA2OjM1IiwKICAgICAgIlBBMDQ3IjogIjA2OjA1IiwKICAgICAgIlBBMDQ4IjogIjA2OjE1IiwKICAgICAgIlBBMDQ5IjogIjA2OjQ3IiwKICAgICAgIlBBMDUxIjogIjA1OjM0IiwKICAgICAgIlBBMDUyIjogIjA1OjI3IiwKICAgICAgIlBBMDUzIjogIjA3OjAxIiwKICAgICAgIlBBMDU1IjogIjA2OjI1IiwKICAgICAgIlBBMDU2IjogIjA2OjI4IiwKICAgICAgIlBBMDU3IjogIjA3OjE2IiwKICAgICAgIlBBMDU4IjogIjA2OjU1IiwKICAgICAgIlBBMDYxIjogIjA3OjUxIiwKICAgICAgIlBBMDYyIjogIjA2OjMzIiwKICAgICAgIlBBMDY1IjogIjA2OjMwIiwKICAgICAgIlBBMDY3IjogIjA2OjMwIiwKICAgICAgIlBBMDY5IjogIjA3OjE3IiwKICAgICAgIlBBMDcwIjogIjA2OjU4IiwKICAgICAgIlBBMDcxIjogIjA2OjM1IiwKICAgICAgIlBBMDcyIjogIjA1OjQ4IiwKICAgICAgIlBBMDczIjogIjA2OjM2IiwKICAgICAgIlBBMDc0IjogIjA3OjAwIiwKICAgICAgIlBBMDc5IjogIjA3OjExIiwKICAgICAgIlBBMDg0IjogIjA3OjQwIiwKICAgICAgIlBBMDg4IjogIjA2OjEzIiwKICAgICAgIlBBMDkwIjogIjA2OjA1IiwKICAgICAgIlBBMDkxIjogIjA2OjMwIiwKICAgICAgIlBBMDk0IjogIjA1OjU4IiwKICAgICAgIlBBMDk1IjogIjA1OjQ1IiwKICAgICAgIlBBMDk2IjogIjA2OjIxIiwKICAgICAgIlBBMDk3IjogIjA2OjI1IiwKICAgICAgIlBBMDk4IjogIjA2OjAzIiwKICAgICAgIlBBMDk5IjogIjA2OjQ0IiwKICAgICAgIlBBMTAxIjogIjA3OjE1IiwKICAgICAgIlBBMTA0IjogIjA2OjAzIiwKICAgICAgIlBBMTA5IjogIjA2OjQzIiwKICAgICAgIlBBMTEwIjogIjA2OjI5IiwKICAgICAgIlBBMTEyIjogIjA1OjE3IiwKICAgICAgIlBBMTEzIjogIjA3OjEwIiwKICAgICAgIlBBMTE1IjogIjA2OjE4IiwKICAgICAgIlBBMTI5IjogIjA2OjE5IiwKICAgICAgIlBBMTMwIjogIjA2OjE4IiwKICAgICAgIlBBMTMxIjogIjA1OjE4IiwKICAgICAgIlBBMTQyIjogIjA2OjA5IiwKICAgICAgIlBBMTQ4IjogIjA3OjIxIiwKICAgICAgIlBBMTU0IjogIjA3OjA2IiwKICAgICAgIlBBNTE0IjogIjA2OjMwIiwKICAgICAgIlBBNTE1IjogIjA2OjMwIiwKICAgICAgIlBBNTE2IjogIjA2OjMwIiwKICAgICAgIlBBNTIxIjogIjA3OjAwIiwKICAgICAgIlBBNTIyIjogIjA2OjMwIgogICAgfSwKICAgICJGZXN0aXZvIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDIiOiAiMDc6MDEiLAogICAgICAiUEEwMDMiOiAiMDQ6NTAiLAogICAgICAiUEEwMDQiOiAiMDY6MzYiLAogICAgICAiUEEwMDUiOiAiMDY6NDUiLAogICAgICAiUEEwMDYiOiAiMDQ6NTAiLAogICAgICAiUEEwMDciOiAiMDc6MTAiLAogICAgICAiUEEwMDgiOiAiMDc6MDQiLAogICAgICAiUEEwMTAiOiAiMDc6MDAiLAogICAgICAiUEEwMTEiOiAiMDc6MjAiLAogICAgICAiUEEwMTMiOiAiMDc6NTkiLAogICAgICAiUEEwMTQiOiAiMDc6MTAiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiCiAgICB9LAogICAgIkFsdHJpX1R1cm5pIjogewogICAgICAiRE0iOiAiMDY6MzAiLAogICAgICAiREkiOiAiMDY6MzAiLAogICAgICAiRFMiOiAiMDY6MzAiLAogICAgICAiRkVSSUUiOiAiMDY6MzAiLAogICAgICAiUklQT1NPIjogIjA2OjMwIiwKICAgICAgIkxFR0dFIDEwNCI6ICIwNjozMCIsCiAgICAgICJDT05HRURPIFBBUkVOVEFMRSI6ICIwNjozMCIsCiAgICAgICJMVVRUTyI6ICIwNjozMCIsCiAgICAgICJDT05HRURPIEZFU1RJVk8iOiAiMDY6MzAiLAogICAgICAiTUFMQVRUSUEiOiAiMDY6MzAiLAogICAgICAiRE9OQVpJT05FIFNBTkdVRSI6ICIwNjozMCIsCiAgICAgICJWSVNJVEFfTUVESUNBIjogIjA2OjMwIiwKICAgICAgIlZFUklGSUNBIjogIjA2OjMwIiwKICAgICAgIlFVQUxJVEEnIjogIjA2OjMwIiwKICAgICAgIklORk9SVFVOSU8iOiAiMDY6MzAiLAogICAgICAiQVNQRVRUQVRJVkEiOiAiMDY6MzAiLAogICAgICAiQ0FQTF8xIjogIjA2OjMwIiwKICAgICAgIkNBUExfMiI6ICIwNjozMCIsCiAgICAgICJDQVBMXzMiOiAiMDY6MzAiCiAgICB9CiAgfSwKICAiYnVzZXMiOiBbCiAgICAiNy45MTkiLAogICAgIjcuOTk0IiwKICAgICI4LjI4MyIsCiAgICAiOC4yODQiLAogICAgIjguMzAyIiwKICAgICI4LjMwNCIsCiAgICAiOC4zMDUiLAogICAgIjguMzA2IiwKICAgICI4LjMwNyIsCiAgICAiOC4zMDgiLAogICAgIjguMzA5IiwKICAgICI4LjMxMCIsCiAgICAiOC4zMTEiLAogICAgIjguNDIyIiwKICAgICIxNC4xNjUiLAogICAgIjE0LjE2NiIsCiAgICAiMTQuMTgyIiwKICAgICIxNC4xODMiLAogICAgIjE0LjE5OSIsCiAgICAiMTQuMjAwIiwKICAgICIxNC4yMDEiLAogICAgIjE0LjIwMiIsCiAgICAiMTQuMjAzIiwKICAgICIxNC4yMDQiLAogICAgIjE0LjI3MyIsCiAgICAiMTQuMjc0IiwKICAgICIxNC4yNzUiLAogICAgIjE0LjI3NiIsCiAgICAiMTQuMjc3IiwKICAgICIxNC4yNzgiLAogICAgIjE0LjcxNSIsCiAgICAiMTQuNzE3IiwKICAgICIxNC43MTgiLAogICAgIjE0LjcxOSIsCiAgICAiMTQuNzIwIiwKICAgICIxNC43MjEiLAogICAgIjE0LjcyMiIsCiAgICAiMTQuNzI0IiwKICAgICIxNC43MjUiLAogICAgIjE0LjcyNiIsCiAgICAiMTQuNzI4IiwKICAgICIxNC43MjkiLAogICAgIjE0LjczMCIsCiAgICAiMTQuNzMyIiwKICAgICIxNC43MzQiLAogICAgIjE0LjczNSIsCiAgICAiMTQuNzM2IiwKICAgICIxNC43MzgiLAogICAgIjI0LjAyNCIsCiAgICAiMjQuMDI1IiwKICAgICIyNC4wMjYiLAogICAgIjI0LjAyNyIsCiAgICAiMjQuMDI4IiwKICAgICIyNC4wMjkiLAogICAgIjI0LjAzMCIsCiAgICAiMzQuMTExIiwKICAgICIzNC4xMTIiLAogICAgIjM0LjExMyIsCiAgICAiMzQuMTE0IiwKICAgICIzNC4xMTUiLAogICAgIjM0LjExNiIsCiAgICAiMzQuMTE3IiwKICAgICIzNC4xMjAiLAogICAgIjM0LjEyMSIsCiAgICAiMzQuMTIyIiwKICAgICIzNC4xMjMiLAogICAgIjM0LjEyNCIsCiAgICAiMzQuMTI1IiwKICAgICIzNC4xMjYiLAogICAgIjM0LjEyNyIsCiAgICAiMzQuMTQxIiwKICAgICIzNC4xNDIiLAogICAgIjM0LjE0MyIsCiAgICAiMzQuMTQ0IiwKICAgICIzNC4xNDUiLAogICAgIjM0LjE0NiIsCiAgICAiMzQuMTQ3IiwKICAgICIzNC4xNDgiLAogICAgIjM5LjA3NCIsCiAgICAiMzkuMDc1IiwKICAgICIzOS4wNzYiLAogICAgIjM5LjA3NyIsCiAgICAiMzkuMDc4IiwKICAgICIzOS4wODciLAogICAgIjM5LjA4OCIsCiAgICAiMzkuMTA1IiwKICAgICIzOS4xMDYiLAogICAgIjM5LjExMSIsCiAgICAiMzkuMTEyIiwKICAgICI0MC4wMDEiLAogICAgIjQwLjAwMiIsCiAgICAiNDAuMDAzIiwKICAgICI0MC4wMDQiLAogICAgIjQwLjAwNSIsCiAgICAiNDEuMjA1IiwKICAgICI0MS4yMDYiLAogICAgIjQxLjIwNyIsCiAgICAiNDEuMjA4IiwKICAgICI0MS4yMDkiLAogICAgIjQxLjIxMCIsCiAgICAiNDEuMjExIiwKICAgICI0MS4yMTIiLAogICAgIjQxLjIxMyIsCiAgICAiNDEuMjE0IiwKICAgICI0MS4yMTUiLAogICAgIjQxLjIxNiIsCiAgICAiNDEuMjE3IiwKICAgICI3My4zNTMiLAogICAgIjczLjM1NSIsCiAgICAiNzMuMzU2IiwKICAgICI3My4zNTciLAogICAgIjczLjM1OCIsCiAgICAiNzMuNjg5IiwKICAgICI3My42OTAiLAogICAgIjczLjY5MSIsCiAgICAiNzMuNjkyIiwKICAgICI3My42OTMiLAogICAgIjczLjgyNCIsCiAgICAiNzMuODI1IiwKICAgICI3My44MjYiLAogICAgIjczLjgyNyIsCiAgICAiNzMuODI4IiwKICAgICI3My44MjkiLAogICAgIjczLjg2NyIsCiAgICAiNzMuODcxIiwKICAgICI3My44NzIiLAogICAgIjczLjg3MyIsCiAgICAiNzMuODc0IiwKICAgICI3My44ODYiLAogICAgIjczLjg4NyIsCiAgICAiNzMuODg4IiwKICAgICI3My45NDciLAogICAgIjczLjk0OCIsCiAgICAiNzMuOTk0IiwKICAgICI5OS4wMDgiCiAgXSwKICAiY2FsZW5kYXJpbyI6IHsKICAgICJmZXN0aXZpIjogWwogICAgICAiMjAyNy0wMS0wMSIsCiAgICAgICIyMDI3LTAxLTA2IiwKICAgICAgIjIwMjctMDMtMjgiLAogICAgICAiMjAyNy0wMy0yOSIsCiAgICAgICIyMDI3LTA0LTI1IiwKICAgICAgIjIwMjctMDUtMDEiLAogICAgICAiMjAyNy0wNi0wMiIsCiAgICAgICIyMDI3LTA4LTE1IiwKICAgICAgIjIwMjctMTEtMDEiLAogICAgICAiMjAyNy0xMi0wOCIsCiAgICAgICIyMDI3LTEyLTI1IiwKICAgICAgIjIwMjctMTItMjYiCiAgICBdLAogICAgIm5vblNjb2xhc3RpY2kiOiBbCiAgICAgICIyMDI3LTAxLTAyIiwKICAgICAgIjIwMjctMDEtMDMiLAogICAgICAiMjAyNy0wMS0wNCIsCiAgICAgICIyMDI3LTAxLTA1IiwKICAgICAgIjIwMjctMDItMDgiLAogICAgICAiMjAyNy0wMi0wOSIsCiAgICAgICIyMDI3LTAzLTI1IiwKICAgICAgIjIwMjctMDMtMjYiLAogICAgICAiMjAyNy0wMy0yNyIsCiAgICAgICIyMDI3LTAzLTMwIiwKICAgICAgIjIwMjctMTItMjMiLAogICAgICAiMjAyNy0xMi0yNCIsCiAgICAgICIyMDI3LTEyLTI3IiwKICAgICAgIjIwMjctMTItMjgiLAogICAgICAiMjAyNy0xMi0yOSIsCiAgICAgICIyMDI3LTEyLTMwIiwKICAgICAgIjIwMjctMTItMzEiCiAgICBdLAogICAgInVsdGltb0dpb3Jub1NjdW9sYSI6ICIyMDI3LTA2LTA4IiwKICAgICJwcmltb0dpb3Jub1NjdW9sYVNlY29uZG9TZW1lc3RyZSI6ICIyMDI3LTA5LTE1IgogIH0KfQo=, all'apertura lo trovano tutti.
+     posto di assets/tabelle.json?t=, all'apertura lo trovano tutti.
      Solo pesi, periodi, autobus, calendario e impronta del PIN. */
   tablesExportedVersion=Math.max(tablesVersion, tablesExportedVersion)+1;
   saveTables();
@@ -2449,13 +3002,21 @@ document.getElementById("btnCsv").addEventListener("click",function(){
       var stp=entryStrdTurnoPeso(k,e);
       var strdPeriodOut=(strdTurnoOut || e.strdTurnoPeriodo) ? strdTurnoPeriod(e.period,k,e.strdTurnoPeriodo) : "";
       var fuoriConti=isFestivoLavorato(k,e.period,turnoOut) || isTurnoFuoriConti(e.period,turnoOut);
-      var stMin=(!fuoriConti && stp!==null && stp>0)?stp:0;
+      /* Differenza come nei contatori: peso meno 06:30 più solo lo
+         STRD a mano. Il Turno straordinario va solo nella sua
+         colonna Straordinario_da_turno_min, il conto a parte, e
+         non alza la Differenza. Festività comandata: Differenza e
+         minuti da turno contati restano a zero come nei contatori;
+         STRD_min e il codice del Turno straordinario restano nel
+         file, così importando non si perde niente di quanto segnato */
+      var svContato=isFestivoComandato(k) ? 0 : sv;
+      var stMin=(!fuoriConti && !isFestivoComandato(k) && stp!==null && stp>0)?stp:0;
       var buses=e.buses||[];
       /* anche i giorni con solo Periodo manuale vanno nel file:
          cambiando apparecchio non si perde niente */
       if(!turnoOut && !sv && !strdTurnoOut && !buses.length && !entryKeepsPeriod(k,e)) continue;
       var date=new Date(M.y,M.m,d);
-      rows.push([curOperator||"", curMatricola||"", curNote||"", k, DOW_IT[date.getDay()], PERIOD_LABEL[e.period]||e.period, turnoOut, p===null?"":fmtClock(p), fuoriConti?"":fmtDur((p===null?0:p-REF_MIN)+sv+stMin), sv, buses.join(" "), strdTurnoOut, stMin, strdPeriodOut?(PERIOD_LABEL[strdPeriodOut]||strdPeriodOut):""]);
+      rows.push([curOperator||"", curMatricola||"", curNote||"", k, DOW_IT[date.getDay()], PERIOD_LABEL[e.period]||e.period, turnoOut, p===null?"":fmtClock(p), fuoriConti?"":fmtDur((p===null?0:p-REF_MIN)+svContato), sv, buses.join(" "), strdTurnoOut, stMin, strdPeriodOut?(PERIOD_LABEL[strdPeriodOut]||strdPeriodOut):""]);
     }
   });
   if(rows.length===1){ toast("Nessun giorno da esportare"); return; }
@@ -2754,7 +3315,7 @@ function startImport(text){
   if(unknownStrdTurnoCount){
     warnings.push("ATTENZIONE — "+unknownStrdTurnoCount+(unknownStrdTurnoCount===1?" turno straordinario non trovato nelle tabelle":" turni straordinari non trovati nelle tabelle")+
       (unknownStrdTurnoExamples.length? " ("+unknownStrdTurnoExamples.join(", ")+")" : "")+
-      (unknownStrdTurnoCount===1?": resta segnato ma non conta nel saldo.":": restano segnati ma non contano nel saldo."));
+      (unknownStrdTurnoCount===1?": resta segnato ma non conta nel Totale da turno.":": restano segnati ma non contano nel Totale da turno."));
   }
   if(invalidBusCount){
     warnings.push("ATTENZIONE — "+invalidBusCount+(invalidBusCount===1?" autobus non valido":" autobus non validi")+
