@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
      così Chrome riconosce questa app e non Muse. -->
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials" />
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
@@ -77,7 +77,10 @@
   .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .btn.danger{color:var(--neg)}
   /* Esporta / Importa: ben in evidenza, uno accanto all'altro */
-  .transfer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}
+  .transfer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px;align-items:start}
+  .exportcol{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .exportcol .btn{width:100%}
+  .lastcopy{margin:0;font-size:13.5px;line-height:1.35;color:var(--muted);text-align:center}
   .btn.big{min-height:60px;font-size:19px;font-weight:800;border-radius:14px;padding:14px 10px}
   .btn.big.import{background:var(--accent-soft);border:2px solid var(--accent);color:var(--ink)}
   .confirmbox.importconfirm{border-color:var(--accent)}
@@ -532,7 +535,10 @@
   <section id="view-riepilogo" class="hidden">
     <div class="sum-simple" id="sumSimple"></div>
     <div class="transfer">
-      <button class="btn primary big" id="btnCsv">Esporta</button>
+      <div class="exportcol">
+        <button class="btn primary big" id="btnCsv">Esporta</button>
+        <p class="lastcopy" id="lastExportInfo">Falla prima di cambiare telefono. Ultima copia: mai</p>
+      </div>
       <button class="btn big import" id="btnImportDays">Importa</button>
       <input type="file" id="fileDays" accept=".csv,text/csv" class="hidden" />
     </div>
@@ -698,7 +704,7 @@ var SEM1_DAYS = MONTHS.slice(0,6).reduce(function(a,M){ return a+M.days; },0);
 var SEM2_DAYS = MONTHS.slice(6,12).reduce(function(a,M){ return a+M.days; },0);
 var DOW_IT = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 /* ---------- storage (solo in questo browser, su questo dispositivo) ---------- */
-var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1" };
+var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
 var lsSaveWarned=false;
 function lsSaveFailed(){
@@ -1576,6 +1582,7 @@ function hideOpDeleteConfirm(){
   if(box) box.classList.add("hidden");
 }
 function renderOperator(){
+  renderLastExport();
   hideOpDeleteConfirm();
   var who=document.getElementById("activeWho");
   if(who){
@@ -1631,6 +1638,7 @@ function deleteOperator(){
   var idx=profiles.indexOf(ap);
   if(idx>=0) profiles.splice(idx,1);
   delete entriesByProfile[ap.id];
+  forgetLastExport(ap.id);
   if(!profiles.length){
     var id=makeProfileId();
     profiles.push({id:id, name:"", matricola:"", note:""});
@@ -3141,6 +3149,49 @@ document.getElementById("btnClearMonth").addEventListener("click",function(){
   });
 });
 /* ---------- Esporta / Importa ---------- */
+/* Ultima copia: data dell'ultima Esporta riuscita, salvata su questo
+   telefono per ogni persona (ognuno vede la sua). Si aggiorna solo
+   quando il file viene davvero scaricato: se non c'è niente da
+   esportare resta com'era. Importa non la tocca. */
+function lastExportMap(){
+  var v=lsGet(LS.lastExport);
+  return (v && typeof v==="object" && !Array.isArray(v)) ? v : {};
+}
+function renderLastExport(){
+  var el=document.getElementById("lastExportInfo"); if(!el) return;
+  var ap=activeProfile();
+  var raw=ap ? lastExportMap()[ap.id] : null;
+  var d=raw ? new Date(raw) : null;
+  if(!d || isNaN(d.getTime())){ el.textContent="Falla prima di cambiare telefono. Ultima copia: mai"; return; }
+  var pad=function(n){ return (n<10?"0":"")+n; };
+  el.textContent="Falla prima di cambiare telefono. Ultima copia: "+d.getDate()+" "+MONTHS[d.getMonth()].n.toLowerCase()+" "+
+    d.getFullYear()+" alle "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function rememberLastExport(now){
+  var ap=activeProfile(); if(!ap) return;
+  var map=lastExportMap();
+  map[ap.id]=now.toISOString();
+  lsSet(LS.lastExport, map);
+  renderLastExport();
+}
+function forgetLastExport(id){
+  var map=lastExportMap();
+  if(id in map){ delete map[id]; lsSet(LS.lastExport, map); }
+}
+/* Nome del file esportato: anno dei turni, nome della persona e data
+   e ora della copia, così il file si riconosce subito tra gli altri
+   scaricati. Accenti e segni diventano lettere semplici e trattini
+   bassi; il contenuto del file non cambia, quindi Importa lo rilegge
+   come i file vecchi. */
+function exportFileName(now){
+  var name=String(curOperator||"");
+  if(name.normalize) name=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  name=name.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60).replace(/_+$/,"");
+  if(!name) name="SENZA_NOME";
+  var pad=function(n){ return (n<10?"0":"")+n; };
+  return "Media_Mensile_Pro_2027_"+name+"_"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+
+    pad(now.getDate())+"_"+pad(now.getHours())+pad(now.getMinutes())+".csv";
+}
 function csvField(v){
   var s=String(v===null||v===undefined?"":v);
   return /[";\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
@@ -3182,8 +3233,10 @@ document.getElementById("btnCsv").addEventListener("click",function(){
   if(rows.length===1){ toast("Nessun giorno da esportare"); return; }
   var csv=rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
   var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="media_mensile_pro_2027_anno.csv";
+  var now=new Date();
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=exportFileName(now);
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  rememberLastExport(now);
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
 });
 /* ---------- Importa: rilegge il file di Esporta e ripristina i giorni
@@ -3624,7 +3677,7 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   window.addEventListener("load", function () {
     try {
       navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {
-        return
+        return;
       }).catch(function () {});
     } catch (e) {}
   });
