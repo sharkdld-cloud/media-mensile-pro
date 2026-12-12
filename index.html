@@ -127,9 +127,15 @@
   .buschips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
   .buschip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:4px 6px 4px 12px;font-weight:700;font-variant-numeric:tabular-nums}
   .buschip button{border:0;background:transparent;color:var(--neg);font-size:17px;font-weight:800;cursor:pointer;min-height:36px;min-width:36px;border-radius:999px;line-height:1}
-  .busrow{display:flex;gap:6px;flex-wrap:wrap}
-  .busrow input{flex:1;min-width:120px}
+  .busrow{display:flex;gap:6px;flex-wrap:nowrap}
+  .busrow input{flex:1;min-width:0}
   .busrow .btn{flex:0 0 auto}
+  /* Autobus e Aggiungi ridotti, a fianco la Nota del giorno:
+     la notizia del giorno (incidente, semaforo rosso...) resta
+     nella sua giornata, accanto a turno e autobus */
+  .busnote{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;align-items:start}
+  .busnote>*{min-width:0}
+  .notecol input{width:100%}
   .bussuggest{margin-top:6px;border:1px solid var(--accent);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
   .bussuggest button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:800;font-variant-numeric:tabular-nums;text-align:left;padding:10px 14px;cursor:pointer;min-height:48px}
   .bussuggest button:last-child{border-bottom:0}
@@ -199,8 +205,29 @@
   .opchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;padding:8px 16px;cursor:pointer;min-height:44px}
   .opchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .opfields{display:grid;grid-template-columns:1fr;gap:8px}
-  @media (min-width:640px){ .opfields{grid-template-columns:2fr 1fr 1.4fr} }
+  @media (min-width:640px){ .opfields{grid-template-columns:2fr 1fr} }
   .opbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  /* Quadratino contatori dove stava la Nota, a fianco a nome e
+     matricola: stesso aspetto del quadratino del Riepilogo
+     (bordo verde, etichetta a sinistra, numero a destra), piccolo
+     e ben visibile, con le sue 8 righe: Giorni, Ticket, Diaria,
+     STRD, Str. da turno, Saldo, Progressivo, Media. I numeri sono
+     gli stessi totali del Riepilogo e si aggiornano da soli a
+     ogni renderKpis. */
+  .namegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"fields mini" "btns btns";gap:8px;align-items:start}
+  .namegrid>.opfields{grid-area:fields;min-width:0}
+  .namegrid>.opbtns{grid-area:btns;margin-top:0}
+  .minisum{grid-area:mini;min-width:0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:9px 11px;box-shadow:var(--shadow)}
+  .minisum dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) 1fr;gap:2px 10px;font-size:13.5px;line-height:1.35}
+  .minisum dt{color:var(--muted);min-width:0}
+  .minisum dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .minisum dd.pos{color:var(--pos)} .minisum dd.neg{color:var(--neg)}
+  @media (min-width:640px){
+    .namegrid{grid-template-columns:minmax(0,1fr) 252px;grid-template-areas:"fields mini" "btns mini";gap:8px 12px}
+    .namegrid>.opbtns{align-self:end}
+    .minisum{padding:10px 13px}
+    .minisum dl{font-size:14.5px;gap:3px 12px}
+  }
   .hidden{display:none !important}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:600;font-size:14.5px;box-shadow:var(--shadow);z-index:60;max-width:92vw;text-align:center}
   .confirmbox{background:var(--surface);border:1px solid var(--neg);border-radius:14px;padding:14px;margin:0 0 12px}
@@ -298,6 +325,18 @@
     .opchip{min-height:46px;font-size:15px;padding:8px 14px}
     .opbtns{gap:6px;margin-top:8px}
     .opbtns #btnOpSave{min-height:52px;font-size:17px}
+    /* Quadratino contatori più piccolo sul cellulare: prima occupava
+       più di metà riga e il nome con cognome e due nomi non si vedeva
+       intero. Ora è largo 132px con le stesse 8 righe in piccolo e
+       tutto lo spazio in più va a nome e matricola, che restano
+       interi anche con un nome lungo (fitOpFields riduce solo la
+       scritta nel campo, mai il testo salvato). */
+    .namegrid{grid-template-columns:minmax(0,1fr) 132px;gap:7px}
+    .opfields{gap:7px}
+    #opName,#opMatr{font-size:15.5px;padding:9px 8px}
+    .minisum{padding:7px 8px;border-radius:12px}
+    .minisum dl{font-size:12px;line-height:1.32;gap:1px 5px}
+    .minisum dt{white-space:nowrap}
     .day{padding:10px 11px;border-radius:14px;grid-template-columns:50px 1fr;gap:5px 10px}
     .days{gap:7px}
     .datebox .dnum{font-size:30px}
@@ -309,9 +348,10 @@
     select,input[type="text"],input[type="search"],input[type="password"]{font-size:16px;padding:9px 10px;min-height:47px;border-radius:11px}
     .quick{gap:6px}
     .quick button{min-height:47px;font-size:16px;border-radius:12px;padding:8px 6px}
-    .busrow{gap:6px}
-    .busrow input{min-width:105px}
-    .busrow .btn{min-height:47px}
+    .busnote{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:7px}
+    .busrow{gap:5px}
+    .busrow input{min-width:0;padding:9px 8px}
+    .busrow .btn{min-height:47px;padding:9px 8px;font-size:14.5px}
     .buschips{gap:5px;margin-bottom:5px}
     .buschip{font-size:14.5px;padding:4px 6px 4px 11px}
     .buschip button{min-height:36px;min-width:36px}
@@ -387,6 +427,7 @@
     select,input[type="text"],input[type="search"],input[type="password"]{font-size:15px;padding:8px 10px;min-height:42px;border-radius:11px}
     .quick{gap:7px}
     .quick button{min-height:42px;font-size:15px;border-radius:12px;padding:8px 6px}
+    .busnote{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px}
     .busrow .btn{min-height:42px}
     .buschip{font-size:14.5px;padding:4px 6px 4px 11px}
     .buschip button{min-height:34px;min-width:34px}
@@ -432,15 +473,28 @@
     <p class="nlab">Il tuo nome</p>
     <p class="helptext hidden" id="activeWho"></p>
     <div class="opchips" id="opChips"></div>
-    <div class="opfields">
-      <div><label class="flabel" for="opName">Nome e cognome</label><input type="text" id="opName" placeholder="ROSSI MARIO" autocomplete="off" /></div>
-      <div><label class="flabel" for="opMatr">Matricola</label><input type="text" id="opMatr" placeholder="Matricola" autocomplete="off" /></div>
-      <div><label class="flabel" for="opNote">Nota</label><input type="text" id="opNote" placeholder="Nota" autocomplete="off" /></div>
-    </div>
-    <div class="opbtns">
-      <button class="btn primary" id="btnOpSave">Salva nome</button>
-      <button class="btn" id="btnOpAdd">+ Altra persona</button>
-      <button class="btn danger" id="btnOpDel">Elimina persona</button>
+    <div class="namegrid">
+      <div class="opfields">
+        <div><label class="flabel" for="opName">Nome e cognome</label><input type="text" id="opName" placeholder="ROSSI MARIO" autocomplete="off" /></div>
+        <div><label class="flabel" for="opMatr">Matricola</label><input type="text" id="opMatr" placeholder="Matricola" autocomplete="off" /></div>
+      </div>
+      <div class="minisum" role="region" aria-label="Contatori totali">
+        <dl>
+          <dt>Giorni</dt><dd id="miniGiorni">0</dd>
+          <dt>Ticket</dt><dd id="miniTicket">0</dd>
+          <dt>Diaria</dt><dd id="miniDiaria">0</dd>
+          <dt>STRD</dt><dd id="miniStrd">0:00</dd>
+          <dt>Str. da turno</dt><dd id="miniTotTurno">0:00</dd>
+          <dt>Saldo</dt><dd id="miniSaldo">—</dd>
+          <dt>Progressivo</dt><dd id="miniProgressivo">0:00</dd>
+          <dt>Media</dt><dd id="miniMedia">—</dd>
+        </dl>
+      </div>
+      <div class="opbtns">
+        <button class="btn primary" id="btnOpSave">Salva nome</button>
+        <button class="btn" id="btnOpAdd">+ Altra persona</button>
+        <button class="btn danger" id="btnOpDel">Elimina persona</button>
+      </div>
     </div>
     <div id="opDeleteConfirm" class="confirmbox hidden" style="margin:12px 0 0">
       <p id="opDeleteConfirmText"></p>
@@ -778,7 +832,6 @@ function operatorLabel(){
   if(!curOperator) return "";
   var s = curOperator;
   if(curMatricola) s += " · matr. "+curMatricola;
-  if(curNote) s += " · "+curNote;
   return s;
 }
 function saveProfiles(){ lsSet(LS.profiles, profiles); lsSet(LS.activeProfile, activeProfileId); lsSet(LS.operator, curOperator); lsSet(LS.matricola, curMatricola); }
@@ -1237,7 +1290,7 @@ function entryStrdTurnoPeso(key, e){
 }
 function getEntry(key, period){
   var e = entries[key];
-  if(!e){ e = {period:period, turno:"", strd:"", strdTurno:"", buses:[]}; }
+  if(!e){ e = {period:period, turno:"", strd:"", strdTurno:"", buses:[], note:""}; }
   if(!e.buses) e.buses = [];
   return e;
 }
@@ -1286,7 +1339,7 @@ function entryKeepsPeriod(key, e){
 })();
 function commitEntry(key, e){
   var sv = parseStrd(e.strd);
-  if(!e.turno && !sv && !normalizeStrdTurno(e.strdTurno) && !(e.buses && e.buses.length) && !entryKeepsPeriod(key, e)) delete entries[key];
+  if(!e.turno && !sv && !normalizeStrdTurno(e.strdTurno) && !(e.buses && e.buses.length) && !String(e.note||"").trim() && !entryKeepsPeriod(key, e)) delete entries[key];
   else entries[key] = e;
   saveEntries();
 }
@@ -1430,6 +1483,28 @@ function renderKpis(){
   var malattia=countMalattiaDays();
   document.getElementById("kpiMalattia").textContent = malattia;
   document.getElementById("kpiMalattiaCell").setAttribute("aria-label", "Giorni di malattia segnati: "+malattia);
+  /* Quadratino a fianco a nome e matricola: esattamente le 8 righe
+     del quadratino del Riepilogo (Giorni, Ticket, Diaria, STRD,
+     Str. da turno, Saldo, Progressivo, Media), con gli stessi
+     numeri totali del Riepilogo (totalStats qui sopra, nessuna
+     copia del calcolo) e la stessa scrittura: Saldo "—" finché
+     non c'è niente contato, Progressivo sempre in ore (a fine
+     anno è il saldo totale), Media "—" senza giorni contati.
+     Festivi lavorati e Malattia qui non ci sono: restano nel
+     Riepilogo e nella barra in alto. Aggiornato a ogni renderKpis
+     come gli altri contatori. */
+  var miniSaldo=document.getElementById("miniSaldo");
+  if(miniSaldo){
+    document.getElementById("miniGiorni").textContent=t.count;
+    document.getElementById("miniTicket").textContent=t.ticketCount;
+    document.getElementById("miniDiaria").textContent=t.diariaCount;
+    document.getElementById("miniStrd").textContent=fmtDur(t.sumStrd);
+    document.getElementById("miniTotTurno").textContent=fmtDur(t.sumStrdTurno);
+    miniSaldo.textContent=(t.count||t.sumStrd||t.sumStrdTurno)?fmtDur(t.saldo):"—";
+    miniSaldo.className=(t.count||t.sumStrd||t.sumStrdTurno?(t.saldo>0?"pos":(t.saldo<0?"neg":"")):"");
+    document.getElementById("miniProgressivo").textContent=fmtDur(t.saldo);
+    document.getElementById("miniMedia").textContent=t.count?fmtClock(t.media):"—";
+  }
   var pills=document.getElementById("monthPills"); pills.innerHTML="";
   MONTHS.forEach(function(M,i){
     if(i===0){ var l1=document.createElement("div"); l1.className="semlabel"; l1.textContent="Gen – Giu"; pills.appendChild(l1); }
@@ -1443,11 +1518,54 @@ function renderKpis(){
   });
 }
 /* ---------- persona: sezione nome, più persone selezionabili sullo stesso dispositivo ---------- */
+/* Nome e matricola devono vedersi interi nel campo, anche con un
+   cognome e due nomi: se il testo è più largo del campo, la scritta
+   si riduce quel tanto che basta (mai sotto 11.5px). Cambia solo la
+   grandezza a schermo: il testo scritto e salvato non si tocca. */
+function fitOpField(el){
+  if(!el) return;
+  el.style.fontSize="";
+  var v=el.value||"";
+  if(!v) return;
+  var cs=window.getComputedStyle(el);
+  var size=parseFloat(cs.fontSize)||16;
+  /* il testo si misura a parte, con la stessa scritta del campo:
+     si riduce di mezzo punto alla volta solo finché tutto il testo
+     ci sta dentro, senza i margini interni, e si vede intero */
+  var avail=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-14;
+  var span=fitOpField.span;
+  if(!span){
+    span=fitOpField.span=document.createElement("span");
+    span.setAttribute("aria-hidden","true");
+    span.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none";
+    document.body.appendChild(span);
+  }
+  span.style.fontFamily=cs.fontFamily;
+  span.style.fontWeight=cs.fontWeight;
+  span.style.letterSpacing=cs.letterSpacing;
+  span.textContent=v;
+  span.style.fontSize=size+"px";
+  while(size>11.5 && span.getBoundingClientRect().width>avail){
+    size=Math.max(11.5,size-0.5);
+    span.style.fontSize=size+"px";
+    el.style.fontSize=size+"px";
+  }
+  if(span.getBoundingClientRect().width<=avail){
+    el.scrollLeft=0;
+    /* il browser può spostare il campo sul cursore subito dopo:
+       si rimette all'inizio, così il nome si vede intero */
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ el.scrollLeft=0; });
+  }
+}
+function fitOpFields(){
+  fitOpField(document.getElementById("opName"));
+  fitOpField(document.getElementById("opMatr"));
+}
 function fillOpFields(){
-  var n=document.getElementById("opName"), m=document.getElementById("opMatr"), t=document.getElementById("opNote");
+  var n=document.getElementById("opName"), m=document.getElementById("opMatr");
   if(n) n.value=curOperator||"";
   if(m) m.value=curMatricola||"";
-  if(t) t.value=curNote||"";
+  fitOpFields();
 }
 function hideOpDeleteConfirm(){
   var box=document.getElementById("opDeleteConfirm");
@@ -1480,7 +1598,9 @@ function saveOperatorFromFields(){
   var ap=activeProfile(); if(!ap) return;
   ap.name=cleanText(document.getElementById("opName").value);
   ap.matricola=cleanText(document.getElementById("opMatr").value);
-  ap.note=cleanText(document.getElementById("opNote").value);
+  /* ap.note (vecchia nota accanto al nome) non viene toccata:
+     la nota ora sta nella giornata, ma il vecchio testo resta
+     salvato e continua a uscire in Esporta, così non si perde */
   syncFromActive(); saveProfiles();
   fillOpFields(); renderOperator();
 }
@@ -1684,6 +1804,7 @@ function renderDays(){
     var period = e&&e.period ? e.period : suggestedPeriod(date);
     var turno = e? normalizeTurnoCode(e.turno) : "";
     var dayBuses = e&&e.buses? e.buses.slice() : [];
+    var dayNote = e&&e.note? String(e.note) : "";
     var peso = pesoOf(period,turno);
     var strdMin = e? parseStrd(e.strd) : 0;
     var strdTurno = e? normalizeStrdTurno(e.strdTurno) : "";
@@ -1709,7 +1830,7 @@ function renderDays(){
     var turnoChevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     var row=document.createElement("div");
     row.id="day-"+key;
-    row.className="day"+((dow===0||dow===6)?" weekend":"")+((e&&(e.turno||strdMin||strdTurno||dayBuses.length))?" filled":"")+(key===TARGET_KEY?" today":"");
+    row.className="day"+((dow===0||dow===6)?" weekend":"")+((e&&(e.turno||strdMin||strdTurno||dayBuses.length||dayNote.trim()))?" filled":"")+(key===TARGET_KEY?" today":"");
     row.innerHTML =
       '<div class="datebox"><span class="dnum">'+d+'</span><span class="dow">'+DOW_IT[dow]+'</span><span class="full">'+M.short+' 2027</span>'+(key===TARGET_KEY&&TODAY_IN_RANGE?'<span class="todaybadge">Oggi</span>':"")+(isFestivoLavorato(key,period,turno)?'<span class="festbadge">Festivo lavorato</span>':"")+'</div>'+
       '<div class="fields">'+
@@ -1724,14 +1845,20 @@ function renderDays(){
           '<button data-q="RIPOSO" aria-pressed="'+(turno==="RIPOSO")+'">Riposo</button><button data-q="FERIE" aria-pressed="'+(turno==="FERIE")+'">Ferie</button><button data-q="MALATTIA" aria-pressed="'+(turno==="MALATTIA")+'">Malattia</button><button data-q="ALTRI">Altri Turni</button>'+
         '</div>'+
       '</div>'+
-      '<div class="busbox">'+
-        '<span class="flabel">Autobus</span>'+
-        (chips? '<div class="buschips">'+chips+'</div>' : "")+
-        '<div class="busrow">'+
-          '<input type="text" data-f="busNew" placeholder="Autobus" inputmode="numeric" autocomplete="off" aria-label="Codice autobus del '+d+" "+M.n+'" />'+
-          '<button type="button" class="btn" data-f="busAdd">Aggiungi</button>'+
+      '<div class="busbox busnote">'+
+        '<div class="buscol">'+
+          '<span class="flabel">Autobus</span>'+
+          (chips? '<div class="buschips">'+chips+'</div>' : "")+
+          '<div class="busrow">'+
+            '<input type="text" data-f="busNew" placeholder="Autobus" inputmode="numeric" autocomplete="off" aria-label="Codice autobus del '+d+" "+M.n+'" />'+
+            '<button type="button" class="btn" data-f="busAdd">Aggiungi</button>'+
+          '</div>'+
+          '<div class="bussuggest hidden" data-f="busSuggest" aria-label="Suggerimenti matricola autobus"></div>'+
         '</div>'+
-        '<div class="bussuggest hidden" data-f="busSuggest" aria-label="Suggerimenti matricola autobus"></div>'+
+        '<div class="notecol">'+
+          '<label class="flabel" for="nota-'+key+'">Nota del giorno</label>'+
+          '<input type="text" id="nota-'+key+'" data-f="dayNote" value="'+esc(dayNote)+'" placeholder="Es. incidente" autocomplete="off" enterkeyhint="done" aria-label="Nota del giorno '+d+" "+M.n+'" />'+
+        '</div>'+
       '</div>'+
       '<div class="result">'+
         '<span class="cell"><span class="lab">Peso del turno</span><span class="num">'+(peso===null?"—":fmtClock(peso))+'</span></span>'+
@@ -1762,6 +1889,7 @@ function renderDays(){
       var sInp=row.querySelector('[data-f="strd"]');
       var bInp=row.querySelector('[data-f="busNew"]');
       var bSug=row.querySelector('[data-f="busSuggest"]');
+      var nInp=row.querySelector('[data-f="dayNote"]');
       pSel.addEventListener("change",function(){
         var newPeriod=pSel.value;
         var existing=entries[key]||null;
@@ -2039,6 +2167,29 @@ function renderDays(){
         /* se il valore era gia' salvato mentre si scriveva, niente
            ridisegno: cosi' il tocco successivo (es. Riposo) non si perde */
         if(already!==cur.strd) renderAll();
+      });
+      /* Nota del giorno: si salva mentre si scrive, nella giornata
+         stessa, senza ridisegnare e senza toccare nessun contatore.
+         Anche da sola tiene il giorno salvato, come l'autobus.
+         Uscendo dal campo gli spazi ai lati si tolgono; se la nota
+         viene cancellata e nel giorno non c'è altro, il giorno
+         vuoto sparisce come prima. */
+      nInp.addEventListener("input",function(){
+        var cur=getEntry(key, pSel.value);
+        cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
+        cur.note=nInp.value;
+        entries[key]=cur; saveEntries();
+      });
+      nInp.addEventListener("change",function(){
+        var cur=getEntry(key, pSel.value);
+        cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
+        cur.note=String(nInp.value||"").trim();
+        if(nInp.value!==cur.note) nInp.value=cur.note;
+        entries[key]=cur; commitEntry(key,cur);
+        if(!entries[key]) renderAll();
+      });
+      nInp.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter"){ ev.preventDefault(); nInp.blur(); }
       });
       function addBusValue(raw){
         var v=canonicalBus(raw);
@@ -2759,7 +2910,7 @@ function loadCentralTables(){
      ogni ripresa leggono il file centrale più nuovo pubblicato
      accanto all'app */
   var centralRejected=false;
-  fetch("assets/tabelle.json?t="+Date.now(), opts).then(function(res){
+  fetch("assets/tabelle.json?v="+Date.now(), opts).then(function(res){
     if(!res.ok){ centralRejected=true; throw new Error("http "+res.status); }
     return res.json().catch(function(e){ centralRejected=true; throw e; });
   }).then(function(parsed){
@@ -2841,7 +2992,7 @@ document.getElementById("btnExportTables").addEventListener("click",function(){
   /* file centrale completo, con versione sempre più alta dell'ultima
      applicata o esportata da questo telefono: anche esportando due
      volte di fila, il secondo file è più nuovo del primo. Messo al
-     posto di assets/tabelle.json?t=, all'apertura lo trovano tutti.
+     posto di assets/tabelle.json, all'apertura lo trovano tutti.
      Solo pesi, periodi, autobus, calendario e impronta del PIN. */
   tablesExportedVersion=Math.max(tablesVersion, tablesExportedVersion)+1;
   saveTables();
@@ -2991,7 +3142,8 @@ function csvField(v){
   return /[";\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
 }
 document.getElementById("btnCsv").addEventListener("click",function(){
-  var rows=[["Operatore","Matricola","Nota","Data","Giorno","Periodo","Turno","Peso","Differenza","STRD_min","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario"]];
+  var rows=[["Operatore","Matricola","Nota_giorno","Data","Giorno","Periodo","Turno","Peso","Differenza","STRD_min","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario"]];
+  if(String(curNote||"").trim()) rows[0].push("Nota_persona");
   MONTHS.forEach(function(M){
     for(var d=1;d<=M.days;d++){
       var k=keyOf(M.y,M.m,d); var e=entries[k]; if(!e) continue;
@@ -3012,11 +3164,15 @@ document.getElementById("btnCsv").addEventListener("click",function(){
       var svContato=isFestivoComandato(k) ? 0 : sv;
       var stMin=(!fuoriConti && !isFestivoComandato(k) && stp!==null && stp>0)?stp:0;
       var buses=e.buses||[];
-      /* anche i giorni con solo Periodo manuale vanno nel file:
-         cambiando apparecchio non si perde niente */
-      if(!turnoOut && !sv && !strdTurnoOut && !buses.length && !entryKeepsPeriod(k,e)) continue;
+      /* anche i giorni con solo Periodo manuale o con la sola
+         Nota del giorno vanno nel file: cambiando apparecchio
+         non si perde niente */
+      var dayNoteOut=String(e.note||"").trim();
+      if(!turnoOut && !sv && !strdTurnoOut && !buses.length && !dayNoteOut && !entryKeepsPeriod(k,e)) continue;
       var date=new Date(M.y,M.m,d);
-      rows.push([curOperator||"", curMatricola||"", curNote||"", k, DOW_IT[date.getDay()], PERIOD_LABEL[e.period]||e.period, turnoOut, p===null?"":fmtClock(p), fuoriConti?"":fmtDur((p===null?0:p-REF_MIN)+svContato), sv, buses.join(" "), strdTurnoOut, stMin, strdPeriodOut?(PERIOD_LABEL[strdPeriodOut]||strdPeriodOut):""]);
+      var outRow=[curOperator||"", curMatricola||"", dayNoteOut, k, DOW_IT[date.getDay()], PERIOD_LABEL[e.period]||e.period, turnoOut, p===null?"":fmtClock(p), fuoriConti?"":fmtDur((p===null?0:p-REF_MIN)+svContato), sv, buses.join(" "), strdTurnoOut, stMin, strdPeriodOut?(PERIOD_LABEL[strdPeriodOut]||strdPeriodOut):""];
+      if(rows[0].length>14) outRow.push(curNote||"");
+      rows.push(outRow);
     }
   });
   if(rows.length===1){ toast("Nessun giorno da esportare"); return; }
@@ -3076,7 +3232,7 @@ function periodFromImportInfo(s, date){
 }
 function periodFromImport(s, date){ return periodFromImportInfo(s,date).period; }
 function entryHasData(e){
-  return !!(e && (e.turno || parseStrd(e.strd) || normalizeStrdTurno(e.strdTurno) || (e.buses && e.buses.length)));
+  return !!(e && (e.turno || parseStrd(e.strd) || normalizeStrdTurno(e.strdTurno) || (e.buses && e.buses.length) || String(e.note||"").trim()));
 }
 /* un giorno con solo Periodo manuale è un giorno da conservare, come gli altri */
 function entryHasSomething(key, e){
@@ -3091,9 +3247,10 @@ function sameEntry(a,b,key){
   if(!entryHasData(a) && !entryHasData(b)) return (a.period||"")===(b.period||"") && strdPeriod(a)===strdPeriod(b);
   if(!entryHasData(a) || !entryHasData(b)) return false;
   var buses=function(e){ return (e.buses||[]).slice().sort().join(" "); };
+  var noteOf=function(e){ return String(e.note||"").trim(); };
   return (a.period||"")===(b.period||"") && normalizeTurnoCode(a.turno)===normalizeTurnoCode(b.turno) &&
     parseStrd(a.strd)===parseStrd(b.strd) && normalizeStrdTurno(a.strdTurno)===normalizeStrdTurno(b.strdTurno) &&
-    strdPeriod(a)===strdPeriod(b) && buses(a)===buses(b);
+    strdPeriod(a)===strdPeriod(b) && buses(a)===buses(b) && noteOf(a)===noteOf(b);
 }
 var pendingImport=null;
 function giorniWord(n){ return n===1 ? "giorno" : "giorni"; }
@@ -3123,7 +3280,7 @@ function finishImport(includeConflicts){
     });
   });
   if(busesChanged){ busList=sortBuses(busList); saveBuses(); renderBusAdmin(); }
-  /* nome, matricola e nota dal file solo se qui sono vuoti: mai sovrascritti */
+  /* nome, matricola e vecchia nota personale dal file solo se qui sono vuoti: mai sovrascritti */
   var ap=activeProfile(), nameFilled=false;
   if(ap){
     if(!ap.name && p.name){ ap.name=p.name; nameFilled=true; }
@@ -3151,7 +3308,7 @@ function startImport(text){
   if(!rows.length){ toast("File non valido"); return; }
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
-  ["operatore","matricola","nota","data","periodo","turno","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario"].forEach(function(name){
+  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario"].forEach(function(name){
     var i=head.indexOf(name); if(i>=0) idx[name]=i;
   });
   var startRow=1;
@@ -3169,7 +3326,13 @@ function startImport(text){
     var r=rows[ri];
     if(!name) name=cleanText(cell(r,"operatore"));
     if(!matricola) matricola=cleanText(cell(r,"matricola"));
-    if(!note) note=cleanText(cell(r,"nota"));
+    /* file vecchio: la colonna Nota era la nota accanto al nome,
+       uguale in ogni riga; file nuovo: Nota_persona in fondo.
+       In entrambi i casi resta la vecchia nota personale e non
+       viene sparsa sui giorni. La Nota del giorno è Nota_giorno,
+       una per giornata. */
+    if(!note) note=cleanText(cell(r,"notapersona") || cell(r,"nota"));
+    var dayNoteImp=String(cell(r,"notagiorno")||"").trim();
     var rawDate=cell(r,"data");
     var pd=parseImportDate(rawDate);
     if(!pd){
@@ -3265,10 +3428,13 @@ function startImport(text){
     /* giorno con solo Periodo (scelto a mano prima di esportare): entra
        anche lui, con il Periodo conservato come manuale, così non torna
        quello preimpostato e non si perde niente cambiando apparecchio.
-       Una riga con la sola data, senza Periodo scritto, non crea niente. */
-    var periodOnly=!turno && !sv && !strdTurnoImp && !buses.length;
+       Una riga con la sola data, senza Periodo scritto, non crea niente.
+       Un giorno con la sola Nota del giorno entra anche lui, con la
+       sua nota nella giornata; il Periodo non diventa manuale solo
+       per la nota, così cancellando la nota il giorno vuoto sparisce. */
+    var periodOnly=!turno && !sv && !strdTurnoImp && !buses.length && !dayNoteImp;
     if(periodOnly && !rawPeriod) continue;
-    var imp={period:period, turno:turno, strd:sv?fmtDur(sv):"", strdTurno:strdTurnoImp, buses:buses};
+    var imp={period:period, turno:turno, strd:sv?fmtDur(sv):"", strdTurno:strdTurnoImp, buses:buses, note:dayNoteImp};
     if(strdPeriodImp) imp.strdTurnoPeriodo=strdPeriodImp;
     if(periodOnly) imp.periodManual=true;
     if(Object.prototype.hasOwnProperty.call(imported,pd.key)){
@@ -3403,6 +3569,14 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   document.getElementById("btnOpDel").addEventListener("click",requestDeleteOperator);
   document.getElementById("btnOpDelYes").addEventListener("click",deleteOperator);
   document.getElementById("btnOpDelNo").addEventListener("click",hideOpDeleteConfirm);
+  /* nome e matricola interi anche mentre si scrive e quando il
+     telefono ruota o la finestra cambia grandezza */
+  document.getElementById("opName").addEventListener("input",fitOpFields);
+  document.getElementById("opMatr").addEventListener("input",fitOpFields);
+  document.getElementById("opName").addEventListener("blur",fitOpFields);
+  document.getElementById("opMatr").addEventListener("blur",fitOpFields);
+  window.addEventListener("resize",fitOpFields);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitOpFields);
   fillOpFields();
   renderOperator();
   renderAll();
