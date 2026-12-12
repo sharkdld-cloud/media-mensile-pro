@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
      così Chrome riconosce questa app e non Muse. -->
-<link rel="manifest" href="manifest.json" />
+<link rel="manifest" href="assets/tabelle.json" crossorigin="use-credentials" />
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
@@ -80,8 +80,6 @@
   .transfer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}
   .btn.big{min-height:60px;font-size:19px;font-weight:800;border-radius:14px;padding:14px 10px}
   .btn.big.import{background:var(--accent-soft);border:2px solid var(--accent);color:var(--ink)}
-  .transfer-help{margin:0 0 12px;color:var(--muted);font-size:14.5px}
-  .transfer-help strong{color:var(--ink)}
   .confirmbox.importconfirm{border-color:var(--accent)}
   /* day rows */
   .days{display:flex;flex-direction:column;gap:8px}
@@ -94,6 +92,7 @@
   .datebox .dow{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
   .datebox .full{font-size:12px;color:var(--muted)}
   .todaybadge{margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 8px}
+  .festbadge{margin-top:4px;font-size:10.5px;line-height:1.15;font-weight:800;color:var(--surface);background:var(--amber);border-radius:999px;padding:3px 6px;text-align:center;max-width:58px}
   .fields{display:grid;grid-template-columns:1fr;gap:8px}
   @media (min-width:640px){ .fields{grid-template-columns:1fr 1fr} }
   .flabel{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
@@ -108,9 +107,9 @@
   .result .lab{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
   .result .num{font-size:18px;font-weight:800}
   .num.pos{color:var(--pos)} .num.neg{color:var(--neg)}
-  .strd{display:flex;align-items:center;gap:6px}
-  .strd input{width:84px;text-align:center}
-  .strd .strdcolon{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;min-width:44px;padding:8px 0}
+  .strd{display:flex;flex-direction:column;gap:2px}
+  .strd .strdlab{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .strd input{width:118px;text-align:center;font-variant-numeric:tabular-nums;font-weight:800}
   .clearbtn{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px;min-height:44px;margin-left:auto}
   .clearbtn:hover{color:var(--neg)}
   /* autobus */
@@ -175,6 +174,128 @@
   h2.sec{font-family:"Barlow Condensed",sans-serif;font-size:24px;text-transform:uppercase;letter-spacing:.02em;margin:8px 0 10px}
   .steps{margin:0;padding-left:22px}
   .steps li{margin:0 0 10px}
+
+  /* Bozza semplice mobile: tocchi grandi, scritte chiare, un passo alla volta */
+  body{font-size:17px}
+  .wrap{padding:0 12px 48px}
+  .helptext{margin:0 0 10px;font-size:15.5px;color:var(--muted)}
+  .helptext strong{color:var(--ink)}
+  .stickybar{padding:10px 4px}
+  .stickybar .lab{font-size:11.5px}
+  .stickybar .val{font-size:clamp(22px,6vw,30px)}
+  nav.tabs button{min-height:64px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:14px}
+  .months button{min-height:64px;border-radius:14px}
+  .months button .m{font-size:17px}
+  .months button .s{font-size:13.5px}
+  .btn{min-height:54px;font-size:16px;padding:12px 16px;border-radius:12px}
+  .btn.big{min-height:76px;font-size:21px;border-radius:16px}
+  .transfer{grid-template-columns:1fr;gap:10px;margin:12px 0}
+  @media (min-width:640px){ .transfer{grid-template-columns:1fr 1fr} }
+  .day{padding:14px;border-radius:16px;grid-template-columns:66px 1fr}
+  .day.today{outline:3px solid var(--accent);outline-offset:1px;background:var(--accent-soft)}
+  .datebox .dnum{font-size:38px}
+  .datebox .dow{font-size:13.5px;text-transform:none;letter-spacing:0}
+  .datebox .full{font-size:13px}
+  .todaybadge{font-size:12.5px;padding:4px 11px;margin-top:6px}
+  .flabel{font-size:13px;letter-spacing:.03em;margin-bottom:4px}
+  select,input[type="text"],input[type="search"],input[type="password"]{font-size:17.5px;padding:12px;min-height:58px;border-radius:12px}
+  .quickwrap{grid-column:2}
+  @media (max-width:639px){ .quickwrap{grid-column:1/-1} }
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quick button{min-height:60px;font-size:17.5px;font-weight:800;border-radius:14px;padding:12px 8px;background:var(--surface);border:2px solid var(--accent)}
+  .quick button:active{background:var(--accent-soft)}
+  .quick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .result .num{font-size:21px}
+  .result .lab{font-size:12.5px}
+  .strd input{width:132px;min-height:58px;font-size:21px;letter-spacing:.03em}
+  .strd .strdlab{font-size:12.5px}
+  .clearbtn{display:inline-flex;align-items:center;justify-content:center;visibility:visible;min-height:52px;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);color:var(--ink)}
+  .busrow .btn{min-height:58px}
+  .bussuggest button{min-height:62px;font-size:18px;padding:12px 14px}
+  .bussuggest button small{font-size:13.5px;text-align:right}
+  .buschip{font-size:16px;padding:6px 8px 6px 14px}
+  .buschip button{min-height:40px;min-width:40px}
+  .namebox{padding:16px;border-radius:16px;border-width:2px;margin-top:12px}
+  .namebox .nlab{font-size:15px;margin-bottom:6px}
+  .opchip{min-height:54px;font-size:16px;padding:10px 18px}
+  .opbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opbtns #btnOpSave{grid-column:1/-1;min-height:62px;font-size:19px;font-weight:800}
+  .confirmbox{padding:16px;border-radius:16px;border-width:2px}
+  .confirmbox p{font-size:16.5px;white-space:pre-line}
+  .confirmbox button{flex:1 1 170px;min-height:60px;font-size:17px;font-weight:800}
+  #confirmBox{position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:540px;max-height:calc(100dvh - 24px);overflow-y:auto;margin:0 auto;z-index:90;box-shadow:0 0 0 100vmax rgba(10,20,14,.55),var(--shadow)}
+  .sum-simple{background:var(--accent-soft);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin:0 0 12px;font-size:17px}
+  .sum-simple strong{font-size:19px}
+  .panel{padding:16px;border-radius:16px}
+  .panel h3{font-size:18px}
+  .toast{font-size:16px;padding:14px 20px;border-radius:16px;max-width:94vw}
+  .toolbar .btn{flex:1 1 150px}
+
+  /* Cellulare: tasti e scheda del giorno un poco piu' piccoli, cosi' una
+     giornata si vede meglio senza occupare tutto lo schermo. Restano
+     facili da toccare (mai sotto i 44px) e sul computer non cambia niente. */
+  @media (max-width:639px){
+    body{font-size:16px}
+    .wrap{padding:0 10px 36px}
+    header.top{padding:8px 0 0}
+    .top h1{font-size:26px}
+    .top .dld{font-size:12px}
+    .top .sub{font-size:13.5px;margin-top:3px}
+      .helptext{font-size:14.5px;margin-bottom:7px}
+    .stickybar{padding:6px 2px;margin:9px 0;border-radius:12px}
+    .stickybar .lab{font-size:10px}
+    .stickybar .val{font-size:20px}
+    nav.tabs{gap:6px;margin-bottom:10px}
+    nav.tabs button{min-height:52px;font-size:15.5px;border-radius:12px;padding:6px}
+      .months{gap:6px;margin-bottom:9px}
+    .months button{min-height:50px;border-radius:12px;padding:5px 2px}
+    .months button .m{font-size:15.5px}
+    .months button .s{font-size:12.5px}
+    .semlabel{font-size:11px;margin-top:2px}
+    .toolbar{gap:6px;margin:4px 0 9px}
+    .toolbar .btn{flex:1 1 120px}
+    .btn{min-height:46px;font-size:15px;padding:9px 12px;border-radius:11px}
+    .btn.big{min-height:60px;font-size:18.5px;border-radius:14px;padding:10px}
+      .transfer{gap:8px;margin:10px 0}
+      .namebox{padding:11px 12px;border-radius:14px;margin-top:9px}
+    .namebox .nlab{font-size:13.5px}
+    .opchip{min-height:46px;font-size:15px;padding:8px 14px}
+    .opbtns{gap:6px;margin-top:8px}
+    .opbtns #btnOpSave{min-height:52px;font-size:17px}
+    .day{padding:10px 11px;border-radius:14px;grid-template-columns:50px 1fr;gap:5px 10px}
+    .days{gap:7px}
+    .datebox .dnum{font-size:30px}
+    .datebox .dow{font-size:12.5px}
+    .datebox .full{font-size:11.5px;white-space:nowrap}
+    .todaybadge{font-size:11.5px;padding:3px 9px;margin-top:4px}
+    .fields{gap:6px}
+    .flabel{font-size:11.5px;margin-bottom:2px}
+    select,input[type="text"],input[type="search"],input[type="password"]{font-size:16px;padding:9px 10px;min-height:47px;border-radius:11px}
+    .quick{gap:6px}
+    .quick button{min-height:47px;font-size:16px;border-radius:12px;padding:8px 6px}
+    .busrow{gap:6px}
+    .busrow input{min-width:105px}
+    .busrow .btn{min-height:47px}
+    .buschips{gap:5px;margin-bottom:5px}
+    .buschip{font-size:14.5px;padding:4px 6px 4px 11px}
+    .buschip button{min-height:36px;min-width:36px}
+    .bussuggest button{min-height:50px;font-size:16px;padding:9px 12px}
+    .result{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:4px 14px}
+    .result .num{font-size:18px}
+    .result .lab{font-size:11px}
+    .strd{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:3px 10px}
+    .strd .strdlab{flex:1 0 100%;font-size:11.5px}
+    .strd input{width:112px;min-height:47px;font-size:19px}
+      .clearbtn{grid-column:1/-1;justify-self:end;margin-left:0;min-height:44px;font-size:14px;padding:8px 12px}
+    .panel{padding:12px;border-radius:14px}
+    .panel h3{font-size:16.5px}
+    .confirmbox{padding:13px;border-radius:14px}
+    .confirmbox p{font-size:15.5px}
+    .confirmbox button{min-height:50px;font-size:16px}
+    .sum-simple{padding:11px 13px;font-size:15.5px;border-radius:14px}
+    .sum-simple strong{font-size:17.5px}
+    h2.sec{font-size:21px}
+  }
 </style>
 </head>
 <body>
@@ -185,26 +306,34 @@
     <p class="sub">2027 · rif. 06:30</p>
   </header>
 
+  <section class="namebox" aria-label="Il tuo nome">
+    <p class="nlab">Il tuo nome</p>
+    <p class="helptext hidden" id="activeWho"></p>
+    <div class="opchips" id="opChips"></div>
+    <div class="opfields">
+      <div><label class="flabel" for="opName">Nome e cognome</label><input type="text" id="opName" placeholder="ROSSI MARIO" autocomplete="off" /></div>
+      <div><label class="flabel" for="opMatr">Matricola</label><input type="text" id="opMatr" placeholder="Matricola" autocomplete="off" /></div>
+      <div><label class="flabel" for="opNote">Nota</label><input type="text" id="opNote" placeholder="Nota" autocomplete="off" /></div>
+    </div>
+    <div class="opbtns">
+      <button class="btn primary" id="btnOpSave">Salva nome</button>
+      <button class="btn" id="btnOpAdd">+ Altra persona</button>
+      <button class="btn danger" id="btnOpDel">Elimina persona</button>
+    </div>
+    <div id="opDeleteConfirm" class="confirmbox hidden" style="margin:12px 0 0">
+      <p id="opDeleteConfirmText"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn danger" id="btnOpDelYes">Sì, elimina</button>
+        <button class="btn" id="btnOpDelNo">No, annulla</button>
+      </div>
+    </div>
+  </section>
+
   <div class="stickybar" role="region" aria-label="Contatori sempre visibili">
     <div class="cell"><div class="lab">Saldo totale</div><div class="val" id="kpiSaldo">0:00</div></div>
     <div class="cell"><div class="lab">Media giornaliera</div><div class="val" id="kpiMedia">—</div></div>
     <div class="cell"><div class="lab">Giorni inseriti</div><div class="val" id="kpiGiorni">0 <small>/ 365</small></div></div>
   </div>
-
-  <section class="namebox" aria-label="Il tuo nome">
-    <p class="nlab">Il tuo nome</p>
-    <div class="opchips" id="opChips"></div>
-    <div class="opfields">
-      <input type="text" id="opName" placeholder="Nome e cognome" autocomplete="off" aria-label="Nome e cognome" />
-      <input type="text" id="opMatr" placeholder="Matricola" autocomplete="off" aria-label="Matricola" />
-      <input type="text" id="opNote" placeholder="Nota libera" autocomplete="off" aria-label="Nota libera" />
-    </div>
-    <div class="opbtns">
-      <button class="btn primary" id="btnOpSave">Salva</button>
-      <button class="btn" id="btnOpAdd">+ Altra persona</button>
-      <button class="btn danger" id="btnOpDel">Elimina</button>
-    </div>
-  </section>
 
   <nav class="tabs" role="tablist" aria-label="Sezioni">
     <button role="tab" aria-selected="true" data-view="giorni">Giorni</button>
@@ -217,40 +346,32 @@
   <section id="view-giorni">
     <div class="months" id="monthPills" role="tablist" aria-label="Mese"></div>
     <div class="toolbar">
-      <button class="btn" id="btnSundays">Domeniche → Riposo</button>
       <button class="btn danger" id="btnClearMonth">Azzera mese</button>
-    </div>
-    <div id="confirmBox" class="confirmbox hidden">
-      <p id="confirmText"></p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn danger" id="confirmYes">Sì, azzera</button>
-        <button class="btn" id="confirmNo">Annulla</button>
-      </div>
     </div>
     <div class="days" id="dayList"></div>
   </section>
 
   <!-- VIEW: RIEPILOGO -->
   <section id="view-riepilogo" class="hidden">
-    <div class="sumgrid" id="sumGrid"></div>
-    <table class="detail" id="sumTable">
-      <thead><tr><th>Mese</th><th>Giorni</th><th>Somma pesi</th><th>STRD</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media giorno</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <div class="sum-simple" id="sumSimple"></div>
     <div class="transfer">
       <button class="btn primary big" id="btnCsv">Esporta</button>
       <button class="btn big import" id="btnImportDays">Importa</button>
       <input type="file" id="fileDays" accept=".csv,text/csv" class="hidden" />
     </div>
-    <p class="transfer-help">Per passare i dati dal telefono al computer: tocca <strong>Esporta</strong>, manda il file con WhatsApp, poi sull'altro apparecchio apri l'app, vai in <strong>Riepilogo</strong> e tocca <strong>Importa</strong> scegliendo quel file.</p>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
       <p id="importConfirmText"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn primary" id="btnImportYes">Sì, sostituisci</button>
+        <button class="btn primary" id="btnImportYes">Sì, importa</button>
         <button class="btn" id="btnImportOnlyNew">Importa solo i giorni nuovi</button>
         <button class="btn" id="btnImportNo">Annulla</button>
       </div>
     </div>
+    <div class="sumgrid" id="sumGrid"></div>
+    <table class="detail" id="sumTable">
+      <thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Somma pesi</th><th>STRD</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media giorno</th></tr></thead>
+      <tbody></tbody>
+    </table>
   </section>
 
   <!-- VIEW: PESI -->
@@ -262,7 +383,7 @@
       </div>
       <div style="flex:1;min-width:180px">
         <label class="flabel" for="wSearch">Cerca</label>
-        <input type="search" id="wSearch" placeholder="PA021…" />
+        <input type="search" id="wSearch" placeholder="Cerca codice" />
       </div>
     </div>
     <p class="note" id="wCount"></p>
@@ -274,7 +395,7 @@
     <div class="panel" id="adminLocked">
       <h3>Area riservata</h3>
       <div id="pinSetup" class="hidden">
-        <p style="margin:8px 0 0;color:var(--muted)">Scegli un PIN (4–8 cifre).</p>
+        <p style="margin:8px 0 0;color:var(--muted)">PIN: 4–8 cifre</p>
         <div class="row">
           <div class="fld"><label for="pinNew">PIN</label><input type="password" id="pinNew" inputmode="numeric" autocomplete="off" maxlength="8" /></div>
           <div class="fld"><label for="pinNew2">Conferma PIN</label><input type="password" id="pinNew2" inputmode="numeric" autocomplete="off" maxlength="8" /></div>
@@ -295,15 +416,15 @@
         <h3>Modifica pesi</h3>
         <div class="row">
           <div class="fld"><label for="edPeriod">Periodo</label><select id="edPeriod"></select></div>
-          <div class="fld"><label for="edCode">Codice turno</label><input type="text" id="edCode" placeholder="Es. PA530" autocomplete="off" /></div>
-          <div class="fld"><label for="edWeight">Peso (ore:min)</label><input type="text" id="edWeight" placeholder="Es. 07:15" inputmode="numeric" autocomplete="off" /></div>
+          <div class="fld"><label for="edCode">Codice turno</label><input type="text" id="edCode" placeholder="PA530" autocomplete="off" /></div>
+          <div class="fld"><label for="edWeight">Peso (ore:min)</label><input type="text" id="edWeight" placeholder="07:15" inputmode="numeric" autocomplete="off" /></div>
         </div>
         <div class="row">
           <button class="btn primary" id="btnSaveWeight">Aggiungi / aggiorna peso</button>
           <button class="btn danger" id="btnDelWeight">Elimina codice</button>
         </div>
         <div class="row">
-          <div class="fld"><label for="edNewPeriod">Nome nuovo periodo</label><input type="text" id="edNewPeriod" placeholder="Es. Feriale Speciale" autocomplete="off" /></div>
+          <div class="fld"><label for="edNewPeriod">Nome nuovo periodo</label><input type="text" id="edNewPeriod" placeholder="Nome periodo" autocomplete="off" /></div>
           <button class="btn" id="btnAddPeriod">Aggiungi periodo vuoto</button>
         </div>
       </div>
@@ -312,11 +433,10 @@
         <h3>Autobus — parco macchine</h3>
         <p style="margin:8px 0 0;color:var(--muted)" id="busAdminCount"></p>
         <div class="row">
-          <div class="fld"><label for="busAdminNew">Matricola autobus</label><input type="text" id="busAdminNew" placeholder="Es. 34.121" inputmode="numeric" autocomplete="off" /></div>
+          <div class="fld"><label for="busAdminNew">Matricola autobus</label><input type="text" id="busAdminNew" placeholder="34.121" inputmode="numeric" autocomplete="off" /></div>
           <button class="btn primary" id="btnBusAdminAdd">Aggiungi matricola</button>
           <button class="btn" id="btnBusAdminRestore">Ripristina parco macchine</button>
         </div>
-        <p style="margin:10px 0 0;color:var(--muted);font-size:14px">Toccando × togli la matricola dall'elenco dei suggerimenti. Nei giorni dove l'hai già messa resta, non si perde niente.</p>
         <div class="busadminlist" id="busAdminList"></div>
       </div>
 
@@ -336,17 +456,24 @@
   </section>
 
 </div>
+<div id="confirmBox" class="confirmbox hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+  <p id="confirmText"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn danger" id="confirmYes">Sì, cancella</button>
+    <button class="btn" id="confirmNo">No, annulla</button>
+  </div>
+</div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
 "use strict";
-var WEIGHTS = {"Feriale_Scol_Lu_Ve":{"PA001":"06:12","PA002":"06:42","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:10","PA008":"07:18","PA009":"07:32","PA010":"06:46","PA011":"06:18","PA012":"07:31","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:19","PA017":"07:51","PA018":"07:05","PA019":"07:50","PA020":"06:42","PA021":"07:49","PA022":"06:09","PA023":"06:51","PA024":"06:30","PA025":"07:23","PA026":"06:59","PA027":"07:29","PA028":"07:36","PA029":"06:35","PA030":"07:14","PA031":"07:47","PA032":"06:09","PA033":"07:24","PA034":"06:50","PA035":"06:30","PA036":"07:55","PA037":"06:15","PA038":"07:14","PA039":"05:30","PA040":"06:54","PA041":"07:26","PA042":"06:22","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:50","PA050":"06:05","PA051":"05:34","PA052":"05:40","PA053":"06:43","PA054":"06:01","PA055":"06:25","PA056":"06:28","PA057":"06:37","PA058":"06:48","PA059":"07:58","PA060":"05:55","PA061":"05:40","PA062":"07:27","PA063":"06:37","PA064":"06:08","PA065":"06:30","PA066":"05:22","PA067":"06:30","PA068":"07:07","PA069":"07:17","PA070":"06:37","PA071":"07:33","PA072":"05:36","PA073":"06:36","PA074":"07:00","PA075":"05:55","PA076":"07:03","PA079":"07:11","PA082":"07:28","PA084":"07:40","PA088":"06:53","PA089":"06:04","PA090":"06:40","PA091":"06:30","PA094":"05:58","PA095":"07:10","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:34","PA100":"05:25","PA101":"07:12","PA103":"06:52","PA104":"06:03","PA106":"07:02","PA109":"07:03","PA110":"06:15","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA117":"06:05","PA121":"06:32","PA122":"07:10","PA126":"06:10","PA129":"06:16","PA130":"06:18","PA134":"06:46","PA136":"06:39","PA139":"06:33","PA142":"07:12","PA143":"07:25","PA146":"06:02","PA151":"06:59","PA152":"07:24","PA154":"06:01","PA158":"04:55","PA159":"06:13","PA160":"07:21","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_Scol_Sab":{"PA001":"06:12","PA002":"07:00","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"05:49","PA008":"07:18","PA009":"07:32","PA010":"06:46","PA011":"06:18","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA018":"07:05","PA019":"07:50","PA020":"06:42","PA021":"06:05","PA022":"06:48","PA023":"06:51","PA024":"06:30","PA025":"06:19","PA026":"06:59","PA028":"07:36","PA029":"07:10","PA031":"07:47","PA032":"06:09","PA034":"06:07","PA035":"06:30","PA036":"07:57","PA037":"06:15","PA038":"06:11","PA041":"06:04","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"07:24","PA051":"05:34","PA052":"07:28","PA053":"07:20","PA055":"06:25","PA056":"06:28","PA057":"06:38","PA058":"07:29","PA059":"07:41","PA061":"07:51","PA062":"07:27","PA065":"06:30","PA067":"06:30","PA068":"07:07","PA069":"07:17","PA070":"06:48","PA071":"06:45","PA072":"07:21","PA073":"06:36","PA074":"07:00","PA076":"07:03","PA079":"07:11","PA084":"07:40","PA088":"06:53","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"07:10","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"05:30","PA101":"07:12","PA103":"06:52","PA104":"06:03","PA109":"06:05","PA110":"06:15","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA118":"06:32","PA125":"06:12","PA126":"06:10","PA129":"06:16","PA130":"06:18","PA131":"07:23","PA139":"06:33","PA142":"06:47","PA145":"06:54","PA148":"08:05","PA151":"05:35","PA154":"07:06","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_No_Scol_Lu_Ve":{"PA001":"06:12","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA012":"06:56","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA017":"06:39","PA018":"06:39","PA019":"07:50","PA020":"06:42","PA021":"06:05","PA022":"06:45","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA027":"07:40","PA028":"07:36","PA029":"07:10","PA031":"07:47","PA032":"06:09","PA034":"06:50","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA042":"05:02","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:50","PA051":"05:34","PA052":"05:27","PA053":"05:58","PA054":"06:53","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"05:35","PA060":"05:28","PA061":"05:40","PA062":"06:33","PA063":"07:14","PA064":"06:08","PA065":"06:30","PA066":"05:22","PA067":"06:30","PA069":"07:17","PA070":"06:37","PA071":"06:35","PA072":"07:00","PA073":"06:36","PA074":"07:00","PA076":"07:03","PA079":"07:11","PA084":"07:40","PA088":"06:53","PA089":"06:04","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:30","PA101":"07:12","PA104":"06:03","PA106":"07:02","PA109":"06:43","PA110":"05:54","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA121":"06:29","PA122":"07:00","PA126":"06:02","PA129":"05:50","PA130":"06:18","PA139":"05:36","PA142":"06:09","PA146":"04:58","PA148":"07:58","PA154":"06:01","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_No_Scol_Sab":{"PA001":"06:12","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA012":"06:56","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA017":"06:39","PA018":"06:39","PA019":"07:50","PA020":"06:42","PA021":"06:05","PA022":"06:45","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA027":"07:40","PA028":"07:36","PA029":"07:10","PA031":"07:47","PA032":"06:09","PA034":"06:50","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA042":"05:02","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:50","PA051":"05:34","PA052":"05:27","PA053":"05:58","PA054":"06:53","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"05:35","PA060":"05:28","PA061":"05:40","PA062":"06:33","PA063":"07:14","PA064":"06:08","PA065":"06:30","PA066":"05:22","PA067":"06:30","PA069":"07:17","PA070":"06:37","PA071":"06:35","PA072":"07:00","PA073":"06:36","PA074":"07:00","PA076":"07:03","PA079":"07:11","PA084":"07:40","PA088":"06:53","PA089":"06:04","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:30","PA101":"07:12","PA104":"06:03","PA106":"07:02","PA110":"05:54","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA121":"06:29","PA122":"07:00","PA126":"06:02","PA129":"05:50","PA130":"06:18","PA131":"05:36","PA142":"06:09","PA148":"07:58","PA154":"06:01","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_Est_Lu_Ve":{"PA001":"06:12","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA018":"06:45","PA019":"06:50","PA020":"06:42","PA021":"06:05","PA022":"06:38","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA028":"07:36","PA029":"07:10","PA030":"05:48","PA031":"07:47","PA032":"06:09","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:47","PA051":"05:34","PA052":"05:27","PA053":"07:01","PA054":"07:35","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"06:55","PA060":"07:11","PA061":"05:40","PA062":"06:33","PA065":"06:30","PA066":"05:50","PA067":"06:30","PA069":"07:17","PA070":"06:37","PA071":"06:35","PA072":"06:58","PA073":"06:36","PA074":"07:00","PA079":"07:11","PA084":"07:40","PA088":"06:13","PA089":"06:04","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:44","PA101":"07:15","PA104":"06:03","PA106":"05:53","PA109":"06:43","PA110":"06:29","PA112":"05:17","PA113":"07:10","PA115":"06:18","PA121":"06:29","PA122":"07:00","PA129":"06:19","PA130":"06:18","PA139":"05:18","PA142":"06:09","PA146":"04:58","PA148":"07:21","PA151":"05:16","PA154":"07:06","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_Est_Sab":{"PA001":"06:12","PA002":"05:56","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA018":"06:45","PA019":"06:50","PA020":"06:42","PA021":"06:05","PA022":"06:38","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA027":"07:35","PA028":"07:36","PA029":"07:10","PA030":"05:48","PA031":"07:47","PA032":"06:09","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:47","PA051":"05:34","PA052":"05:27","PA053":"07:01","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"06:55","PA061":"07:51","PA062":"06:33","PA065":"06:30","PA067":"06:30","PA069":"07:17","PA070":"06:58","PA071":"06:35","PA072":"05:48","PA073":"06:36","PA074":"07:00","PA079":"07:11","PA084":"07:40","PA088":"06:13","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:44","PA101":"07:15","PA104":"06:03","PA109":"06:43","PA110":"06:29","PA112":"05:17","PA113":"07:10","PA115":"06:18","PA129":"06:19","PA130":"06:18","PA131":"05:18","PA142":"06:09","PA148":"07:21","PA154":"07:06","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Festivo":{"PA001":"06:12","PA002":"07:01","PA003":"04:50","PA004":"06:36","PA005":"06:45","PA006":"04:50","PA007":"07:10","PA008":"07:04","PA010":"07:00","PA011":"07:20","PA013":"07:59","PA014":"07:10","PA024":"06:30","PA035":"06:30","PA091":"06:30"},"Altri_Turni":{"DM":"06:30","DI":"06:30","DS":"06:30","FERIE":"06:30","RIPOSO":"06:30","LEGGE 104":"06:30","PARENTALE":"06:30","LUTTO":"06:30","FESTIVO":"06:30","MALATTIA":"06:30","DONAZIONE":"06:30","VISITA_MEDICA":"06:30","VERIFICA":"06:30","QUALITA'":"06:30","INFORTUNIO":"06:30","ASPETTATIVA":"06:30","CAPL_1":"06:30","CAPL_2":"06:30","CAPL_3":"06:30"}};
+var WEIGHTS = {"Feriale_Scol_Lu_Ve":{"PA001":"06:12","PA002":"06:42","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:10","PA008":"07:18","PA009":"07:32","PA010":"06:46","PA011":"06:18","PA012":"07:31","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:19","PA017":"07:51","PA018":"07:05","PA019":"07:50","PA020":"06:42","PA021":"07:49","PA022":"06:09","PA023":"06:51","PA024":"06:30","PA025":"07:23","PA026":"06:59","PA027":"07:29","PA028":"07:36","PA029":"06:35","PA030":"07:14","PA031":"07:47","PA032":"06:09","PA033":"07:24","PA034":"06:50","PA035":"06:30","PA036":"07:55","PA037":"06:15","PA038":"07:14","PA039":"05:30","PA040":"06:54","PA041":"07:26","PA042":"06:22","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:50","PA050":"06:05","PA051":"05:34","PA052":"05:40","PA053":"06:43","PA054":"06:01","PA055":"06:25","PA056":"06:28","PA057":"06:37","PA058":"06:48","PA059":"07:58","PA060":"05:55","PA061":"05:40","PA062":"07:27","PA063":"06:37","PA064":"06:08","PA065":"06:30","PA066":"05:22","PA067":"06:30","PA068":"07:07","PA069":"07:17","PA070":"06:37","PA071":"07:33","PA072":"05:36","PA073":"06:36","PA074":"07:00","PA075":"05:55","PA076":"07:03","PA079":"07:11","PA082":"07:28","PA084":"07:40","PA088":"06:53","PA089":"06:04","PA090":"06:40","PA091":"06:30","PA094":"05:58","PA095":"07:10","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:34","PA100":"05:25","PA101":"07:12","PA103":"06:52","PA104":"06:03","PA106":"07:02","PA109":"07:03","PA110":"06:15","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA117":"06:05","PA121":"06:32","PA122":"07:10","PA126":"06:10","PA129":"06:16","PA130":"06:18","PA134":"06:46","PA136":"06:39","PA139":"06:33","PA142":"07:12","PA143":"07:25","PA146":"06:02","PA151":"06:59","PA152":"07:24","PA154":"06:01","PA158":"04:55","PA159":"06:13","PA160":"07:21","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_Scol_Sab":{"PA001":"06:12","PA002":"07:00","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"05:49","PA008":"07:18","PA009":"07:32","PA010":"06:46","PA011":"06:18","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA018":"07:05","PA019":"07:50","PA020":"06:42","PA021":"06:05","PA022":"06:48","PA023":"06:51","PA024":"06:30","PA025":"06:19","PA026":"06:59","PA028":"07:36","PA029":"07:10","PA031":"07:47","PA032":"06:09","PA034":"06:07","PA035":"06:30","PA036":"07:57","PA037":"06:15","PA038":"06:11","PA041":"06:04","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"07:24","PA051":"05:34","PA052":"07:28","PA053":"07:20","PA055":"06:25","PA056":"06:28","PA057":"06:38","PA058":"07:29","PA059":"07:41","PA061":"07:51","PA062":"07:27","PA065":"06:30","PA067":"06:30","PA068":"07:07","PA069":"07:17","PA070":"06:48","PA071":"06:45","PA072":"07:21","PA073":"06:36","PA074":"07:00","PA076":"07:03","PA079":"07:11","PA084":"07:40","PA088":"06:53","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"07:10","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"05:30","PA101":"07:12","PA103":"06:52","PA104":"06:03","PA109":"06:05","PA110":"06:15","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA118":"06:32","PA125":"06:12","PA126":"06:10","PA129":"06:16","PA130":"06:18","PA131":"07:23","PA139":"06:33","PA142":"06:47","PA145":"06:54","PA148":"08:05","PA151":"05:35","PA154":"07:06","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_No_Scol_Lu_Ve":{"PA001":"06:12","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA012":"06:56","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA017":"06:39","PA018":"06:39","PA019":"07:50","PA020":"06:42","PA021":"06:05","PA022":"06:45","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA027":"07:40","PA028":"07:36","PA029":"07:10","PA031":"07:47","PA032":"06:09","PA034":"06:50","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA042":"05:02","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:50","PA051":"05:34","PA052":"05:27","PA053":"05:58","PA054":"06:53","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"05:35","PA060":"05:28","PA061":"05:40","PA062":"06:33","PA063":"07:14","PA064":"06:08","PA065":"06:30","PA066":"05:22","PA067":"06:30","PA069":"07:17","PA070":"06:37","PA071":"06:35","PA072":"07:00","PA073":"06:36","PA074":"07:00","PA076":"07:03","PA079":"07:11","PA084":"07:40","PA088":"06:53","PA089":"06:04","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:30","PA101":"07:12","PA104":"06:03","PA106":"07:02","PA109":"06:43","PA110":"05:54","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA121":"06:29","PA122":"07:00","PA126":"06:02","PA129":"05:50","PA130":"06:18","PA139":"05:36","PA142":"06:09","PA146":"04:58","PA148":"07:58","PA154":"06:01","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_No_Scol_Sab":{"PA001":"06:12","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA012":"06:56","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA017":"06:39","PA018":"06:39","PA019":"07:50","PA020":"06:42","PA021":"06:05","PA022":"06:45","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA027":"07:40","PA028":"07:36","PA029":"07:10","PA031":"07:47","PA032":"06:09","PA034":"06:50","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA042":"05:02","PA043":"06:33","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:50","PA051":"05:34","PA052":"05:27","PA053":"05:58","PA054":"06:53","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"05:35","PA060":"05:28","PA061":"05:40","PA062":"06:33","PA063":"07:14","PA064":"06:08","PA065":"06:30","PA066":"05:22","PA067":"06:30","PA069":"07:17","PA070":"06:37","PA071":"06:35","PA072":"07:00","PA073":"06:36","PA074":"07:00","PA076":"07:03","PA079":"07:11","PA084":"07:40","PA088":"06:53","PA089":"06:04","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:30","PA101":"07:12","PA104":"06:03","PA106":"07:02","PA110":"05:54","PA112":"06:11","PA113":"07:10","PA115":"06:18","PA121":"06:29","PA122":"07:00","PA126":"06:02","PA129":"05:50","PA130":"06:18","PA131":"05:36","PA142":"06:09","PA148":"07:58","PA154":"06:01","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_Est_Lu_Ve":{"PA001":"06:12","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA018":"06:45","PA019":"06:50","PA020":"06:42","PA021":"06:05","PA022":"06:38","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA028":"07:36","PA029":"07:10","PA030":"05:48","PA031":"07:47","PA032":"06:09","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:47","PA051":"05:34","PA052":"05:27","PA053":"07:01","PA054":"07:35","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"06:55","PA060":"07:11","PA061":"05:40","PA062":"06:33","PA065":"06:30","PA066":"05:50","PA067":"06:30","PA069":"07:17","PA070":"06:37","PA071":"06:35","PA072":"06:58","PA073":"06:36","PA074":"07:00","PA079":"07:11","PA084":"07:40","PA088":"06:13","PA089":"06:04","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:44","PA101":"07:15","PA104":"06:03","PA106":"05:53","PA109":"06:43","PA110":"06:29","PA112":"05:17","PA113":"07:10","PA115":"06:18","PA121":"06:29","PA122":"07:00","PA129":"06:19","PA130":"06:18","PA139":"05:18","PA142":"06:09","PA146":"04:58","PA148":"07:21","PA151":"05:16","PA154":"07:06","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Feriale_Est_Sab":{"PA001":"06:12","PA002":"05:56","PA003":"07:03","PA004":"07:16","PA005":"06:11","PA006":"06:06","PA007":"06:55","PA008":"07:18","PA009":"07:32","PA010":"06:11","PA011":"06:18","PA013":"06:26","PA014":"06:05","PA015":"05:55","PA016":"06:50","PA018":"06:45","PA019":"06:50","PA020":"06:42","PA021":"06:05","PA022":"06:38","PA023":"06:51","PA024":"06:30","PA025":"07:00","PA026":"06:59","PA027":"07:35","PA028":"07:36","PA029":"07:10","PA030":"05:48","PA031":"07:47","PA032":"06:09","PA035":"06:30","PA036":"06:28","PA037":"06:15","PA038":"06:59","PA039":"05:56","PA040":"07:28","PA041":"07:26","PA044":"07:40","PA045":"06:06","PA046":"06:35","PA047":"06:05","PA048":"06:15","PA049":"06:47","PA051":"05:34","PA052":"05:27","PA053":"07:01","PA055":"06:25","PA056":"06:28","PA057":"07:16","PA058":"06:55","PA061":"07:51","PA062":"06:33","PA065":"06:30","PA067":"06:30","PA069":"07:17","PA070":"06:58","PA071":"06:35","PA072":"05:48","PA073":"06:36","PA074":"07:00","PA079":"07:11","PA084":"07:40","PA088":"06:13","PA090":"06:05","PA091":"06:30","PA094":"05:58","PA095":"05:45","PA096":"06:21","PA097":"06:25","PA098":"06:03","PA099":"06:44","PA101":"07:15","PA104":"06:03","PA109":"06:43","PA110":"06:29","PA112":"05:17","PA113":"07:10","PA115":"06:18","PA129":"06:19","PA130":"06:18","PA131":"05:18","PA142":"06:09","PA148":"07:21","PA154":"07:06","PA514":"06:30","PA515":"06:30","PA516":"06:30","PA521":"07:00","PA522":"06:30"},"Festivo":{"PA001":"06:12","PA002":"07:01","PA003":"04:50","PA004":"06:36","PA005":"06:45","PA006":"04:50","PA007":"07:10","PA008":"07:04","PA010":"07:00","PA011":"07:20","PA013":"07:59","PA014":"07:10","PA024":"06:30","PA035":"06:30","PA091":"06:30"},"Altri_Turni":{"DM":"06:30","DI":"06:30","DS":"06:30","FERIE":"06:30","RIPOSO":"06:30","LEGGE 104":"06:30","CONGEDO PARENTALE":"06:30","LUTTO":"06:30","CONGEDO FESTIVO":"06:30","MALATTIA":"06:30","DONAZIONE SANGUE":"06:30","VISITA_MEDICA":"06:30","VERIFICA":"06:30","QUALITA'":"06:30","INFORTUNIO":"06:30","ASPETTATIVA":"06:30","CAPL_1":"06:30","CAPL_2":"06:30","CAPL_3":"06:30"}};
 </script>
 <script>
 "use strict";
 var REF_MIN = 390; // 06:30
 var DEFAULT_TABLES_JSON = JSON.stringify(WEIGHTS);
-var HOLIDAYS = { "2027-01-01":1, "2027-01-06":1, "2027-03-29":1, "2027-04-25":1, "2027-05-01":1, "2027-06-02":1, "2027-08-15":1, "2027-11-01":1, "2027-12-08":1, "2027-12-25":1, "2027-12-26":1 };
+var HOLIDAYS = { "2027-01-01":1, "2027-01-06":1, "2027-03-28":1, "2027-03-29":1, "2027-04-25":1, "2027-05-01":1, "2027-06-02":1, "2027-08-15":1, "2027-11-01":1, "2027-12-08":1, "2027-12-25":1, "2027-12-26":1 };
 var NO_SCHOOL = {
   "2027-01-02":1, "2027-01-03":1, "2027-01-04":1, "2027-01-05":1,
   "2027-02-08":1, "2027-02-09":1,
@@ -383,8 +510,20 @@ var DOW_IT = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì"
 /* ---------- storage (solo in questo browser, su questo dispositivo) ---------- */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pin:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
-function lsSet(k,v){ try{ window.localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+var lsSaveWarned=false;
+function lsSaveFailed(){
+  if(lsSaveWarned) return;
+  lsSaveWarned=true;
+  try{ toast("Non riesco a salvare su questo telefono: i dati potrebbero perdersi."); }catch(e){}
+}
+function lsSet(k,v){
+  try{ window.localStorage.setItem(k, JSON.stringify(v)); lsSaveWarned=false; return true; }
+  catch(e){ lsSaveFailed(); return false; }
+}
+function lsDel(k){
+  try{ window.localStorage.removeItem(k); lsSaveWarned=false; return true; }
+  catch(e){ lsSaveFailed(); return false; }
+}
 /* ---------- state ---------- */
 /* Parco macchine di riferimento (135 matricole): serve solo per i suggerimenti
    mentre si scrive il codice a mano. L'elenco usato dall'app è busList, salvato
@@ -400,14 +539,18 @@ function sortBuses(list){
     return String(a)<String(b)?-1:(String(a)>String(b)?1:0);
   });
 }
-/* "34121", "34,121" e "34.121" sono la stessa matricola: torna la forma completa dell'elenco */
+/* "34121", "34,121" e "34.121" sono la stessa matricola: torna sempre la
+   forma completa del parco macchine (34.121), anche se nell'elenco salvato
+   c'è ancora la forma senza punto. */
 function canonicalBus(v){
   var s=String(v||"").trim().replace(/,/g,".").replace(/\s+/g,"");
   if(!s) return "";
   var d=busDigits(s);
   if(d){
-    for(var i=0;i<busList.length;i++){ if(busDigits(busList[i])===d) return busList[i]; }
     for(var j=0;j<DEFAULT_BUSES.length;j++){ if(busDigits(DEFAULT_BUSES[j])===d) return DEFAULT_BUSES[j]; }
+    if(typeof busList!=="undefined" && busList){
+      for(var i=0;i<busList.length;i++){ if(busDigits(busList[i])===d) return busList[i]; }
+    }
   }
   return s;
 }
@@ -432,6 +575,17 @@ var busList = (function(){
   }
   if(saved) return sortBuses(saved.map(function(b){ return String(b||"").trim(); }).filter(function(b){ return !!b; }));
   return DEFAULT_BUSES.slice();
+})();
+/* elenco già salvato: 34121 diventa 34.121 e i doppioni spariscono,
+   senza togliere nessuna matricola aggiunta a mano */
+(function normalizeBusList(){
+  var seen={}, out=[];
+  busList.forEach(function(b){
+    var c=canonicalBus(b) || String(b||"").trim();
+    if(c && !seen[c]){ seen[c]=1; out.push(c); }
+  });
+  out=sortBuses(out);
+  if(out.join(" ")!==busList.join(" ")){ busList=out; lsSet(LS.buses, busList); }
 })();
 /* ---------- persone: più profili sullo stesso telefono, ognuno con i suoi giorni ---------- */
 function cleanText(v){ return String(v||"").replace(/\s+/g," ").trim(); }
@@ -501,17 +655,127 @@ function syncFromActive(){
 }
 var pinHash = lsGet(LS.pin) || "";
 var adminUnlocked = false;
+/* Versione delle tabelle centrali già applicate su questo telefono e
+   modifiche fatte a mano in Modifica non ancora messe nel file centrale:
+   il file centrale più nuovo le sostituisce, quello uguale o più vecchio
+   non tocca le modifiche a mano. Le tabelle salvate dalle versioni
+   precedenti (senza versione) contano come modifiche a mano, così
+   all'apertura non si perde niente. */
+var tablesVersion = 0;
+var tablesExportedVersion = 0;
+var tablesLocalChanges = false;
+var DEFAULT_CALENDAR = null;
+var DEFAULT_PERIOD_LABEL = null;
 (function loadTables(){
+  DEFAULT_CALENDAR = currentCalendar();
+  DEFAULT_PERIOD_LABEL = {};
+  Object.keys(PERIOD_LABEL).forEach(function(k){ DEFAULT_PERIOD_LABEL[k]=PERIOD_LABEL[k]; });
   var t = lsGet(LS.tables);
+  if(t && typeof t==="object" && !Array.isArray(t)){
+    if(typeof t.versione==="number" && isFinite(t.versione) && Math.floor(t.versione)===t.versione && t.versione>=0) tablesVersion=t.versione;
+    if(typeof t.versioneEsportata==="number" && isFinite(t.versioneEsportata) && Math.floor(t.versioneEsportata)===t.versioneEsportata && t.versioneEsportata>=0) tablesExportedVersion=t.versioneEsportata;
+    if(tablesVersion>tablesExportedVersion) tablesExportedVersion=tablesVersion;
+    tablesLocalChanges = t.modificheLocali===true ||
+      (!!t.weights && t.modificheLocali===undefined && t.versione===undefined);
+    var cal = validCalendarData(t.calendario);
+    if(cal) applyCalendarData(cal);
+  }
   if(t && t.weights && Object.keys(t.weights).length){
     WEIGHTS = t.weights; PERIODS = Object.keys(WEIGHTS);
     if(WEIGHTS.Festivo) delete WEIGHTS.Festivo.ERRORE;
-    if(t.labels) PERIODS.forEach(function(p){ if(t.labels[p]) PERIOD_LABEL[p]=t.labels[p]; });
+    /* pesi già salvati scritti con il punto (07.15) diventano 07:15,
+       così saldo e media non si rompono (normWeight è dichiarata sotto).
+       R e R1-R39 nelle tabelle diventano Riposo a 06:30, come gli altri codici vecchi
+       (F, X, G, D, Y, P, E e simili) se ci sono già. */
+    PERIODS.forEach(function(p){
+      var tab=WEIGHTS[p]; if(!tab || typeof tab!=="object") return;
+      Object.keys(tab).forEach(function(c){
+        var nw=normWeight(tab[c]);
+        var nc=normalizeTurnoCode(c);
+        if(nc!==c) delete tab[c];
+        if(isFixed0630(nc)) tab[nc]="06:30";
+        else if(nw) tab[nc]=nw;
+      });
+    });
+    /* anche il nome di un Periodo tolto dalle tabelle ma ancora scritto
+       in un giorno già inserito: quel giorno resta leggibile, senza che
+       il Periodo torni nell'elenco dei Periodi */
+    if(t.labels && typeof t.labels==="object") Object.keys(t.labels).forEach(function(p){
+      if(typeof t.labels[p]==="string" && t.labels[p]) PERIOD_LABEL[p]=t.labels[p];
+    });
   }
 })();
 function saveEntries(){ if(activeProfileId) entriesByProfile[activeProfileId]=entries; lsSet(LS.entriesBy, entriesByProfile); lsSet(LS.entries, entries); }
-function saveTables(){ var data={}, labels={}; PERIODS.forEach(function(p){ data[p]=WEIGHTS[p]; labels[p]=PERIOD_LABEL[p]; }); lsSet(LS.tables, {labels:labels, weights:data}); }
+function saveTables(){
+  var data={}, labels={};
+  PERIODS.forEach(function(p){ data[p]=WEIGHTS[p]; labels[p]=PERIOD_LABEL[p]; });
+  /* il nome di un Periodo tolto dalle tabelle resta salvato solo se un
+     giorno già inserito lo usa ancora: il Periodo non torna nell'elenco
+     e non viene rimesso nel file centrale esportato */
+  Object.keys(entriesByProfile||{}).forEach(function(pid){
+    var byDay=entriesByProfile[pid]||{};
+    Object.keys(byDay).forEach(function(k){
+      var p=byDay[k] && byDay[k].period;
+      if(p && labels[p]===undefined && PERIOD_LABEL[p]) labels[p]=PERIOD_LABEL[p];
+    });
+  });
+  lsSet(LS.tables, {labels:labels, weights:data, calendario:currentCalendar(), versione:tablesVersion, versioneEsportata:tablesExportedVersion, modificheLocali:tablesLocalChanges});
+}
 function saveBuses(){ lsSet(LS.buses, busList); }
+/* ---------- calendario (festivi e scuola) ---------- */
+function currentCalendar(){
+  return {
+    festivi:Object.keys(HOLIDAYS).sort(),
+    nonScolastici:Object.keys(NO_SCHOOL).sort(),
+    ultimoGiornoScuola:LAST_SCHOOL_DAY,
+    primoGiornoScuolaSecondoSemestre:FIRST_SCHOOL_DAY_H2
+  };
+}
+function isValidDateKey(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||""));
+  if(!m) return false;
+  var d=new Date(+m[1], (+m[2])-1, +m[3]);
+  return d.getFullYear()===+m[1] && d.getMonth()===(+m[2])-1 && d.getDate()===+m[3];
+}
+/* Controlla il calendario arrivato da un file: date vere, niente doppioni.
+   Un campo mancante resta com'è; un campo sbagliato rende il file non
+   valido, così non si applica niente a metà. */
+function validCalendarData(c){
+  if(!c || typeof c!=="object" || Array.isArray(c)) return null;
+  var out={festivi:null, nonScolastici:null, ultimoGiornoScuola:null, primoGiornoScuolaSecondoSemestre:null};
+  var lists=["festivi","nonScolastici"];
+  for(var i=0;i<lists.length;i++){
+    var k=lists[i];
+    if(c[k]===undefined) continue;
+    if(!Array.isArray(c[k])) return null;
+    var seen={}, arr=[];
+    for(var j=0;j<c[k].length;j++){
+      if(!isValidDateKey(c[k][j])) return null;
+      if(!seen[c[k][j]]){ seen[c[k][j]]=1; arr.push(c[k][j]); }
+    }
+    out[k]=arr.sort();
+  }
+  var singles=["ultimoGiornoScuola","primoGiornoScuolaSecondoSemestre"];
+  for(var n=0;n<singles.length;n++){
+    var s=singles[n];
+    if(c[s]===undefined) continue;
+    if(!isValidDateKey(c[s])) return null;
+    out[s]=c[s];
+  }
+  if(out.ultimoGiornoScuola && out.primoGiornoScuolaSecondoSemestre &&
+     out.ultimoGiornoScuola>=out.primoGiornoScuolaSecondoSemestre) return null;
+  return out;
+}
+function applyCalendarData(cal){
+  if(cal.festivi){ HOLIDAYS={}; cal.festivi.forEach(function(k){ HOLIDAYS[k]=1; }); }
+  /* Pasqua, domenica 28 marzo 2027, è una festività comandata: resta
+     tale anche se sul telefono o in un file importato c'è ancora un
+     calendario precedente che non la conteneva. */
+  HOLIDAYS["2027-03-28"]=1;
+  if(cal.nonScolastici){ NO_SCHOOL={}; cal.nonScolastici.forEach(function(k){ NO_SCHOOL[k]=1; }); }
+  if(cal.ultimoGiornoScuola) LAST_SCHOOL_DAY=cal.ultimoGiornoScuola;
+  if(cal.primoGiornoScuolaSecondoSemestre) FIRST_SCHOOL_DAY_H2=cal.primoGiornoScuolaSecondoSemestre;
+}
 /* ---------- helpers ---------- */
 function pad(n){ return (n<10?"0":"")+n; }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -519,7 +783,15 @@ var CODE_RE = /^[A-Za-z0-9_ ']{1,30}$/;
 var KEY_RE = /^[A-Za-z0-9_]{1,60}$/;
 var BUS_RE = /^[A-Za-z0-9][A-Za-z0-9.-]{0,11}$/;
 function keyOf(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
-function toMin(hhmm){ if(!hhmm) return null; var p=String(hhmm).split(":"); return parseInt(p[0],10)*60+parseInt(p[1],10); }
+/* accetta sia 07:15 sia 07.15: in entrambi i casi sono 7 ore e 15 minuti */
+function toMin(hhmm){
+  if(!hhmm) return null;
+  var p=String(hhmm).trim().split(/[:.]/);
+  if(p.length!==2) return null;
+  var h=parseInt(p[0],10), mi=parseInt(p[1],10);
+  if(isNaN(h) || isNaN(mi)) return null;
+  return h*60+mi;
+}
 function fmtDur(mins){
   if(mins===null||mins===undefined||isNaN(mins)) return "—";
   var sign = mins<0 ? "-" : ""; var a=Math.abs(Math.round(mins));
@@ -529,20 +801,87 @@ function fmtClock(mins){
   if(mins===null||isNaN(mins)) return "—";
   var a=Math.round(mins); return Math.floor(a/60)+":"+pad(a%60);
 }
+/* STRD si mostra sempre come ore:minuti con due cifre: 00:30, 01:00, 08:00.
+   Nessun limite: anche un turno intero di straordinario e oltre (12:30, ...). */
+function fmtStrd(mins){
+  var sign = mins<0 ? "-" : ""; var a=Math.abs(Math.round(mins||0));
+  var h=Math.floor(a/60);
+  return sign + (h<10?"0":"") + h + ":" + pad(a%60);
+}
+/* Solo le festività comandate dal calendario (1 e 6 gennaio, Pasqua
+   domenica 28 marzo e lunedì di Pasqua 29 marzo, 25 aprile, 1 maggio,
+   2 giugno, 15 agosto, 1 novembre, 8 dicembre, 25 e 26 dicembre) sono
+   festività escluse dai conti.
+   Una domenica normale non è una festività comandata. */
+function isCalendarHoliday(key){ return !!HOLIDAYS[key]; }
 function suggestedPeriod(date){
   var dow = date.getDay();
   var key = keyOf(date.getFullYear(), date.getMonth(), date.getDate());
-  if(dow===0 || HOLIDAYS[key]) return "Festivo";
+  /* La domenica normale usa il Periodo Festivo solo per l'elenco dei
+     turni di quel giorno: se viene lavorata conta normalmente in
+     saldo e in tutte le medie, con il peso del turno scelto. */
+  if(dow===0 || isCalendarHoliday(key)) return "Festivo";
   var kind;
   if(key > LAST_SCHOOL_DAY && key < FIRST_SCHOOL_DAY_H2) kind = "Est";
   else if(NO_SCHOOL[key]) kind = "No_Scol";
   else kind = "Scol";
   return "Feriale_" + kind + (dow===6 ? "_Sab" : "_Lu_Ve");
 }
+/* Voci a peso fisso 06:30, differenza zero. Nell'elenco Turno stanno
+   solo in Altri turni: nei Periodi normali e in Festivo l'elenco
+   mostra solo i turni PA, dal primo (PA001) in poi. Riposo, Ferie e
+   Malattia si mettono anche con i tasti sotto l'elenco, restando sul
+   Periodo del giorno. Non sono voci in più nelle tabelle dei pesi
+   (restano quelle di sempre): scegliendo poi un turno PA, il codice
+   viene sostituito da quel turno e saldo e media si aggiornano da soli. */
+var FIXED_CODES = ["RIPOSO","FERIE","MALATTIA","INFORTUNIO","LEGGE 104","CONGEDO PARENTALE","CONGEDO FESTIVO","DONAZIONE SANGUE","PERMESSO SINDACALE","PERMESSO ELETTORALE","LUTTO","DISP"];
+var TURNO_LABEL = {
+  "RIPOSO":"Riposo","FERIE":"Ferie","MALATTIA":"Malattia","INFORTUNIO":"Infortunio",
+  "LEGGE 104":"Legge 104","CONGEDO PARENTALE":"Congedo Parentale",
+  "CONGEDO FESTIVO":"Congedo festivo","DONAZIONE SANGUE":"Donazione sangue",
+  "PERMESSO SINDACALE":"Permesso Sindacale","PERMESSO ELETTORALE":"Permesso Elettorale",
+  "LUTTO":"Lutto","VISITA_MEDICA":"Visita medica","VERIFICA":"Verifica",
+  "QUALITA'":"Qualità","ASPETTATIVA":"Aspettativa"
+};
+function turnoDisplay(code){ return TURNO_LABEL[code] || code; }
+/* R e R1-R39 sono Riposo. Vale anche per i codici scritti come sul
+   portale (es. "F - Ferie", "Y - Legge 104", "R12 - Riposo"), così
+   Importa CSV li riconosce allo stesso modo. */
+function normalizeTurnoCode(raw){
+  var s=String(raw||"").replace(/\s+/g," ").trim().toUpperCase();
+  if(!s) return "";
+  s=s.replace(/À/g,"A'");
+  var r=/^R(?:\s*-?\s*(\d{1,2}))?(?:\s*[-–].*)?$/.exec(s);
+  if(r && (r[1]===undefined || (+r[1]>=1 && +r[1]<=39))) return "RIPOSO";
+  var b=/^(DISP|DM|DI|DS|F|X|G|D|Y|P|E)\s*[-–]\s*.+$/.exec(s);
+  if(b) s=b[1];
+  var key=s.replace(/_/g," ").replace(/\s*\(.*\)\*?$/,"").replace(/\s+/g," ").trim();
+  var alias={
+    "R":"RIPOSO","RIPOSO":"RIPOSO",
+    "F":"FERIE","FERIE":"FERIE",
+    "X":"CONGEDO FESTIVO","FESTIVO":"CONGEDO FESTIVO","CONGEDO FESTIVO":"CONGEDO FESTIVO",
+    "G":"CONGEDO PARENTALE","PARENTALE":"CONGEDO PARENTALE","CONGEDO PARENTALE":"CONGEDO PARENTALE",
+    "D":"DONAZIONE SANGUE","DONAZIONE":"DONAZIONE SANGUE","DONAZIONE SANGUE":"DONAZIONE SANGUE",
+    "Y":"LEGGE 104","LEGGE 104":"LEGGE 104","LEGGE104":"LEGGE 104",
+    "P":"PERMESSO SINDACALE","SINDACALE":"PERMESSO SINDACALE","PERMESSO SINDACALE":"PERMESSO SINDACALE",
+    "E":"PERMESSO ELETTORALE","ELETTORALE":"PERMESSO ELETTORALE","PERMESSO ELETTORALE":"PERMESSO ELETTORALE",
+    "MALATTIA":"MALATTIA","INFORTUNIO":"INFORTUNIO","LUTTO":"LUTTO",
+    "DISP":"DISP","DISP.":"DISP","DISPONIBILITA":"DISP","DISPONIBILITA'":"DISP"
+  };
+  return alias[key] || s;
+}
+function isFixed0630(code){ return /^(RIPOSO|FERIE|MALATTIA|INFORTUNIO|LEGGE 104|CONGEDO PARENTALE|CONGEDO FESTIVO|DONAZIONE SANGUE|PERMESSO SINDACALE|PERMESSO ELETTORALE|LUTTO|DISP)$/.test(code||""); }
 function pesoOf(period, turno){
+  turno=normalizeTurnoCode(turno);
   if(!period||!turno) return null;
-  var t = WEIGHTS[period]; if(!t) return null;
-  var w = t[turno]; if(w===undefined) return null;
+  /* Queste voci valgono sempre 06:30 */
+  if(isFixed0630(turno)) return REF_MIN;
+  var t = WEIGHTS[period];
+  var w = t ? t[turno] : undefined;
+  if(w===undefined){
+    if(FIXED_CODES.indexOf(turno)>=0) return REF_MIN;
+    return null;
+  }
   return toMin(w);
 }
 function parseStrd(v){
@@ -556,44 +895,124 @@ function parseStrd(v){
   else { mins=parseInt(s,10)||0; }
   return neg? -mins : mins;
 }
+/* Come si legge quello che l'utente scrive nello STRD: solo minuti.
+   30 = 30 minuti (00:30), 60 = 60 minuti (01:00), 90 = 01:30, 480 = 08:00.
+   Se arriva gia' scritto con i due punti (incollato o da un vecchio file,
+   es. 1:30) vale come ore:minuti, cosi' niente si rompe. */
+function parseStrdInput(v){
+  var s=String(v===null||v===undefined?"":v).trim(); if(!s) return 0;
+  var neg=false;
+  if(s.charAt(0)==="-"){ neg=true; s=s.slice(1); }
+  else if(s.charAt(0)==="+"){ s=s.slice(1); }
+  var mins, ci=s.indexOf(":");
+  if(ci>=0){ mins=(parseInt(s.slice(0,ci),10)||0)*60+(parseInt(s.slice(ci+1),10)||0); }
+  else { var d=s.replace(/\D/g,""); mins=d?parseInt(d,10):0; }
+  return neg? -mins : mins;
+}
 function getEntry(key, period){
   var e = entries[key];
   if(!e){ e = {period:period, turno:"", strd:"", buses:[]}; }
   if(!e.buses) e.buses = [];
   return e;
 }
+function suggestedPeriodForKey(key){
+  var p=String(key).split("-");
+  return suggestedPeriod(new Date(+p[0], (+p[1])-1, +p[2]));
+}
+/* Il Periodo scelto a mano resta salvato anche su un giorno vuoto (per esempio
+   1 e 6 gennaio: si può cambiare da Festivo a un altro Periodo e poi prendere
+   il turno da lì, anche RIPOSO da Altri turni, senza che torni Festivo da solo).
+   Vale anche quando il cambio Periodo azzera il turno perché quel turno non
+   c'è nel nuovo Periodo. */
+function entryKeepsPeriod(key, e){
+  return !!(e && e.period && (e.periodManual || e.period!==suggestedPeriodForKey(key)));
+}
+/* Giorni già salvati: R e R1-R39 diventano Riposo. I giorni festivi
+   già messi a Riposo, Ferie, Malattia, Legge 104, Infortunio o con i
+   codici vecchi con la versione precedente (Periodo
+   Altri turni) passano da soli a Periodo Festivo. Peso e differenza
+   non cambiano (06:30, zero), quindi saldo e media restano uguali
+   e non si perde niente. */
+(function normalizeSavedTurni(){
+  var changed=false;
+  Object.keys(entriesByProfile).forEach(function(pid){
+    var byDay=entriesByProfile[pid]||{};
+    Object.keys(byDay).forEach(function(k){
+      var e=byDay[k]; if(!e) return;
+      var nt=normalizeTurnoCode(e.turno);
+      if(nt!==(e.turno||"")){ e.turno=nt; changed=true; }
+      if(FIXED_CODES.indexOf(e.turno)>=0 && e.period==="Altri_Turni" && suggestedPeriodForKey(k)==="Festivo"){
+        e.period="Festivo"; changed=true;
+      }
+    });
+  });
+  if(changed) saveEntries();
+})();
 function commitEntry(key, e){
   var sv = parseStrd(e.strd);
-  if(!e.turno && !sv && !(e.buses && e.buses.length)) delete entries[key];
+  if(!e.turno && !sv && !(e.buses && e.buses.length) && !entryKeepsPeriod(key, e)) delete entries[key];
   else entries[key] = e;
   saveEntries();
 }
+/* Festivo lavorato escluso: solo una festività comandata dal
+   calendario (per esempio 1 gennaio) con un turno di lavoro, qualunque
+   Periodo sia stato scelto per prenderlo. Resta visibile nella
+   giornata e nel Riepilogo, ma non entra in saldo, media e giorni
+   contati. Una domenica normale lavorata, anche con Periodo Festivo
+   (per esempio domenica 3 gennaio, PA003 04:50), conta invece
+   normalmente: differenza -01:40, saldo e media aggiornati.
+   Riposo, Ferie, Malattia, Legge 104, Infortunio, DISP e le altre
+   voci simili si possono scegliere liberamente anche domenica e
+   festivo e contano a 06:30, come sempre. */
+function isFestivoLavorato(key, period, turno){
+  turno=normalizeTurnoCode(turno);
+  return isCalendarHoliday(key) && !!turno && FIXED_CODES.indexOf(turno)<0 && pesoOf(period,turno)!==null;
+}
+/* Turno già inserito ma non più nelle tabelle (per esempio codice
+   cancellato dalle tabelle centrali, o Periodo tolto): il giorno resta
+   visibile con turno, STRD e autobus, ma è fuori dai conti per intero:
+   niente peso, niente differenza, niente giorni contati e anche lo
+   STRD di quel giorno non entra in saldo, media e totale STRD, finché
+   il codice non viene rimesso o non si sceglie un altro turno.
+   Vale anche su una festività comandata: senza peso non è un festivo
+   lavorato contato nel Riepilogo. Un giorno con solo STRD e nessun
+   turno non è questo caso e resta contato come prima. */
+function isTurnoFuoriConti(period, turno){
+  turno=normalizeTurnoCode(turno);
+  return !!turno && pesoOf(period,turno)===null;
+}
 function monthStats(mi){
-  var M=MONTHS[mi], count=0, sumPeso=0, sumStrd=0, strdCounted=0;
+  var M=MONTHS[mi], count=0, sumPeso=0, sumStrd=0, strdCounted=0, festCount=0;
   for(var d=1; d<=M.days; d++){
     var e=entries[keyOf(M.y,M.m,d)]; if(!e) continue;
     var sv=parseStrd(e.strd);
+    if(isFestivoLavorato(keyOf(M.y,M.m,d),e.period,e.turno)){ festCount++; continue; }
+    if(isTurnoFuoriConti(e.period,e.turno)) continue;
     sumStrd+=sv;
     if(!e.turno) continue;
     var p=pesoOf(e.period,e.turno); if(p===null||p<=0) continue;
     count++; sumPeso+=p; strdCounted+=sv;
   }
   var saldo = sumPeso - count*REF_MIN + sumStrd;
-  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, strdCounted:strdCounted, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, strdCounted:strdCounted, festCount:festCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
 function totalStats(){
-  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0;
-  for(var i=0;i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; strdCounted+=s.strdCounted; saldo+=s.saldo; }
-  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0;
+  for(var i=0;i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; }
+  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, festCount:festCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
 function semesterStats(fromIdx, toIdx){
-  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0;
-  for(var i=fromIdx;i<=toIdx && i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; strdCounted+=s.strdCounted; saldo+=s.saldo; }
-  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+  var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0;
+  for(var i=fromIdx;i<=toIdx && i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; }
+  return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, festCount:festCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
+/* Solo avvisi necessari: errori e cose non andate a buon fine.
+   Le azioni normali non mostrano notifiche: si vede gia' il tasto
+   selezionato, l'elenco e i contatori aggiornati. Le conferme prima
+   di cancellare o importare restano quelle di askConfirm e importConfirm. */
 function toast(msg){
   var t=document.getElementById("toast"); t.textContent=msg; t.classList.remove("hidden");
-  clearTimeout(toast._h); toast._h=setTimeout(function(){ t.classList.add("hidden"); },2600);
+  clearTimeout(toast._h); toast._h=setTimeout(function(){ t.classList.add("hidden"); }, msg.length>90?5200:3000);
 }
 /* ---------- apertura sul giorno corrente ---------- */
 var NOW = new Date();
@@ -628,7 +1047,17 @@ function fillOpFields(){
   if(m) m.value=curMatricola||"";
   if(t) t.value=curNote||"";
 }
+function hideOpDeleteConfirm(){
+  var box=document.getElementById("opDeleteConfirm");
+  if(box) box.classList.add("hidden");
+}
 function renderOperator(){
+  hideOpDeleteConfirm();
+  var who=document.getElementById("activeWho");
+  if(who){
+    who.innerHTML = curOperator ? "<strong>"+esc(operatorLabel())+"</strong>" : "";
+    who.classList.toggle("hidden", !curOperator);
+  }
   var box=document.getElementById("opChips"); if(!box) return;
   box.innerHTML="";
   profiles.forEach(function(p){
@@ -652,7 +1081,6 @@ function saveOperatorFromFields(){
   ap.note=cleanText(document.getElementById("opNote").value);
   syncFromActive(); saveProfiles();
   fillOpFields(); renderOperator();
-  toast(ap.name? ("Nome salvato: "+ap.name) : "Nome salvato");
 }
 function addOperator(){
   var id=makeProfileId();
@@ -662,7 +1090,17 @@ function addOperator(){
   fillOpFields(); renderOperator(); renderAll();
   var n=document.getElementById("opName"); if(n) n.focus();
 }
+function requestDeleteOperator(){
+  var ap=activeProfile(); if(!ap) return;
+  var who=(ap.name||"").trim() ? (ap.name+(ap.matricola? " · matr. "+ap.matricola : "")) : "questa persona senza nome";
+  document.getElementById("opDeleteConfirmText").textContent=
+    "Eliminare "+who+" e tutti i suoi giorni inseriti?";
+  var box=document.getElementById("opDeleteConfirm");
+  box.classList.remove("hidden");
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+}
 function deleteOperator(){
+  hideOpDeleteConfirm();
   var ap=activeProfile(); if(!ap) return;
   var idx=profiles.indexOf(ap);
   if(idx>=0) profiles.splice(idx,1);
@@ -674,17 +1112,71 @@ function deleteOperator(){
   }
   activeProfileId=profiles[0].id; syncFromActive(); saveProfiles(); saveEntries();
   fillOpFields(); renderOperator(); renderAll();
-  toast("Persona eliminata");
 }
 /* ---------- rendering: giorni ---------- */
+function orderedCodes(period){
+  return period && WEIGHTS[period] ? Object.keys(WEIGHTS[period]) : [];
+}
+/* Periodi con i turni PA: il loro elenco Turno mostra solo i PA,
+   dal primo (PA001) in poi, anche se nelle tabelle salvate ci fosse
+   finita una voce di assenza. Legge 104, Congedo Parentale, Congedo
+   festivo, Donazione sangue, Permesso Sindacale, Permesso Elettorale,
+   Lutto, DISP e le altre assenze stanno solo in Altri turni, quando
+   si seleziona Altri Turni (o il Periodo Altri turni). Un Periodo
+   aggiunto a mano in Modifica mostra i codici messi in quel Periodo. */
+var PA_PERIODS = {
+  "Feriale_Scol_Lu_Ve":1, "Feriale_Scol_Sab":1,
+  "Feriale_No_Scol_Lu_Ve":1, "Feriale_No_Scol_Sab":1,
+  "Feriale_Est_Lu_Ve":1, "Feriale_Est_Sab":1, "Festivo":1
+};
+function codesForPeriod(period){
+  var codes = period==="Altri_Turni" ? FIXED_CODES.concat(orderedCodes(period)) : orderedCodes(period);
+  if(PA_PERIODS[period]) codes = codes.filter(function(c){
+    return /^PA\d+$/.test(normalizeTurnoCode(c));
+  });
+  /* niente doppioni, nemmeno con i codici vecchi che diventano lo
+     stesso nome (per esempio G e Congedo Parentale in Altri turni) */
+  var seen={}, out=[];
+  codes.forEach(function(raw){
+    var c=normalizeTurnoCode(raw);
+    if(c && !seen[c]){ seen[c]=1; out.push(c); }
+  });
+  return out;
+}
 function buildTurnoOptions(period, selected){
-  var codes = period && WEIGHTS[period] ? Object.keys(WEIGHTS[period]) : [];
-  var html='<option value="">— scegli turno —</option>';
-  codes.forEach(function(c){ html+='<option value="'+esc(c)+'"'+(c===selected?" selected":"")+'>'+esc(c)+" · "+esc(WEIGHTS[period][c])+"</option>"; });
+  var seen={}, codes=[];
+  codesForPeriod(period).forEach(function(raw){
+    var c=normalizeTurnoCode(raw);
+    if(c && !seen[c]){ seen[c]=1; codes.push(c); }
+  });
+  /* Il turno di un giorno già inserito resta visibile nel campo chiuso
+     di quel giorno (e, per Riposo, Ferie e Malattia, dal tasto
+     selezionato), ma non rientra nell'elenco aperto: nei Periodi
+     normali e in Festivo l'elenco mostra sempre solo i turni PA di
+     quel Periodo, anche se il giorno ha già Malattia, Riposo, Ferie o
+     un'altra assenza, e anche se un codice è stato tolto dalle
+     tabelle. Le assenze si scelgono solo in Altri turni, dove stanno
+     nell'elenco e restano selezionate in modo visibile. */
+  var selCode=normalizeTurnoCode(selected);
+  var html='<option value="">— Turno —</option>';
+  if(selCode && !seen[selCode]){
+    var selPeso=pesoOf(period,selCode);
+    html+='<option value="'+esc(selCode)+'" selected hidden>'+esc(turnoDisplay(selCode))+(selPeso===null?"":" · "+esc(fmtStrd(selPeso)))+"</option>";
+  }
+  codes.forEach(function(c){
+    var label = turnoDisplay(c);
+    var peso = pesoOf(period,c);
+    html+='<option value="'+esc(c)+'"'+(c===selCode?" selected":"")+'>'+esc(label)+(peso===null?"":" · "+esc(fmtStrd(peso)))+"</option>";
+  });
   return html;
 }
 function buildPeriodOptions(selected){
   var html="";
+  /* il Periodo del giorno è sempre visibile e cambiabile, anche se non è più
+     nell'elenco delle tabelle: così si può sempre selezionarne un altro */
+  if(selected && PERIODS.indexOf(selected)<0){
+    html+='<option value="'+esc(selected)+'" selected>'+esc(PERIOD_LABEL[selected]||selected)+"</option>";
+  }
   PERIODS.forEach(function(p){ html+='<option value="'+esc(p)+'"'+(p===selected?" selected":"")+'>'+esc(PERIOD_LABEL[p]||p)+"</option>"; });
   return html;
 }
@@ -699,6 +1191,11 @@ function busSuggestions(typed, dayBuses){
     return b.toUpperCase().indexOf(q.toUpperCase())===0;
   });
 }
+/* Periodo del giorno prima di toccare Altri Turni: se poi si sceglie
+   Riposo, Ferie, Malattia o uno dei codici F, X, G, D, Y, P, E, il
+   giorno resta su quel Periodo; con DM, DI, DS e gli altri codici di
+   Altri turni resta invece su Altri turni, come sempre. */
+var periodBeforeAltri = {};
 function renderDays(){
   var list=document.getElementById("dayList"); list.innerHTML="";
   var M=MONTHS[curMonth];
@@ -708,84 +1205,155 @@ function renderDays(){
     var e=entries[key]||null;
     var dow=date.getDay();
     var period = e&&e.period ? e.period : suggestedPeriod(date);
-    var turno = e? e.turno : "";
+    var turno = e? normalizeTurnoCode(e.turno) : "";
     var dayBuses = e&&e.buses? e.buses.slice() : [];
     var peso = pesoOf(period,turno);
     var strdMin = e? parseStrd(e.strd) : 0;
-    var diff = peso===null? (strdMin? strdMin : null) : peso-REF_MIN + strdMin;
+    var diff = (isFestivoLavorato(key,period,turno) || isTurnoFuoriConti(period,turno)) ? null : (peso===null? (strdMin? strdMin : null) : peso-REF_MIN + strdMin);
     var chips = dayBuses.map(function(b){ return '<span class="buschip">'+esc(b)+'<button type="button" data-bus-del="'+esc(b)+'" aria-label="Togli autobus '+esc(b)+'">×</button></span>'; }).join("");
     var row=document.createElement("div");
     row.id="day-"+key;
     row.className="day"+((dow===0||dow===6)?" weekend":"")+((e&&(e.turno||strdMin||dayBuses.length))?" filled":"")+(key===TARGET_KEY?" today":"");
     row.innerHTML =
-      '<div class="datebox"><span class="dnum">'+d+'</span><span class="dow">'+DOW_IT[dow]+'</span><span class="full">'+M.short+' 2027</span>'+(key===TARGET_KEY&&TODAY_IN_RANGE?'<span class="todaybadge">Oggi</span>':"")+'</div>'+
+      '<div class="datebox"><span class="dnum">'+d+'</span><span class="dow">'+DOW_IT[dow]+'</span><span class="full">'+M.short+' 2027</span>'+(key===TARGET_KEY&&TODAY_IN_RANGE?'<span class="todaybadge">Oggi</span>':"")+(isFestivoLavorato(key,period,turno)?'<span class="festbadge">Festivo lavorato</span>':"")+'</div>'+
       '<div class="fields">'+
         '<div><label class="flabel">Periodo</label><select data-f="period" aria-label="Periodo del '+d+" "+M.n+'">'+buildPeriodOptions(period)+'</select></div>'+
         '<div><label class="flabel">Turno</label><select data-f="turno" aria-label="Turno del '+d+" "+M.n+'">'+buildTurnoOptions(period,turno)+'</select></div>'+
       '</div>'+
-      '<div class="quick" aria-label="Scelte rapide">'+
-        '<button data-q="RIPOSO">Riposo</button><button data-q="FERIE">Ferie</button><button data-q="DM">DM</button><button data-q="DI">DI</button><button data-q="DS">DS</button>'+
+      '<div class="quickwrap">'+
+        '<div class="quick" aria-label="Scelte rapide">'+
+          '<button data-q="RIPOSO" aria-pressed="'+(turno==="RIPOSO")+'">Riposo</button><button data-q="FERIE" aria-pressed="'+(turno==="FERIE")+'">Ferie</button><button data-q="MALATTIA" aria-pressed="'+(turno==="MALATTIA")+'">Malattia</button><button data-q="ALTRI">Altri Turni</button>'+
+        '</div>'+
       '</div>'+
       '<div class="busbox">'+
         '<span class="flabel">Autobus</span>'+
         (chips? '<div class="buschips">'+chips+'</div>' : "")+
         '<div class="busrow">'+
-          '<input type="text" data-f="busNew" placeholder="Scrivi il codice, es. 34121" inputmode="numeric" autocomplete="off" aria-label="Codice autobus del '+d+" "+M.n+'" />'+
+          '<input type="text" data-f="busNew" placeholder="Autobus" inputmode="numeric" autocomplete="off" aria-label="Codice autobus del '+d+" "+M.n+'" />'+
           '<button type="button" class="btn" data-f="busAdd">Aggiungi</button>'+
         '</div>'+
         '<div class="bussuggest hidden" data-f="busSuggest" aria-label="Suggerimenti matricola autobus"></div>'+
       '</div>'+
       '<div class="result">'+
-        '<span class="cell"><span class="lab">Peso</span><span class="num">'+(peso===null?"—":fmtClock(peso))+'</span></span>'+
+        '<span class="cell"><span class="lab">Peso del turno</span><span class="num">'+(peso===null?"—":fmtClock(peso))+'</span></span>'+
         '<span class="cell"><span class="lab">Differenza</span><span class="num '+(diff===null?"":(diff>0?"pos":(diff<0?"neg":"")))+'" data-r="diff">'+(diff===null?"—":fmtDur(diff))+'</span></span>'+
-        '<span class="strd"><label for="strd-'+key+'" style="font-size:12px;font-weight:700;color:var(--muted)">STRD</label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="text" autocomplete="off" value="'+(e&&e.strd?esc(e.strd):"")+'" placeholder="0:30" title="Minuti, oppure ore:minuti (es. 0:30 oppure 1:30)" aria-label="Straordinario del '+d+" "+M.n+'" /><button type="button" class="strdcolon" data-f="strdColon" aria-label="Inserisci i due punti per scrivere ore e minuti" title="Inserisci i due punti">:</button></span>'+
-        ((e&&(e.turno||e.strd||dayBuses.length))?'<button class="clearbtn" data-q="CLEAR">Azzera giorno</button>':"")+
+        '<span class="strd"><label class="strdlab" for="strd-'+key+'">Straordinario (STRD)</label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Straordinario del '+d+" "+M.n+'" /></span>'+
+        '<button type="button" class="clearbtn" data-q="CLEAR" aria-label="Azzera giorno '+d+" "+M.n+' 2027">Azzera giorno</button>'+
       '</div>';
-    (function(key){
+    (function(key, dayLabel, shownPeriod){
+      var dayRow=row; /* la scheda di QUESTO giorno: la Differenza si aggiorna qui */
       var pSel=row.querySelector('[data-f="period"]');
       var tSel=row.querySelector('[data-f="turno"]');
       var sInp=row.querySelector('[data-f="strd"]');
       var bInp=row.querySelector('[data-f="busNew"]');
       var bSug=row.querySelector('[data-f="busSuggest"]');
       pSel.addEventListener("change",function(){
-        var cur=getEntry(key, pSel.value);
-        cur.period=pSel.value;
-        if(cur.turno && pesoOf(cur.period,cur.turno)===null) cur.turno="";
-        entries[key]=cur; commitEntry(key,cur); renderAll();
+        var newPeriod=pSel.value;
+        var existing=entries[key]||null;
+        var oldPeriod=(existing&&existing.period)?existing.period:shownPeriod;
+        var curTurno=existing?normalizeTurnoCode(existing.turno):"";
+        function applyPeriod(){
+          delete periodBeforeAltri[key];
+          var cur=getEntry(key, newPeriod);
+          cur.period=newPeriod;
+          cur.periodManual=true;
+          if(cur.turno && pesoOf(cur.period,cur.turno)===null) cur.turno="";
+          entries[key]=cur; commitEntry(key,cur); renderAll();
+        }
+        if(curTurno && pesoOf(newPeriod,curTurno)===null){
+          askConfirm(dayLabel+": il turno "+turnoDisplay(curTurno)+" non c'è in «"+(PERIOD_LABEL[newPeriod]||newPeriod)+"» e verrà tolto.\nContinuare?",
+            applyPeriod,
+            {yesLabel:"Sì, togli il turno", onNo:function(){ pSel.value=oldPeriod; }});
+          return;
+        }
+        applyPeriod();
       });
       tSel.addEventListener("change",function(){
-        var cur=getEntry(key, pSel.value);
-        cur.period=pSel.value; cur.turno=tSel.value; entries[key]=cur; commitEntry(key,cur); renderAll();
+        var chosenPeriod=pSel.value, restored=false;
+        if(FIXED_CODES.indexOf(tSel.value)>=0 && chosenPeriod==="Altri_Turni" && periodBeforeAltri[key]){
+          chosenPeriod=periodBeforeAltri[key]; restored=true;
+        }
+        delete periodBeforeAltri[key];
+        var cur=getEntry(key, chosenPeriod);
+        cur.period=chosenPeriod; if(restored) cur.periodManual=true; cur.turno=tSel.value; entries[key]=cur; commitEntry(key,cur); renderAll();
       });
-      sInp.addEventListener("input",function(){
+      /* STRD semplice: tastiera numerica, si scrivono solo i minuti e il
+         campo mostra subito ore:minuti (30 -> 00:30, 60 -> 01:00,
+         90 -> 01:30, 480 -> 08:00). Niente tasto due punti, nessun limite.
+         strdRaw tiene i minuti scritti finora, cosi' ogni cifra in piu'
+         sposta il numero (3 -> 00:03, poi 0 -> 00:30) e cancellare torna
+         indietro di una cifra (00:30 -> 00:03 -> vuoto).
+         Saldo, media e differenza si aggiornano a ogni cifra. */
+      var strdRaw = strdMin? String(Math.abs(strdMin)) : "";
+      var strdNeg = strdMin<0;
+      function strdMins(){ return strdRaw? parseInt(strdRaw,10)*(strdNeg?-1:1) : 0; }
+      function strdShow(){
+        sInp.value = strdRaw? fmtStrd(strdMins()) : "";
+        try{ sInp.setSelectionRange(sInp.value.length, sInp.value.length); }catch(e){}
+      }
+      function strdApply(){
+        var mins=strdMins();
         var cur=getEntry(key, pSel.value);
         cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
-        cur.strd=sInp.value; entries[key]=cur; saveEntries();
+        cur.strd=mins? fmtStrd(mins) : "";
+        entries[key]=cur; saveEntries();
         renderKpis(); renderSummary();
-        var p=pesoOf(cur.period,cur.turno); var sv=parseStrd(cur.strd);
-        var df=p===null? (sv? sv : null) : p-REF_MIN+sv;
-        var dEl=row.querySelector('[data-r="diff"]');
+        var p=pesoOf(cur.period,cur.turno);
+        var df=(isFestivoLavorato(key,cur.period,cur.turno) || isTurnoFuoriConti(cur.period,cur.turno)) ? null : (p===null? (mins? mins : null) : p-REF_MIN+mins);
+        var dEl=dayRow.querySelector('[data-r="diff"]');
         if(dEl){ dEl.textContent=(df===null?"—":fmtDur(df)); dEl.className="num "+(df===null?"":(df>0?"pos":(df<0?"neg":""))); }
+      }
+      sInp.addEventListener("focus",function(){
+        /* toccando il campo si seleziona tutto: scrivendo si ricomincia
+           da capo, senza dover cancellare il vecchio valore a mano */
+        setTimeout(function(){ try{ sInp.select(); }catch(e){} },0);
+      });
+      sInp.addEventListener("input",function(ev){
+        var type=ev.inputType||"";
+        if(type==="insertText" && ev.data){
+          var digits=String(ev.data).replace(/\D/g,"");
+          if(digits){
+            /* se il campo conteneva solo le cifre appena scritte, era
+               selezionato tutto e si ricomincia; altrimenti si aggiunge */
+            if(sInp.value===ev.data) strdRaw=digits;
+            else strdRaw+=digits;
+          } else if(ev.data==="-"){ strdNeg=!strdNeg; }
+          else if(ev.data==="+"){ strdNeg=false; }
+          /* ogni altro carattere (due punti, punto, lettere) viene ignorato */
+        } else if(type.indexOf("delete")===0){
+          if(!sInp.value){ strdRaw=""; strdNeg=false; }
+          else strdRaw=strdRaw.slice(0,-1);
+        } else {
+          /* incolla o valore messo in un colpo solo: 30, 60, 90 sono minuti;
+             1:30 gia' con i due punti vale come ore:minuti */
+          if(!String(sInp.value).trim()){ strdRaw=""; strdNeg=false; }
+          else {
+            var parsed=parseStrdInput(sInp.value);
+            strdNeg=parsed<0;
+            strdRaw=parsed? String(Math.abs(parsed)) : "0";
+          }
+        }
+        strdRaw=strdRaw.replace(/^0+(?=\d)/,"");
+        if(!strdRaw) strdNeg=false;
+        strdShow();
+        strdApply();
+      });
+      sInp.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter"){ ev.preventDefault(); sInp.blur(); }
       });
       sInp.addEventListener("change",function(){
-        var mins=parseStrd(sInp.value);
+        var mins=strdMins();
         var cur=getEntry(key, pSel.value);
+        var already=cur.strd||"";
         cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
-        cur.strd=mins? String(mins) : "";
-        entries[key]=cur; commitEntry(key,cur); renderAll();
+        /* salvato e mostrato sempre come ore:minuti (00:30, 01:00, 08:00):
+           il calcolo non cambia, parseStrd legge lo stesso numero di minuti */
+        cur.strd=mins? fmtStrd(mins) : "";
+        entries[key]=cur; commitEntry(key,cur);
+        /* se il valore era gia' salvato mentre si scriveva, niente
+           ridisegno: cosi' il tocco successivo (es. Riposo) non si perde */
+        if(already!==cur.strd) renderAll();
       });
-      var cBtn=row.querySelector('[data-f="strdColon"]');
-      if(cBtn){
-        cBtn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
-        cBtn.addEventListener("click",function(){
-          var start=(typeof sInp.selectionStart==="number")?sInp.selectionStart:sInp.value.length;
-          var end=(typeof sInp.selectionEnd==="number")?sInp.selectionEnd:start;
-          sInp.value=sInp.value.slice(0,start)+":"+sInp.value.slice(end);
-          sInp.focus();
-          try{ sInp.setSelectionRange(start+1,start+1); }catch(e){}
-          sInp.dispatchEvent(new Event("input",{bubbles:true}));
-        });
-      }
       function addBusValue(raw){
         var v=canonicalBus(raw);
         if(!v) return;
@@ -796,7 +1364,6 @@ function renderDays(){
         cur.period=pSel.value; if(!cur.turno) cur.turno=tSel.value;
         if(cur.buses.indexOf(v)<0) cur.buses.push(v);
         entries[key]=cur; commitEntry(key,cur); renderAll();
-        toast("Autobus "+v+" aggiunto");
       }
       function hideSuggest(){ bSug.classList.add("hidden"); bSug.innerHTML=""; }
       function showSuggest(){
@@ -805,8 +1372,8 @@ function renderDays(){
         if(!matches.length){ hideSuggest(); return; }
         var shown=matches.slice(0,12);
         bSug.innerHTML=shown.map(function(b){
-          return '<button type="button" data-bus-pick="'+esc(b)+'"><span>'+esc(b)+'</span><small>tocca per mettere</small></button>';
-        }).join("")+(matches.length>shown.length? '<div class="more">e altre '+(matches.length-shown.length)+' matricole: continua a scrivere il codice</div>' : "");
+          return '<button type="button" data-bus-pick="'+esc(b)+'"><span>'+esc(b)+'</span></button>';
+        }).join("")+(matches.length>shown.length? '' : "");
         bSug.classList.remove("hidden");
         bSug.querySelectorAll("[data-bus-pick]").forEach(function(btn){
           btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
@@ -823,28 +1390,78 @@ function renderDays(){
       });
       row.querySelectorAll("[data-bus-del]").forEach(function(btn){
         btn.addEventListener("click",function(){
-          var cur=getEntry(key, pSel.value);
           var b=btn.getAttribute("data-bus-del");
-          cur.buses=cur.buses.filter(function(x){ return x!==b; });
-          entries[key]=cur; commitEntry(key,cur); renderAll();
+          askConfirm("Togliere l'autobus "+b+" dal giorno "+dayLabel+"?", function(){
+            var cur=getEntry(key, pSel.value);
+            cur.buses=cur.buses.filter(function(x){ return x!==b; });
+            entries[key]=cur; commitEntry(key,cur); renderAll();
+          });
         });
       });
       row.querySelectorAll("[data-q]").forEach(function(btn){
         btn.addEventListener("click",function(){
           var q=btn.getAttribute("data-q");
-          if(q==="CLEAR"){ delete entries[key]; saveEntries(); renderAll(); return; }
-          var cur=getEntry(key, "Altri_Turni");
-          cur.period="Altri_Turni"; cur.turno=q;
+          if(q==="CLEAR"){
+            askConfirm("Azzerare il giorno "+dayLabel+"?", function(){
+              delete entries[key]; saveEntries(); renderAll();
+            });
+            return;
+          }
+          if(q==="ALTRI"){
+            /* Altri Turni: mette il Periodo su Altri turni e fa scegliere
+               il codice dall'elenco (DM, DI, DS, permessi, congedi...).
+               Il Periodo del giorno viene ricordato: scegliendo una di
+               queste voci il giorno torna su quel Periodo. Se il turno
+               attuale non c'è in Altri turni, prima si chiede conferma:
+               un tocco sbagliato non deve far perdere il turno. */
+            var existingA=entries[key]||null;
+            var turnoA=existingA?normalizeTurnoCode(existingA.turno):"";
+            function applyAltri(){
+              if(pSel.value!=="Altri_Turni") periodBeforeAltri[key]=pSel.value;
+              var curA=getEntry(key, "Altri_Turni");
+              curA.period="Altri_Turni"; curA.periodManual=true;
+              if(curA.turno && pesoOf("Altri_Turni",curA.turno)===null) curA.turno="";
+              entries[key]=curA; commitEntry(key,curA); renderAll();
+              var sel=document.querySelector('#day-'+key+' [data-f="turno"]');
+              if(sel){ sel.scrollIntoView({behavior:"smooth",block:"center"}); sel.focus(); }
+            }
+            if(turnoA && pesoOf("Altri_Turni",turnoA)===null){
+              askConfirm(dayLabel+": il turno "+turnoDisplay(turnoA)+" non c'è in Altri turni e verrà tolto.\nContinuare?",
+                applyAltri, {yesLabel:"Sì, togli il turno"});
+              return;
+            }
+            applyAltri();
+            return;
+          }
+          /* Riposo, Ferie e Malattia restano sul Periodo del giorno,
+             anche Festivo e anche dopo aver toccato Altri Turni. Se il
+             giorno era rimasto su Altri turni da prima ed è un giorno
+             festivo, tornano a Festivo. */
+          var targetPeriod="Altri_Turni";
+          if(FIXED_CODES.indexOf(q)>=0){
+            targetPeriod=pSel.value;
+            if(targetPeriod==="Altri_Turni" && periodBeforeAltri[key]) targetPeriod=periodBeforeAltri[key];
+            else if(targetPeriod==="Altri_Turni" && suggestedPeriodForKey(key)==="Festivo") targetPeriod="Festivo";
+          }
+          delete periodBeforeAltri[key];
+          var cur=getEntry(key, targetPeriod);
+          cur.period=targetPeriod; cur.periodManual=true; cur.turno=q;
           entries[key]=cur; commitEntry(key,cur); renderAll();
         });
       });
-    })(key);
+    })(key, d+" "+M.n+" 2027", period);
     list.appendChild(row);
   }
 }
 /* ---------- rendering: riepilogo ---------- */
 function renderSummary(){
   var grid=document.getElementById("sumGrid"); if(!grid) return; grid.innerHTML="";
+  var simple=document.getElementById("sumSimple");
+  if(simple){
+    var tt=totalStats();
+    var who=curOperator? (" di <strong>"+esc(curOperator)+"</strong>") : "";
+    simple.innerHTML = "Giorni: <strong>"+tt.count+" / "+TOTAL_DAYS+"</strong>"+who+(tt.festCount? "<br />Festivi lavorati: <strong>"+tt.festCount+"</strong>" : "")+"<br />Saldo totale: <strong>"+fmtDur(tt.saldo)+"</strong> · Media al giorno: <strong>"+(tt.count?fmtClock(tt.media):"—")+"</strong>";
+  }
   var tbody=document.querySelector("#sumTable tbody"); tbody.innerHTML="";
   var prog=0;
   MONTHS.forEach(function(M,i){
@@ -852,6 +1469,7 @@ function renderSummary(){
     var card=document.createElement("div"); card.className="sumcard";
     card.innerHTML="<h3>"+M.n+"</h3><dl>"+
       "<dt>Giorni</dt><dd>"+s.count+"</dd>"+
+      (s.festCount? "<dt>Festivi lavorati</dt><dd>"+s.festCount+"</dd>" : "")+
       "<dt>STRD</dt><dd>"+fmtDur(s.sumStrd)+"</dd>"+
       "<dt>Saldo</dt><dd>"+((s.count||s.sumStrd)?fmtDur(s.saldo):"—")+"</dd>"+
       "<dt>Progressivo</dt><dd>"+fmtDur(prog)+"</dd>"+
@@ -860,6 +1478,7 @@ function renderSummary(){
     var tr=document.createElement("tr");
     tr.innerHTML="<td>"+M.n+"</td>"+
       '<td data-l="Giorni">'+s.count+"</td>"+
+      '<td data-l="Festivi lavorati">'+(s.festCount?s.festCount:"—")+"</td>"+
       '<td data-l="Somma pesi">'+(s.count?fmtDur(s.sumPeso):"—")+"</td>"+
       '<td data-l="STRD">'+fmtDur(s.sumStrd)+"</td>"+
       '<td data-l="Saldo mese">'+((s.count||s.sumStrd)?fmtDur(s.saldo):"—")+"</td>"+
@@ -872,6 +1491,7 @@ function renderSummary(){
     var sc=document.createElement("div"); sc.className="sumcard";
     sc.innerHTML="<h3>"+pair[0]+"</h3><dl>"+
       "<dt>Giorni</dt><dd>"+pair[1].count+" / "+pair[2]+"</dd>"+
+      (pair[1].festCount? "<dt>Festivi lavorati</dt><dd>"+pair[1].festCount+"</dd>" : "")+
       "<dt>STRD</dt><dd>"+fmtDur(pair[1].sumStrd)+"</dd>"+
       "<dt>Saldo</dt><dd>"+fmtDur(pair[1].saldo)+"</dd>"+
       "<dt>Media</dt><dd>"+(pair[1].count?fmtClock(pair[1].media):"—")+"</dd></dl>";
@@ -881,6 +1501,7 @@ function renderSummary(){
   var card=document.createElement("div"); card.className="sumcard total";
   card.innerHTML="<h3>Totale anno 2027</h3><dl>"+
     "<dt>Giorni</dt><dd>"+t.count+" / "+TOTAL_DAYS+"</dd>"+
+    (t.festCount? "<dt>Festivi lavorati</dt><dd>"+t.festCount+"</dd>" : "")+
     "<dt>STRD</dt><dd>"+fmtDur(t.sumStrd)+"</dd>"+
     "<dt>Saldo</dt><dd>"+fmtDur(t.saldo)+"</dd>"+
     "<dt>Media</dt><dd>"+(t.count?fmtClock(t.media):"—")+"</dd></dl>";
@@ -888,6 +1509,7 @@ function renderSummary(){
   var tr=document.createElement("tr");
   tr.innerHTML="<td><strong>Totale</strong></td>"+
     '<td data-l="Giorni"><strong>'+t.count+"</strong></td>"+
+    '<td data-l="Festivi lavorati"><strong>'+(t.festCount?t.festCount:"—")+"</strong></td>"+
     '<td data-l="Somma pesi"><strong>'+(t.count?fmtDur(t.sumPeso):"—")+"</strong></td>"+
     '<td data-l="STRD"><strong>'+fmtDur(t.sumStrd)+"</strong></td>"+
     '<td data-l="Saldo"><strong>'+fmtDur(t.saldo)+"</strong></td>"+
@@ -900,16 +1522,24 @@ function renderWeights(){
   var sel=document.getElementById("wPeriod");
   var period=sel.value||PERIODS[0];
   var q=(document.getElementById("wSearch").value||"").trim().toUpperCase();
-  var codes=Object.keys(WEIGHTS[period]||{}).filter(function(c){ return !q || c.toUpperCase().indexOf(q)>=0; });
-  document.getElementById("wCount").innerHTML="<strong>"+esc(PERIOD_LABEL[period]||period)+"</strong> · "+codes.length+" codici";
+  var seenW={}, codes=[];
+  /* stessa regola dell'elenco Turno: Periodi normali e Festivo solo
+     PA da PA001, le assenze solo in Altri turni, niente doppioni */
+  codesForPeriod(period).forEach(function(raw){
+    var c=normalizeTurnoCode(raw);
+    if(seenW[c]) return; seenW[c]=1;
+    if(!q || c.toUpperCase().indexOf(q)>=0 || turnoDisplay(c).toUpperCase().indexOf(q)>=0) codes.push(c);
+  });
+  document.getElementById("wCount").innerHTML="<strong>"+esc(PERIOD_LABEL[period]||period)+"</strong> · "+codes.length+(codes.length===1?" codice":" codici");
   var list=document.getElementById("wList"); list.innerHTML="";
   codes.forEach(function(c){
-    var mins=toMin(WEIGHTS[period][c]); var df=mins-REF_MIN;
+    var wStr=isFixed0630(c)?"06:30":WEIGHTS[period][c];
+    var mins=toMin(wStr); var df=mins-REF_MIN;
     var div=document.createElement("div"); div.className="witem";
-    div.innerHTML='<span class="code">'+esc(c)+'</span><span><span class="w">'+esc(WEIGHTS[period][c])+'</span> <span class="df" style="color:'+(df>0?"var(--pos)":(df<0?"var(--neg)":"var(--muted)"))+'">('+(df>0?"+":"")+fmtDur(df)+")</span></span>";
+    div.innerHTML='<span class="code">'+esc(turnoDisplay(c))+'</span><span><span class="w">'+esc(wStr)+'</span> <span class="df" style="color:'+(df>0?"var(--pos)":(df<0?"var(--neg)":"var(--muted)"))+'">('+(df>0?"+":"")+fmtDur(df)+")</span></span>";
     list.appendChild(div);
   });
-  if(!codes.length) list.innerHTML='<p style="color:var(--muted)">Nessun codice trovato in questo periodo.</p>';
+  if(!codes.length) list.innerHTML='<p style="color:var(--muted)">Nessun codice.</p>';
 }
 function renderAll(){ renderKpis(); renderDays(); renderSummary(); }
 /* ---------- viste ---------- */
@@ -939,7 +1569,7 @@ function renderBusAdmin(){
   var count=document.getElementById("busAdminCount");
   var list=document.getElementById("busAdminList");
   if(!count || !list) return;
-  count.textContent=busList.length+" matricole nell'elenco dei suggerimenti.";
+  count.textContent=busList.length+" matricole";
   list.innerHTML=busList.map(function(b){
     return '<span class="buschip">'+esc(b)+'<button type="button" data-bus-admin-del="'+esc(b)+'" aria-label="Togli matricola '+esc(b)+' dall\'elenco">×</button></span>';
   }).join("") || '<span style="color:var(--muted)">Elenco vuoto: aggiungi una matricola o ripristina il parco macchine.</span>';
@@ -947,9 +1577,11 @@ function renderBusAdmin(){
     btn.addEventListener("click",function(){
       if(!adminUnlocked) return;
       var b=btn.getAttribute("data-bus-admin-del");
-      busList=busList.filter(function(x){ return x!==b; });
-      saveBuses(); renderBusAdmin();
-      toast("Matricola "+b+" tolta dall'elenco (nei giorni resta)");
+      askConfirm("Togliere la matricola "+b+" dall'elenco?", function(){
+        busList=busList.filter(function(x){ return x!==b; });
+        tablesLocalChanges=true; saveTables();
+        saveBuses(); renderBusAdmin();
+      });
     });
   });
 }
@@ -971,30 +1603,28 @@ document.getElementById("btnSetPin").addEventListener("click",function(){
   pinHash=hashPin(p1); lsSet(LS.pin, pinHash);
   document.getElementById("pinNew").value=""; document.getElementById("pinNew2").value="";
   adminUnlocked=true; refreshAdmin();
-  toast("PIN impostato");
 });
 document.getElementById("btnUnlock").addEventListener("click",function(){
   var p=document.getElementById("pinIn").value.trim();
   if(hashPin(p)===pinHash){
     document.getElementById("pinIn").value="";
     adminUnlocked=true; refreshAdmin();
-    toast("Modifiche sbloccate");
   } else {
     pinError("PIN errato.");
   }
 });
 document.getElementById("btnLock").addEventListener("click",function(){
-  adminUnlocked=false; refreshAdmin(); toast("Area bloccata");
+  adminUnlocked=false; refreshAdmin();
 });
 document.getElementById("btnBusAdminAdd").addEventListener("click",function(){
   if(!adminUnlocked) return;
   var inp=document.getElementById("busAdminNew");
   var v=canonicalBus(inp.value);
-  if(!v || !BUS_RE.test(v)){ toast("Matricola non valida: es. 34.121"); return; }
+  if(!v || !BUS_RE.test(v)){ toast("Matricola non valida"); return; }
   if(busList.indexOf(v)>=0){ toast("Matricola "+v+" già nell'elenco"); return; }
-  busList.push(v); busList=sortBuses(busList); saveBuses();
+  busList.push(v); busList=sortBuses(busList);
+  tablesLocalChanges=true; saveTables(); saveBuses();
   inp.value=""; renderBusAdmin();
-  toast("Matricola "+v+" aggiunta all'elenco");
 });
 document.getElementById("busAdminNew").addEventListener("keydown",function(ev){
   if(ev.key==="Enter"){ ev.preventDefault(); document.getElementById("btnBusAdminAdd").click(); }
@@ -1005,8 +1635,8 @@ document.getElementById("btnBusAdminRestore").addEventListener("click",function(
   var merged={};
   busList.forEach(function(b){ merged[b]=1; });
   DEFAULT_BUSES.forEach(function(b){ merged[b]=1; });
-  busList=sortBuses(Object.keys(merged)); saveBuses(); renderBusAdmin();
-  toast("Parco macchine ripristinato: "+busList.length+" matricole nell'elenco");
+  busList=sortBuses(Object.keys(merged));
+  tablesLocalChanges=true; saveTables(); saveBuses(); renderBusAdmin();
 });
 /* ---------- editor tabelle (solo sbloccato) ---------- */
 function syncPeriodSelects(){
@@ -1021,8 +1651,11 @@ function syncPeriodSelects(){
   if(wCur && WEIGHTS[wCur]) wSel.value=wCur;
   if(eCur && WEIGHTS[eCur]) eSel.value=eCur;
 }
-function afterTablesChanged(msg){
-  saveTables(); syncPeriodSelects(); renderAll(); renderWeights(); toast(msg);
+function afterTablesChanged(){
+  /* modifica fatta a mano in Modifica: resta finché nel file centrale
+     non arriva una versione più nuova */
+  tablesLocalChanges=true;
+  saveTables(); syncPeriodSelects(); renderAll(); renderWeights();
 }
 function normWeight(v){
   var m=/^(\d{1,2})[:.](\d{2})$/.exec(String(v||"").trim());
@@ -1031,38 +1664,241 @@ function normWeight(v){
   if(mi>59 || h>23) return null;
   return pad(h)+":"+pad(mi);
 }
+/* ---------- tabelle centrali: aggiornamento all'apertura e alla ripresa ----------
+   Nel file centrale ci sono solo pesi, periodi, autobus e calendario,
+   nessun dato delle persone: i giorni inseriti restano sul telefono e
+   saldo e media si ricalcolano da soli con i pesi nuovi, perché leggono
+   sempre le tabelle in uso. Il file viene controllato tutto prima di
+   applicare qualcosa: se non si carica o contiene un errore, restano
+   le tabelle già presenti e non si perde niente.
+   Con una versione più alta il file centrale è completo e sostituisce
+   tutto: anche codici, periodi e autobus tolti dal file spariscono da
+   questo telefono. I giorni già inseriti non vengono mai toccati. */
+function parseCentralTables(parsed){
+  if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) return null;
+  var versione=0;
+  if(parsed.versione!==undefined){
+    if(typeof parsed.versione!=="number" || !isFinite(parsed.versione) ||
+       Math.floor(parsed.versione)!==parsed.versione || parsed.versione<0) return null;
+    versione=parsed.versione;
+  }
+  var w=parsed.weights;
+  if(!w || typeof w!=="object" || Array.isArray(w)) return null;
+  var keys=Object.keys(w);
+  if(!keys.length) return null;
+  var weights={}, labels={};
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i];
+    if(!KEY_RE.test(k)) return null;
+    if(!w[k] || typeof w[k]!=="object" || Array.isArray(w[k])) return null;
+    weights[k]={};
+    var codes=Object.keys(w[k]);
+    for(var j=0;j<codes.length;j++){
+      var nc=normalizeTurnoCode(codes[j]);
+      if(nc==="ERRORE") continue;
+      if(!nc || !CODE_RE.test(nc)) return null;
+      /* due voci che diventano lo stesso codice sono un doppione:
+         il file non viene applicato, restano le tabelle di prima */
+      if(weights[k][nc]!==undefined) return null;
+      var nw=normWeight(w[k][codes[j]]);
+      if(!nw) return null;
+      weights[k][nc]=isFixed0630(nc)?"06:30":nw;
+    }
+    if(parsed.labels && parsed.labels[k]!==undefined){
+      var lb=parsed.labels[k];
+      if(typeof lb!=="string" || !lb || lb.length>60 || /[<>&"']/.test(lb)) return null;
+      labels[k]=lb;
+    }
+  }
+  var buses=null;
+  if(parsed.buses!==undefined){
+    if(!Array.isArray(parsed.buses)) return null;
+    buses=[];
+    for(var b=0;b<parsed.buses.length;b++){
+      var s=canonicalBus(String(parsed.buses[b]||"").trim());
+      if(!s || !BUS_RE.test(s)) return null;
+      if(buses.indexOf(s)<0) buses.push(s);
+    }
+    buses=sortBuses(buses);
+  }
+  var calendario=null;
+  if(parsed.calendario!==undefined){
+    calendario=validCalendarData(parsed.calendario);
+    if(!calendario) return null;
+  }
+  return {versione:versione, weights:weights, labels:labels, buses:buses, calendario:calendario};
+}
+function applyCentralTables(data){
+  /* solo tabelle più nuove, oppure lo stesso file aggiornato senza
+     modifiche a mano da proteggere su questo telefono */
+  if(data.versione<tablesVersion) return "vecchia";
+  if(data.versione===tablesVersion && tablesLocalChanges) return "locali";
+  var before=JSON.stringify({w:WEIGHTS, l:PERIOD_LABEL, b:busList, c:currentCalendar()});
+  if(data.versione>tablesVersion){
+    /* Versione più alta: il file centrale è completo e sostituisce
+       tutto, cancellazioni comprese. Un codice, un Periodo o un
+       autobus tolti dal file spariscono anche da questo telefono:
+       non stanno più negli elenchi e non vengono più suggeriti.
+       I giorni già inseriti non vengono toccati: restano con Periodo,
+       turno, STRD e autobus scritti, visibili nella loro giornata.
+       Se il loro codice o Periodo non c'è più, quel giorno resta
+       senza peso e fuori dai conti per intero, STRD compreso,
+       finché il codice non viene rimesso o non si sceglie un
+       altro turno; gli altri giorni
+       si ricalcolano subito con i pesi nuovi. */
+    var oldLabels=PERIOD_LABEL;
+    WEIGHTS=JSON.parse(JSON.stringify(data.weights));
+    PERIODS=Object.keys(WEIGHTS);
+    PERIOD_LABEL={};
+    PERIODS.forEach(function(p){
+      PERIOD_LABEL[p]=data.labels[p] || oldLabels[p] ||
+        (DEFAULT_PERIOD_LABEL && DEFAULT_PERIOD_LABEL[p]) || p;
+    });
+    /* nome leggibile per i giorni già inseriti in un Periodo tolto:
+       resta solo come etichetta di quei giorni, il Periodo non torna
+       nell'elenco dei Periodi né nel file centrale esportato */
+    Object.keys(oldLabels).forEach(function(p){
+      if(PERIOD_LABEL[p]===undefined && oldLabels[p]) PERIOD_LABEL[p]=oldLabels[p];
+    });
+    /* autobus presenti nel file, anche elenco vuoto: sostituiscono
+       tutto, così le matricole tolte spariscono dai suggerimenti.
+       Campo autobus assente dal file: l'elenco resta com'è. */
+    if(data.buses) busList=data.buses.slice();
+  } else {
+    /* Stessa versione, nessuna modifica a mano da proteggere: unisce
+       come prima, così gli autobus aggiunti nei giorni e le voci già
+       presenti non si perdono. Le cancellazioni arrivano solo con
+       una versione più alta, come sopra. */
+    Object.keys(data.weights).forEach(function(k){
+      if(!WEIGHTS[k]){ WEIGHTS[k]={}; PERIODS.push(k); }
+      Object.keys(data.weights[k]).forEach(function(c){ WEIGHTS[k][c]=data.weights[k][c]; });
+      if(data.labels[k]) PERIOD_LABEL[k]=data.labels[k];
+      else if(!PERIOD_LABEL[k]) PERIOD_LABEL[k]=k;
+    });
+    if(data.buses && data.buses.length){
+      var merged={};
+      busList.forEach(function(b){ merged[b]=1; });
+      data.buses.forEach(function(b){ merged[b]=1; });
+      busList=sortBuses(Object.keys(merged));
+    }
+  }
+  if(data.calendario) applyCalendarData(data.calendario);
+  tablesVersion=data.versione;
+  if(data.versione>tablesExportedVersion) tablesExportedVersion=data.versione;
+  tablesLocalChanges=false;
+  saveTables(); saveBuses();
+  var after=JSON.stringify({w:WEIGHTS, l:PERIOD_LABEL, b:busList, c:currentCalendar()});
+  if(after!==before){
+    syncPeriodSelects(); renderAll(); renderWeights();
+    if(adminUnlocked) renderBusAdmin();
+  }
+  return "applicate";
+}
+/* Un solo controllo del file centrale alla volta: se l'app viene ripresa
+   mentre un controllo è già in corso, ne parte un altro appena quello
+   finisce, così non si perde l'aggiornamento arrivato nel frattempo.
+   L'avviso di file non valido o più vecchio si mostra una volta sola:
+   riprendendo l'app più volte non si ripete la stessa notifica. */
+var centralCheckInFlight=false;
+var centralCheckPending=false;
+var centralWarningShown="";
+function centralWarning(key, msg){
+  if(centralWarningShown===key) return;
+  centralWarningShown=key;
+  toast(msg);
+}
+function loadCentralTables(){
+  if(!window.fetch) return;
+  if(centralCheckInFlight){ centralCheckPending=true; return; }
+  centralCheckInFlight=true;
+  function done(){
+    centralCheckInFlight=false;
+    if(centralCheckPending){ centralCheckPending=false; loadCentralTables(); }
+  }
+  var timer=null, controller=null;
+  try{
+    if(window.AbortController){
+      controller=new AbortController();
+      timer=setTimeout(function(){ try{ controller.abort(); }catch(e){} },10000);
+    }
+  }catch(e){ controller=null; }
+  var opts={cache:"no-store", credentials:"same-origin"};
+  if(controller) opts.signal=controller.signal;
+  /* indirizzo con l'ora del controllo e senza cache: ogni apertura e
+     ogni ripresa leggono il file centrale più nuovo pubblicato
+     accanto all'app */
+  var centralRejected=false;
+  fetch("assets/tabelle.json?t="+Date.now(), opts).then(function(res){
+    if(!res.ok){ centralRejected=true; throw new Error("http "+res.status); }
+    return res.json().catch(function(e){ centralRejected=true; throw e; });
+  }).then(function(parsed){
+    if(timer) clearTimeout(timer);
+    var data=parseCentralTables(parsed);
+    if(!data){
+      centralWarning("non-valido", "Tabelle non aggiornate: file centrale non valido.");
+      return;
+    }
+    if(applyCentralTables(data)==="vecchia")
+      centralWarning("vecchia-"+data.versione+"-"+tablesVersion,
+        "Tabelle non aggiornate: versione centrale più vecchia di quella in uso.");
+    else centralWarningShown="";
+  }).catch(function(){
+    if(timer) clearTimeout(timer);
+    /* senza rete niente avviso: restano le tabelle già presenti e il
+       controllo riparte alla prossima ripresa o al ritorno della rete */
+    if(centralRejected)
+      centralWarning("non-valido", "Tabelle non aggiornate: file centrale non valido.");
+  }).then(done, done);
+}
+/* App installata ripresa senza ricaricare la pagina (riaperta dalle
+   app recenti, tornata in primo piano, ripristinata dal browser o
+   rete tornata): il file centrale si ricontrolla subito, come
+   all'apertura, senza dover chiudere e riaprire l'app. */
+function checkCentralTablesOnResume(){
+  if(document.hidden) return;
+  loadCentralTables();
+}
+document.addEventListener("visibilitychange", checkCentralTablesOnResume);
+document.addEventListener("resume", checkCentralTablesOnResume);
+window.addEventListener("pageshow", function(ev){
+  if(ev && ev.persisted) checkCentralTablesOnResume();
+});
+window.addEventListener("focus", checkCentralTablesOnResume);
+window.addEventListener("online", checkCentralTablesOnResume);
 document.getElementById("btnSaveWeight").addEventListener("click",function(){
   if(!adminUnlocked) return;
   var period=document.getElementById("edPeriod").value;
-  var code=document.getElementById("edCode").value.trim().toUpperCase();
+  var code=normalizeTurnoCode(document.getElementById("edCode").value);
   var w=normWeight(document.getElementById("edWeight").value);
-  if(!period || !WEIGHTS[period]){ toast("Scegli prima un periodo"); return; }
-  if(!code || !CODE_RE.test(code)){ toast("Codice non valido: usa solo lettere, numeri, spazi e _ (es. PA530)"); return; }
-  if(!w){ toast("Peso non valido: usa il formato ore:minuti, es. 07:15"); return; }
-  var existed = WEIGHTS[period][code]!==undefined;
+  if(!period || !WEIGHTS[period]){ toast("Periodo mancante"); return; }
+  if(!code || !CODE_RE.test(code)){ toast("Codice non valido"); return; }
+  if(isFixed0630(code)) w="06:30";
+  if(!w){ toast("Peso non valido"); return; }
   WEIGHTS[period][code]=w;
-  afterTablesChanged((existed?"Peso aggiornato: ":"Turno aggiunto: ")+code+" = "+w+" in "+(PERIOD_LABEL[period]||period));
+  afterTablesChanged();
 });
 document.getElementById("btnDelWeight").addEventListener("click",function(){
   if(!adminUnlocked) return;
   var period=document.getElementById("edPeriod").value;
-  var code=document.getElementById("edCode").value.trim().toUpperCase();
-  if(!period || !WEIGHTS[period] || !code || WEIGHTS[period][code]===undefined){ toast("Codice non trovato in questo periodo"); return; }
-  delete WEIGHTS[period][code];
-  document.getElementById("edWeight").value="";
-  afterTablesChanged("Codice "+code+" eliminato da "+(PERIOD_LABEL[period]||period));
+  var code=normalizeTurnoCode(document.getElementById("edCode").value);
+  if(!period || !WEIGHTS[period] || !code || WEIGHTS[period][code]===undefined){ toast("Codice non trovato"); return; }
+  askConfirm("Eliminare il codice "+code+" da "+(PERIOD_LABEL[period]||period)+"?", function(){
+    delete WEIGHTS[period][code];
+    document.getElementById("edWeight").value="";
+    afterTablesChanged();
+  });
 });
 document.getElementById("btnAddPeriod").addEventListener("click",function(){
   if(!adminUnlocked) return;
   var name=document.getElementById("edNewPeriod").value.trim();
-  if(!name){ toast("Scrivi il nome del nuovo periodo"); return; }
+  if(!name){ toast("Nome periodo mancante"); return; }
   if(name.length>60 || /[<>&"']/.test(name)){ toast("Nome periodo non valido"); return; }
   var key=name.replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
   if(!key){ toast("Nome periodo non valido"); return; }
   if(WEIGHTS[key]){ toast("Esiste già un periodo con questo nome"); return; }
   WEIGHTS[key]={}; PERIODS.push(key); PERIOD_LABEL[key]=name;
   document.getElementById("edNewPeriod").value="";
-  afterTablesChanged("Periodo «"+name+"» creato (vuoto): aggiungi i suoi turni con codice e peso");
+  afterTablesChanged();
   document.getElementById("edPeriod").value=key;
   document.getElementById("wPeriod").value=key;
   renderWeights();
@@ -1071,11 +1907,17 @@ document.getElementById("btnExportTables").addEventListener("click",function(){
   if(!adminUnlocked) return;
   var data={}, labels={};
   PERIODS.forEach(function(p){ data[p]=WEIGHTS[p]; labels[p]=PERIOD_LABEL[p]; });
-  var blob=new Blob([JSON.stringify({labels:labels, weights:data, buses:busList},null,2)],{type:"application/json;charset=utf-8"});
-  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tabelle_media_mensile.json";
+  /* file centrale completo, con versione sempre più alta dell'ultima
+     applicata o esportata da questo telefono: anche esportando due
+     volte di fila, il secondo file è più nuovo del primo. Messo al
+     posto di assets/tabelle.json, all'apertura lo trovano tutti.
+     Solo pesi, periodi, autobus e calendario. */
+  tablesExportedVersion=Math.max(tablesVersion, tablesExportedVersion)+1;
+  saveTables();
+  var blob=new Blob([JSON.stringify({versione:tablesExportedVersion, labels:labels, weights:data, buses:busList, calendario:currentCalendar()},null,2)],{type:"application/json;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tabelle.json";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-  toast("File tabelle scaricato");
 });
 document.getElementById("btnImportTables").addEventListener("click",function(){
   if(!adminUnlocked) return;
@@ -1085,83 +1927,121 @@ document.getElementById("fileTables").addEventListener("change",function(){
   var f=this.files && this.files[0]; this.value="";
   if(!f || !adminUnlocked) return;
   var reader=new FileReader();
+  reader.onerror=function(){ toast("File non leggibile"); };
   reader.onload=function(){
-    try{
-      var parsed=JSON.parse(String(reader.result||""));
-      var w = parsed.weights || parsed;
-      var keys=Object.keys(w||{});
-      if(!keys.length) throw new Error("empty");
-      keys.forEach(function(k){
-        if(!KEY_RE.test(k)) throw new Error("badkey");
-        if(typeof w[k]!=="object" || w[k]===null || Array.isArray(w[k])) throw new Error("bad");
-        Object.keys(w[k]).forEach(function(c){
-          if(!CODE_RE.test(c) || !normWeight(w[k][c])) throw new Error("bad");
-        });
-        if(parsed.labels && parsed.labels[k]!==undefined){
-          var lb=parsed.labels[k];
-          if(typeof lb!=="string" || lb.length>60 || /[<>&"']/.test(lb)) throw new Error("badlabel");
-        }
+    var parsed;
+    try{ parsed=JSON.parse(String(reader.result||"")); }
+    catch(e){ toast("File non valido"); return; }
+    /* stesso controllo del file centrale: pesi 07.15 diventano 07:15,
+       R e R1-R39 diventano Riposo, 34121 diventa 34.121, i doppioni
+       e gli errori rendono il file non valido e non si tocca niente */
+    var data=parseCentralTables(
+      (parsed && typeof parsed==="object" && !Array.isArray(parsed) && parsed.weights===undefined)
+        ? {weights:parsed} : parsed);
+    if(!data){ toast("File non valido"); return; }
+    var hasVersion=!!(parsed && parsed.weights!==undefined && parsed.versione!==undefined);
+    var periodKeys=Object.keys(data.weights);
+    var newPeriods=0, totalCodes=0, newCodes=0, changedWeights=0;
+    periodKeys.forEach(function(k){
+      if(!WEIGHTS[k]) newPeriods++;
+      Object.keys(data.weights[k]).forEach(function(c){
+        totalCodes++;
+        if(!WEIGHTS[k] || WEIGHTS[k][c]===undefined) newCodes++;
+        else if(normWeight(WEIGHTS[k][c])!==data.weights[k][c]) changedWeights++;
       });
-      var importedBuses=null;
-      if(parsed.buses!==undefined){
-        if(!Array.isArray(parsed.buses)) throw new Error("badbuses");
-        importedBuses=[];
-        parsed.buses.forEach(function(b){
-          var s=String(b||"").trim();
-          if(!BUS_RE.test(s)) throw new Error("badbuses");
-          if(importedBuses.indexOf(s)<0) importedBuses.push(s);
-        });
-        importedBuses=sortBuses(importedBuses);
+    });
+    var newBuses=0;
+    if(data.buses) data.buses.forEach(function(b){ if(busList.indexOf(b)<0) newBuses++; });
+    var calendarLine="Calendario: non nel file";
+    if(data.calendario){
+      var cur=currentCalendar(), calChanged=false;
+      if(data.calendario.festivi && data.calendario.festivi.join(" ")!==cur.festivi.join(" ")) calChanged=true;
+      if(data.calendario.nonScolastici && data.calendario.nonScolastici.join(" ")!==cur.nonScolastici.join(" ")) calChanged=true;
+      if(data.calendario.ultimoGiornoScuola && data.calendario.ultimoGiornoScuola!==cur.ultimoGiornoScuola) calChanged=true;
+      if(data.calendario.primoGiornoScuolaSecondoSemestre && data.calendario.primoGiornoScuolaSecondoSemestre!==cur.primoGiornoScuolaSecondoSemestre) calChanged=true;
+      calendarLine="Calendario: "+(calChanged?"aggiornato":"già uguale");
+    }
+    var lines=[
+      "Importare queste tabelle?",
+      "Periodi: "+periodKeys.length+(newPeriods?" ("+newPeriods+(newPeriods===1?" nuovo":" nuovi")+")":""),
+      "Codici: "+totalCodes+" ("+newCodes+(newCodes===1?" nuovo":" nuovi")+", "+changedWeights+(changedWeights===1?" peso cambiato":" pesi cambiati")+")",
+      data.buses ? ("Autobus: "+data.buses.length+" ("+newBuses+(newBuses===1?" nuovo":" nuovi")+")") : "Autobus: non nel file",
+      calendarLine,
+      hasVersion ? ("Versione file: "+data.versione+" · in uso: "+tablesVersion+(data.versione<=tablesVersion?" (non più nuova)":"")) : "Versione: non nel file",
+      "I giorni inseriti restano e si ricalcolano."
+    ];
+    askConfirm(lines.join("\n"), function(){
+      /* Unisce, non sostituisce: si aggiornano solo i periodi e i codici
+         che ci sono nel file. Gli altri periodi, gli altri codici e gli
+         autobus restano anche se il file è parziale. */
+      periodKeys.forEach(function(k){
+        if(!WEIGHTS[k]){ WEIGHTS[k]={}; PERIODS.push(k); }
+        Object.keys(data.weights[k]).forEach(function(c){ WEIGHTS[k][c]=data.weights[k][c]; });
+        if(data.labels[k]) PERIOD_LABEL[k]=data.labels[k];
+        else if(!PERIOD_LABEL[k]) PERIOD_LABEL[k]=k;
+      });
+      if(data.buses && data.buses.length){
+        var mergedBuses={};
+        busList.forEach(function(b){ mergedBuses[b]=1; });
+        data.buses.forEach(function(b){ mergedBuses[b]=1; });
+        busList=sortBuses(Object.keys(mergedBuses)); saveBuses();
       }
-      WEIGHTS=w; PERIODS=keys;
-      keys.forEach(function(k){ PERIOD_LABEL[k]=(parsed.labels&&parsed.labels[k])||PERIOD_LABEL[k]||k; });
-      if(importedBuses){ busList=importedBuses; saveBuses(); renderBusAdmin(); }
-      afterTablesChanged("Tabelle importate: "+keys.length+" periodi"+(importedBuses? " · "+importedBuses.length+" matricole autobus" : ""));
-    }catch(e){ toast("File non valido: importazione annullata, tabelle invariate"); }
+      if(data.calendario) applyCalendarData(data.calendario);
+      if(hasVersion && data.versione>tablesVersion) tablesVersion=data.versione;
+      if(hasVersion && data.versione>tablesExportedVersion) tablesExportedVersion=data.versione;
+      afterTablesChanged();
+      renderBusAdmin();
+    }, {yesLabel:"Sì, importa tabelle"});
   };
   reader.readAsText(f);
 });
 document.getElementById("btnResetTables").addEventListener("click",function(){
   if(!adminUnlocked) return;
-  WEIGHTS=JSON.parse(DEFAULT_TABLES_JSON);
-  PERIODS=Object.keys(WEIGHTS);
-  lsDel(LS.tables);
-  syncPeriodSelects(); renderAll(); renderWeights();
-  toast("Tabelle originali ripristinate");
+  askConfirm("Ripristinare tabelle, autobus e calendario originali?\nI giorni inseriti restano.", function(){
+    WEIGHTS=JSON.parse(DEFAULT_TABLES_JSON);
+    PERIODS=Object.keys(WEIGHTS);
+    PERIOD_LABEL={};
+    Object.keys(DEFAULT_PERIOD_LABEL||{}).forEach(function(k){ PERIOD_LABEL[k]=DEFAULT_PERIOD_LABEL[k]; });
+    busList=DEFAULT_BUSES.slice();
+    saveBuses();
+    if(DEFAULT_CALENDAR){
+      var cal=validCalendarData(JSON.parse(JSON.stringify(DEFAULT_CALENDAR)));
+      if(cal) applyCalendarData(cal);
+    }
+    /* resta una modifica a mano: il file centrale uguale non la annulla
+       alla prossima apertura, uno più nuovo sì. La versione non torna
+       indietro, così la prossima esportazione è sempre più nuova. */
+    tablesLocalChanges=true;
+    saveTables();
+    syncPeriodSelects(); renderAll(); renderWeights(); renderBusAdmin();
+  }, {yesLabel:"Sì, ripristina"});
 });
 /* ---------- azioni sui giorni ---------- */
 var confirmAction = null;
-function askConfirm(text, fn){
+var confirmNoAction = null;
+function askConfirm(text, fn, opts){
   confirmAction=fn;
+  confirmNoAction=(opts && opts.onNo) ? opts.onNo : null;
   document.getElementById("confirmText").textContent=text;
+  document.getElementById("confirmYes").textContent=(opts && opts.yesLabel) ? opts.yesLabel : "Sì, cancella";
   document.getElementById("confirmBox").classList.remove("hidden");
-  document.getElementById("confirmBox").scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("confirmYes").addEventListener("click",function(){
   document.getElementById("confirmBox").classList.add("hidden");
-  if(confirmAction) confirmAction(); confirmAction=null;
+  var fn=confirmAction; confirmAction=null; confirmNoAction=null;
+  if(fn) fn();
 });
 document.getElementById("confirmNo").addEventListener("click",function(){
-  document.getElementById("confirmBox").classList.add("hidden"); confirmAction=null;
+  document.getElementById("confirmBox").classList.add("hidden");
+  var fn=confirmNoAction; confirmAction=null; confirmNoAction=null;
+  if(fn) fn();
 });
 document.getElementById("btnClearMonth").addEventListener("click",function(){
   var M=MONTHS[curMonth];
-  askConfirm("Azzerare tutti i turni inseriti in "+M.n+" 2027?", function(){
+  askConfirm("Cancellare tutti i giorni inseriti in "+M.n+" 2027?", function(){
     for(var d=1;d<=M.days;d++) delete entries[keyOf(M.y,M.m,d)];
-    saveEntries(); renderAll(); toast(M.n+" azzerato");
+    saveEntries(); renderAll();
   });
-});
-document.getElementById("btnSundays").addEventListener("click",function(){
-  var M=MONTHS[curMonth], n=0;
-  for(var d=1;d<=M.days;d++){
-    var date=new Date(M.y,M.m,d); if(date.getDay()!==0) continue;
-    var k=keyOf(M.y,M.m,d); var e=entries[k];
-    if(e&&e.turno) continue;
-    var cur=getEntry(k,"Altri_Turni"); cur.period="Altri_Turni"; cur.turno="RIPOSO";
-    entries[k]=cur; n++;
-  }
-  saveEntries(); renderAll();
-  toast(n? ("Impostate "+n+" domeniche come RIPOSO in "+M.n) : "Le domeniche di "+M.n+" hanno già un turno");
 });
 /* ---------- Esporta / Importa ---------- */
 function csvField(v){
@@ -1174,20 +2054,22 @@ document.getElementById("btnCsv").addEventListener("click",function(){
     for(var d=1;d<=M.days;d++){
       var k=keyOf(M.y,M.m,d); var e=entries[k]; if(!e) continue;
       var sv=parseStrd(e.strd);
-      var p=e.turno? pesoOf(e.period,e.turno) : null;
+      var turnoOut=normalizeTurnoCode(e.turno);
+      var p=turnoOut? pesoOf(e.period,turnoOut) : null;
       var buses=e.buses||[];
-      if(!e.turno && !sv && !buses.length) continue;
+      /* anche i giorni con solo Periodo manuale vanno nel file:
+         cambiando apparecchio non si perde niente */
+      if(!turnoOut && !sv && !buses.length && !entryKeepsPeriod(k,e)) continue;
       var date=new Date(M.y,M.m,d);
-      rows.push([curOperator||"", curMatricola||"", curNote||"", k, DOW_IT[date.getDay()], PERIOD_LABEL[e.period]||e.period, e.turno||"", p===null?"":fmtClock(p), fmtDur((p===null?0:p-REF_MIN)+sv), sv, buses.join(" ")]);
+      rows.push([curOperator||"", curMatricola||"", curNote||"", k, DOW_IT[date.getDay()], PERIOD_LABEL[e.period]||e.period, turnoOut, p===null?"":fmtClock(p), (isFestivoLavorato(k,e.period,turnoOut) || isTurnoFuoriConti(e.period,turnoOut))?"":fmtDur((p===null?0:p-REF_MIN)+sv), sv, buses.join(" ")]);
     }
   });
-  if(rows.length===1){ toast("Inserisci almeno un turno prima di esportare"); return; }
+  if(rows.length===1){ toast("Nessun giorno da esportare"); return; }
   var csv=rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
   var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="media_mensile_pro_2027_anno.csv";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-  toast("Esportati "+(rows.length-1)+" giorni: manda il file con WhatsApp e importalo sull'altro apparecchio");
 });
 /* ---------- Importa: rilegge il file di Esporta e ripristina i giorni
    della persona attiva, senza cancellare i giorni già presenti.
@@ -1228,36 +2110,60 @@ function parseImportDate(s){
   if(y!==2027 || mo<0 || mo>11 || d<1 || d>MONTHS[mo].days) return null;
   return {key:keyOf(y,mo,d), date:new Date(y,mo,d), month:mo, day:d};
 }
-function periodFromImport(s, date){
+function periodFromImportInfo(s, date){
   s=String(s||"").trim();
-  if(s && WEIGHTS[s]) return s;
+  if(s && WEIGHTS[s]) return {period:s, recognized:true};
   var norm=function(v){ return String(v||"").toLowerCase().replace(/[–—]/g,"-").replace(/\s+/g," ").trim(); };
   for(var i=0;i<PERIODS.length;i++){
-    if(norm(PERIOD_LABEL[PERIODS[i]]||PERIODS[i])===norm(s)) return PERIODS[i];
+    if(norm(PERIOD_LABEL[PERIODS[i]]||PERIODS[i])===norm(s)) return {period:PERIODS[i], recognized:true};
   }
-  return suggestedPeriod(date);
+  return {period:suggestedPeriod(date), recognized:!s};
 }
+function periodFromImport(s, date){ return periodFromImportInfo(s,date).period; }
 function entryHasData(e){
   return !!(e && (e.turno || parseStrd(e.strd) || (e.buses && e.buses.length)));
 }
+/* un giorno con solo Periodo manuale è un giorno da conservare, come gli altri */
+function entryHasSomething(key, e){
+  return entryHasData(e) || entryKeepsPeriod(key, e);
+}
 function sameEntry(a,b){
-  if(!entryHasData(a) && !entryHasData(b)) return true;
   if(!a || !b) return false;
+  /* due giorni con solo Periodo sono uguali solo se il Periodo è lo stesso */
+  if(!entryHasData(a) && !entryHasData(b)) return (a.period||"")===(b.period||"");
+  if(!entryHasData(a) || !entryHasData(b)) return false;
   var buses=function(e){ return (e.buses||[]).slice().sort().join(" "); };
-  return (a.period||"")===(b.period||"") && (a.turno||"")===(b.turno||"") &&
+  return (a.period||"")===(b.period||"") && normalizeTurnoCode(a.turno)===normalizeTurnoCode(b.turno) &&
     parseStrd(a.strd)===parseStrd(b.strd) && buses(a)===buses(b);
 }
 var pendingImport=null;
 function giorniWord(n){ return n===1 ? "giorno" : "giorni"; }
+function resetImportButtons(){
+  document.getElementById("btnImportYes").classList.remove("hidden");
+  document.getElementById("btnImportYes").textContent="Sì, importa";
+  document.getElementById("btnImportOnlyNew").classList.remove("hidden");
+  document.getElementById("btnImportNo").textContent="Annulla";
+}
 function finishImport(includeConflicts){
   var p=pendingImport; pendingImport=null;
   document.getElementById("importConfirm").classList.add("hidden");
-  if(!p) return;
-  var added=0, replaced=0;
-  Object.keys(p.fresh).forEach(function(k){ entries[k]=p.fresh[k]; added++; });
+  resetImportButtons();
+  if(!p || p.infoOnly) return;
+  var added=0, replaced=0, applied=[];
+  Object.keys(p.fresh).forEach(function(k){ entries[k]=p.fresh[k]; applied.push(p.fresh[k]); added++; });
   if(includeConflicts){
-    Object.keys(p.conflicts).forEach(function(k){ entries[k]=p.conflicts[k]; replaced++; });
+    Object.keys(p.conflicts).forEach(function(k){ entries[k]=p.conflicts[k]; applied.push(p.conflicts[k]); replaced++; });
   }
+  /* gli autobus arrivati con i giorni importati entrano nell'elenco,
+     così vengono suggeriti come quelli aggiunti a mano */
+  var busesChanged=false;
+  applied.forEach(function(e){
+    (e.buses||[]).forEach(function(b){
+      var c=canonicalBus(b);
+      if(c && BUS_RE.test(c) && busList.indexOf(c)<0){ busList.push(c); busesChanged=true; }
+    });
+  });
+  if(busesChanged){ busList=sortBuses(busList); saveBuses(); renderBusAdmin(); }
   /* nome, matricola e nota dal file solo se qui sono vuoti: mai sovrascritti */
   var ap=activeProfile(), nameFilled=false;
   if(ap){
@@ -1268,20 +2174,22 @@ function finishImport(includeConflicts){
   }
   saveEntries(); renderAll();
   var skipped=Object.keys(p.conflicts).length-replaced;
+  var warnTail="";
+  if(p.outsideCount) warnTail+=" "+p.outsideCount+(p.outsideCount===1?" riga fuori dal 2027 non è stata importata.":" righe fuori dal 2027 non sono state importate.");
+  if(p.periodChangeCount) warnTail+=" Periodo cambiato: "+p.periodChangeCount+(p.periodChangeCount===1?" giorno.":" giorni.");
   if(!added && !replaced){
-    toast(skipped ? ("Nessun giorno importato: "+(skipped===1?"il giorno già presente non è stato toccato":"i "+skipped+" giorni già presenti non sono stati toccati"))
-                  : "Nessun giorno nuovo: i giorni del file ci sono già tutti");
+    toast((skipped ? "Nessun giorno importato" : "Nessun giorno nuovo")+warnTail);
     return;
   }
   var msg=added ? ("Importati "+added+" "+giorniWord(added)+" nuovi") : "";
   if(replaced) msg+=(msg?", ":"")+(replaced===1?"sostituito 1 giorno":"sostituiti "+replaced+" giorni");
-  if(skipped) msg+="."+(skipped===1?" Il giorno già presente non è stato toccato":" I "+skipped+" giorni già presenti non sono stati toccati");
-  else msg+=". Gli altri giorni già presenti restano";
-  toast(msg.charAt(0).toUpperCase()+msg.slice(1));
+  if(skipped) msg+=". Giorni già presenti non sostituiti: "+skipped;
+  if(skipped || warnTail) toast(msg.charAt(0).toUpperCase()+msg.slice(1)+warnTail);
 }
 function startImport(text){
+  resetImportButtons();
   var rows=parseCsvRows(text);
-  if(!rows.length){ toast("File non valido: nessun giorno importato. Scegli il file esportato con Esporta"); return; }
+  if(!rows.length){ toast("File non valido"); return; }
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
   ["operatore","matricola","nota","data","periodo","turno","strdmin","strd","autobus"].forEach(function(name){
@@ -1290,26 +2198,62 @@ function startImport(text){
   var startRow=1;
   if(idx.data===undefined){
     /* senza intestazione: accetta solo l'ordine del file di Esporta */
-    if(!parseImportDate(rows[0][3])){ toast("File non valido: nessun giorno importato. Scegli il file esportato con Esporta"); return; }
+    if(!parseImportDate(rows[0][3])){ toast("File non valido"); return; }
     idx={operatore:0,matricola:1,nota:2,data:3,periodo:5,turno:6,strdmin:9,autobus:10};
     startRow=0;
   }
   var cell=function(r,name){ var i=idx[name]; return i===undefined ? "" : String(r[i]===undefined?"":r[i]).trim(); };
   var imported={}, name="", matricola="", note="", valid=0;
+  var outsideCount=0, outsideExamples=[], periodChangeCount=0, periodChangeExamples=[], unknownCount=0, unknownExamples=[];
+  var duplicateCount=0, duplicateExamples=[], invalidTurnoCount=0, invalidTurnoExamples=[], invalidBusCount=0, invalidBusExamples=[];
   for(var ri=startRow; ri<rows.length; ri++){
     var r=rows[ri];
     if(!name) name=cleanText(cell(r,"operatore"));
     if(!matricola) matricola=cleanText(cell(r,"matricola"));
     if(!note) note=cleanText(cell(r,"nota"));
-    var pd=parseImportDate(cell(r,"data"));
-    if(!pd) continue;
-    var turno=cell(r,"turno").toUpperCase();
-    if(turno && !CODE_RE.test(turno)) turno="";
-    var period=periodFromImport(cell(r,"periodo"), pd.date);
-    if(turno && WEIGHTS[period] && WEIGHTS[period][turno]===undefined){
+    var rawDate=cell(r,"data");
+    var pd=parseImportDate(rawDate);
+    if(!pd){
+      /* riga fuori dal 2027 (o data non valida): non entra, ma viene avvisata */
+      if(rawDate){ outsideCount++; if(outsideExamples.length<3) outsideExamples.push(rawDate); }
+      continue;
+    }
+    var dayLabel=pd.day+" "+MONTHS[pd.month].n.toLowerCase();
+    /* I codici vecchi entrano con il nome unico, sul Periodo
+       del giorno scritto nel file */
+    var rawTurno=cell(r,"turno");
+    var turno=normalizeTurnoCode(rawTurno);
+    if(turno && !CODE_RE.test(turno)){
+      invalidTurnoCount++;
+      if(invalidTurnoExamples.length<3) invalidTurnoExamples.push(dayLabel+": "+rawTurno);
+      turno="";
+    }
+    var rawPeriod=cell(r,"periodo");
+    var pInfo=periodFromImportInfo(rawPeriod, pd.date);
+    var period=pInfo.period, filePeriod=period, foundTurno=!turno;
+    /* Queste voci valgono in ogni Periodo: nel file restano sul Periodo
+       scritto, anche Festivo */
+    if(turno && pesoOf(period,turno)!==null) foundTurno=true;
+    if(turno && !foundTurno){
       for(var pi=0; pi<PERIODS.length; pi++){
-        if(WEIGHTS[PERIODS[pi]][turno]!==undefined){ period=PERIODS[pi]; break; }
+        if(WEIGHTS[PERIODS[pi]][turno]!==undefined){ period=PERIODS[pi]; foundTurno=true; break; }
       }
+    }
+    /* file vecchio: giorno festivo con uno di questi codici in Altri
+       turni passa a Festivo, senza avviso e senza cambiare i conti */
+    if(FIXED_CODES.indexOf(turno)>=0 && period==="Altri_Turni" && suggestedPeriod(pd.date)==="Festivo"){
+      period="Festivo"; filePeriod="Festivo"; foundTurno=true;
+    }
+    if(turno && foundTurno && period!==filePeriod){
+      periodChangeCount++;
+      if(periodChangeExamples.length<3) periodChangeExamples.push(dayLabel+": "+turno+" messo in «"+(PERIOD_LABEL[period]||period)+"» invece di «"+(PERIOD_LABEL[filePeriod]||filePeriod)+"»");
+    } else if(rawPeriod && !pInfo.recognized){
+      periodChangeCount++;
+      if(periodChangeExamples.length<3) periodChangeExamples.push(dayLabel+": Periodo «"+rawPeriod+"» non riconosciuto, usato «"+(PERIOD_LABEL[period]||period)+"»");
+    }
+    if(turno && !foundTurno){
+      unknownCount++;
+      if(unknownExamples.length<3) unknownExamples.push(dayLabel+": "+turno);
     }
     var sv=parseStrd(cell(r,"strdmin") || cell(r,"strd"));
     var buses=[], seen={};
@@ -1317,30 +2261,108 @@ function startImport(text){
       b=b.replace(/^,+|,+$/g,"");
       if(!b) return;
       var c=canonicalBus(b);
-      if(c && BUS_RE.test(c) && !seen[c]){ seen[c]=1; buses.push(c); }
+      if(c && BUS_RE.test(c)){
+        if(!seen[c]){ seen[c]=1; buses.push(c); }
+      } else {
+        invalidBusCount++;
+        if(invalidBusExamples.length<3) invalidBusExamples.push(dayLabel+": "+b);
+      }
     });
-    if(!turno && !sv && !buses.length) continue;
-    imported[pd.key]={period:period, turno:turno, strd:sv?fmtDur(sv):"", buses:buses};
-    valid++;
+    /* giorno con solo Periodo (scelto a mano prima di esportare): entra
+       anche lui, con il Periodo conservato come manuale, così non torna
+       quello preimpostato e non si perde niente cambiando apparecchio.
+       Una riga con la sola data, senza Periodo scritto, non crea niente. */
+    var periodOnly=!turno && !sv && !buses.length;
+    if(periodOnly && !rawPeriod) continue;
+    var imp={period:period, turno:turno, strd:sv?fmtDur(sv):"", buses:buses};
+    if(periodOnly) imp.periodManual=true;
+    if(Object.prototype.hasOwnProperty.call(imported,pd.key)){
+      duplicateCount++;
+      if(duplicateExamples.indexOf(dayLabel)<0 && duplicateExamples.length<3) duplicateExamples.push(dayLabel);
+    } else valid++;
+    imported[pd.key]=imp;
   }
-  if(!valid){ toast("Nel file non ho trovato giorni da importare"); return; }
+  /* Avvisi chiari prima di importare: nome diverso, righe fuori dal 2027,
+     stessa data più volte, turno non valido o non trovato, autobus non
+     validi, Periodo cambiato. */
+  var warnings=[];
+  var normName=function(v){ return cleanText(v).toUpperCase(); };
+  if(name && curOperator && normName(name)!==normName(curOperator)){
+    warnings.push("ATTENZIONE — Nome diverso: file «"+name+"»"+(matricola?" (matr. "+matricola+")":"")+
+      ", nome attivo «"+curOperator+"»"+(curMatricola?" (matr. "+curMatricola+")":"")+".");
+  } else if(matricola && curMatricola && normName(matricola)!==normName(curMatricola)){
+    warnings.push("ATTENZIONE — Matricola diversa: file «"+matricola+"», nome attivo «"+curMatricola+"».");
+  }
+  if(outsideCount){
+    warnings.push("ATTENZIONE — "+outsideCount+(outsideCount===1?" riga":" righe")+" fuori dal 2027"+
+      (outsideExamples.length? " ("+outsideExamples.join(", ")+")" : "")+": non importate.");
+  }
+  if(duplicateCount){
+    warnings.push("ATTENZIONE — "+duplicateCount+(duplicateCount===1?" riga con la stessa data":" righe con la stessa data")+
+      (duplicateExamples.length? " ("+duplicateExamples.join(", ")+")" : "")+
+      ": per ogni data verrà usata l'ultima riga.");
+  }
+  if(invalidTurnoCount){
+    warnings.push("ATTENZIONE — "+invalidTurnoCount+(invalidTurnoCount===1?" turno non valido":" turni non validi")+
+      (invalidTurnoExamples.length? " ("+invalidTurnoExamples.join(", ")+")" : "")+
+      (invalidTurnoCount===1?": non importato.":": non importati."));
+  }
+  if(unknownCount){
+    warnings.push("ATTENZIONE — "+unknownCount+(unknownCount===1?" turno non trovato nelle tabelle":" turni non trovati nelle tabelle")+
+      (unknownExamples.length? " ("+unknownExamples.join(", ")+")" : "")+
+      (unknownCount===1?": resta segnato ma non conta in saldo e media.":": restano segnati ma non contano in saldo e media."));
+  }
+  if(invalidBusCount){
+    warnings.push("ATTENZIONE — "+invalidBusCount+(invalidBusCount===1?" autobus non valido":" autobus non validi")+
+      (invalidBusExamples.length? " ("+invalidBusExamples.join(", ")+")" : "")+
+      (invalidBusCount===1?": non importato.":": non importati."));
+  }
+  if(periodChangeCount){
+    warnings.push("ATTENZIONE — Periodo cambiato per "+periodChangeCount+(periodChangeCount===1?" giorno":" giorni")+
+      (periodChangeExamples.length? ": "+periodChangeExamples.join("; ") : "")+".");
+  }
+  if(!valid){
+    if(warnings.length){
+      pendingImport={infoOnly:true, fresh:{}, conflicts:{}};
+      document.getElementById("importConfirmText").textContent=
+        warnings.join("\n\n")+"\n\nNessun giorno da importare.";
+      document.getElementById("btnImportYes").classList.add("hidden");
+      document.getElementById("btnImportOnlyNew").classList.add("hidden");
+      document.getElementById("btnImportNo").textContent="Ho capito";
+      var box0=document.getElementById("importConfirm");
+      box0.classList.remove("hidden");
+      box0.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    toast("Nessun giorno nel file");
+    return;
+  }
   var fresh={}, conflicts={}, same=0, firstConflict=null;
   Object.keys(imported).forEach(function(k){
     var cur=entries[k];
-    if(!entryHasData(cur)) fresh[k]=imported[k];
+    /* anche un giorno con solo Periodo manuale già presente va rispettato:
+       se il file ne porta uno diverso, si chiede prima di sostituirlo */
+    if(!entryHasSomething(k,cur)) fresh[k]=imported[k];
     else if(sameEntry(cur, imported[k])) same++;
     else { conflicts[k]=imported[k]; if(!firstConflict || k<firstConflict) firstConflict=k; }
   });
-  pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note};
+  pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note,
+                 outsideCount:outsideCount, periodChangeCount:periodChangeCount};
   var nFresh=Object.keys(fresh).length, nConf=Object.keys(conflicts).length;
-  if(!nConf){ finishImport(false); return; }
-  var fc=parseImportDate(firstConflict);
-  var fcLabel=fc ? (fc.day+" "+MONTHS[fc.month].n.toLowerCase()) : firstConflict;
-  document.getElementById("importConfirmText").textContent=
-    "Nel file ci sono "+nFresh+" "+giorniWord(nFresh)+" nuovi e "+nConf+" "+giorniWord(nConf)+
-    " che hai già inserito in modo diverso su questo apparecchio (per esempio il "+fcLabel+"). "+
-    "Vuoi sostituire "+(nConf===1?"quel giorno":("quei "+nConf+" giorni"))+" con quelli del file? "+
-    "Gli altri giorni già presenti non vengono cancellati.";
+  if(!nConf && !warnings.length){ finishImport(false); return; }
+  var parts=warnings.slice();
+  if(nFresh) parts.push("Giorni nuovi da importare: "+nFresh+".");
+  if(same) parts.push("Giorni già uguali: "+same+".");
+  if(nConf){
+    var fc=parseImportDate(firstConflict);
+    var fcLabel=fc ? (fc.day+" "+MONTHS[fc.month].n.toLowerCase()) : firstConflict;
+    parts.push("Giorni diversi già presenti: "+nConf+" ("+fcLabel+").");
+  }
+  document.getElementById("importConfirmText").textContent=parts.join("\n\n");
+  document.getElementById("btnImportYes").textContent=nConf? "Sì, sostituisci" : "Sì, importa";
+  document.getElementById("btnImportYes").classList.remove("hidden");
+  document.getElementById("btnImportOnlyNew").classList.toggle("hidden", !nConf);
+  document.getElementById("btnImportNo").textContent="Annulla";
   var box=document.getElementById("importConfirm");
   box.classList.remove("hidden");
   box.scrollIntoView({behavior:"smooth",block:"center"});
@@ -1353,7 +2375,7 @@ document.getElementById("fileDays").addEventListener("change",function(){
   if(!f) return;
   var reader=new FileReader();
   reader.onload=function(){ startImport(String(reader.result||"")); };
-  reader.onerror=function(){ toast("Non riesco a leggere il file: nessun giorno importato"); };
+  reader.onerror=function(){ toast("File non leggibile"); };
   reader.readAsText(f,"utf-8");
 });
 document.getElementById("btnImportYes").addEventListener("click",function(){ finishImport(true); });
@@ -1361,7 +2383,7 @@ document.getElementById("btnImportOnlyNew").addEventListener("click",function(){
 document.getElementById("btnImportNo").addEventListener("click",function(){
   pendingImport=null;
   document.getElementById("importConfirm").classList.add("hidden");
-  toast("Importazione annullata: nessun giorno cambiato");
+  resetImportButtons();
 });
 /* ---------- init ---------- */
 (function(){
@@ -1373,13 +2395,36 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   document.getElementById("wSearch").addEventListener("input",renderWeights);
   document.getElementById("btnOpSave").addEventListener("click",saveOperatorFromFields);
   document.getElementById("btnOpAdd").addEventListener("click",addOperator);
-  document.getElementById("btnOpDel").addEventListener("click",deleteOperator);
+  document.getElementById("btnOpDel").addEventListener("click",requestDeleteOperator);
+  document.getElementById("btnOpDelYes").addEventListener("click",deleteOperator);
+  document.getElementById("btnOpDelNo").addEventListener("click",hideOpDeleteConfirm);
   fillOpFields();
   renderOperator();
   renderAll();
   refreshAdmin();
-  var el=document.getElementById("day-"+TARGET_KEY);
-  if(el){ setTimeout(function(){ el.scrollIntoView({block:"center"}); },60); }
+  /* tabelle centrali più nuove, in automatico e senza avvisi:
+     se arrivano, saldo e medie si ricalcolano subito. Lo stesso
+     controllo riparte da solo quando l'app installata viene ripresa */
+  loadCentralTables();
+  /* All'apertura l'app va da sola sul giorno di oggi, sempre.
+     Lo scorrimento è immediato, non animato, e viene ripetuto una volta
+     dopo il primo disegno perché sul telefono la pagina può assestarsi
+     un attimo dopo; se l'utente tocca o scorre subito, non lo disturba. */
+  try{ if("scrollRestoration" in history) history.scrollRestoration="manual"; }catch(e){}
+  var autoTodayDone=false;
+  function stopAutoToday(){ autoTodayDone=true; }
+  ["pointerdown","touchstart","wheel","keydown"].forEach(function(ev){
+    window.addEventListener(ev,stopAutoToday,{once:true,passive:true});
+  });
+  function autoGoToToday(){
+    if(autoTodayDone) return;
+    var el=document.getElementById("day-"+TARGET_KEY);
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  autoGoToToday();
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(autoGoToToday); });
+  setTimeout(autoGoToToday,120);
+  setTimeout(function(){ autoTodayDone=true; },600);
 })();
 </script>
 <script>
@@ -1395,9 +2440,7 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   } catch (e) { return; }
   window.addEventListener("load", function () {
     try {
-      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {
-        return navigator.serviceWorker.register("data:application/javascript;base64,LyogTWVkaWEgTWVuc2lsZSBQcm8gLSBzZXJ2aWNlIHdvcmtlciBtaW5pbW8uCiAgIE5lc3N1bmEgY2FjaGUgZGVsbCdhcHA6IG9nbmkgYXBlcnR1cmEgY2FyaWNhIHNlbXByZSBsJ3VsdGltYSB2ZXJzaW9uZQogICBwdWJibGljYXRhIGFsbG8gc3Rlc3NvIGxpbmsgcHViYmxpY28uIFNlcnZlIHNvbG8gYSByZW5kZXJlIGwnYXBwCiAgIGluc3RhbGxhYmlsZSBkYSBDaHJvbWUgY29tZSBNZWRpYSBNZW5zaWxlIFByby4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgc2VsZi5za2lwV2FpdGluZygpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgZXZlbnQucmVzcG9uZFdpdGgoZmV0Y2goZXZlbnQucmVxdWVzdCkpOwp9KTsK");
-      }).catch(function () {});
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
     } catch (e) {}
   });
 })();
