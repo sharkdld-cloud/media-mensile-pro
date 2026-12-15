@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
      così Chrome riconosce questa app e non Muse. -->
-<link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2VkZjBlYyIsImRlc2NyaXB0aW9uIjoiQXBwIHBlciBpbnNlcmlyZSBpIHR1cm5pIGRpIGxhdm9ybyBlIGNhbGNvbGFyZSBzYWxkbyBlIG1lZGlhIG1lbnNpbGUsIGRhbCAxwrAgZ2VubmFpbyBhbCAzMSBkaWNlbWJyZSAyMDI3LiIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwiaWQiOiJodHRwczovL211c2UuYWkvcy9tZWRpYS1tZW5zaWxlLXByby1wdWJibGljYS14YnhrNnhuMnhkeXhobTZyL3VnRUVBS09ZU3BNMzZiU0VzdnBkM0VhRlVlOG1uekRiZjhpVVRFZ01pazQiLCJsYW5nIjoiaXQiLCJuYW1lIjoiTWVkaWEgTWVuc2lsZSBQcm8iLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0IiwicHJlZmVyX3JlbGF0ZWRfYXBwbGljYXRpb25zIjpmYWxzZSwic2NvcGUiOiJodHRwczovL211c2UuYWkvcy9tZWRpYS1tZW5zaWxlLXByby1wdWJibGljYS14YnhrNnhuMnhkeXhobTZyL3VnRUVBS09ZU3BNMzZiU0VzdnBkM0VhRlVlOG1uekRiZjhpVVRFZ01pazQiLCJzaG9ydF9uYW1lIjoiTWVkaWEgTWVuc2lsZSBQcm8iLCJzdGFydF91cmwiOiJodHRwczovL211c2UuYWkvcy9tZWRpYS1tZW5zaWxlLXByby1wdWJibGljYS14YnhrNnhuMnhkeXhobTZyL3VnRUVBS09ZU3BNMzZiU0VzdnBkM0VhRlVlOG1uekRiZjhpVVRFZ01pazQiLCJ0aGVtZV9jb2xvciI6IiMwZTVlNDMifQ==" crossorigin="use-credentials" />
+<link rel="manifest" href="assets/manifest.json" crossorigin="use-credentials" />
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
@@ -92,6 +92,7 @@
   .drivefreq button{border:2px solid var(--accent);background:var(--surface);color:var(--ink);border-radius:14px;font:inherit;font-weight:800;font-size:15.5px;padding:10px 4px;cursor:pointer;min-height:56px}
   .drivefreq button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
   .drivebox .btn.big{width:100%}
+  .drivebox #btnDriveRestore{margin-top:8px}
   .drivestatus{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center}
   .drivestatus strong{color:var(--ink)}
   .drivestatus.warn{color:var(--neg);font-weight:700;text-align:left}
@@ -565,6 +566,7 @@
         <button type="button" data-drive-freq="manual" aria-pressed="false">Solo a mano</button>
       </div>
       <button class="btn primary big" id="btnDriveSave">Salva copia su Drive ora</button>
+      <button class="btn big import" id="btnDriveRestore">Ripristina copia da Drive</button>
       <p class="drivestatus" id="driveStatus">Ultima copia su Drive: mai</p>
     </section>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -1627,6 +1629,10 @@ function renderOperator(){
       if(p.id===activeProfileId) return;
       activeProfileId=p.id; syncFromActive(); saveProfiles();
       fillOpFields(); renderOperator(); renderAll();
+      /* cambiando persona si guarda anche la sua copia su Drive:
+         se l'altro apparecchio ne ha salvata una più recente,
+         viene proposta o ripristinata come all'apertura */
+      driveCheckOnOpen();
     });
     box.appendChild(b);
   });
@@ -1673,6 +1679,7 @@ function deleteOperator(){
   }
   activeProfileId=profiles[0].id; syncFromActive(); saveProfiles(); saveEntries();
   fillOpFields(); renderOperator(); renderAll();
+  driveCheckOnOpen();
 }
 /* ---------- rendering: giorni ---------- */
 function orderedCodes(period){
@@ -2445,16 +2452,17 @@ function renderWeights(){
 }
 function renderAll(){ renderKpis(); renderDays(); renderSummary(); }
 /* ---------- viste ---------- */
-document.querySelectorAll("nav.tabs button").forEach(function(b){
-  b.addEventListener("click",function(){
-    document.querySelectorAll("nav.tabs button").forEach(function(x){ x.setAttribute("aria-selected","false"); });
-    b.setAttribute("aria-selected","true");
-    var v=b.getAttribute("data-view");
-    ["giorni","riepilogo","pesi","modifica"].forEach(function(x){ document.getElementById("view-"+x).classList.toggle("hidden", x!==v); });
-    if(v==="pesi") renderWeights();
-    if(v==="riepilogo") renderSummary();
-    if(v==="modifica") refreshAdmin();
+function showView(v){
+  document.querySelectorAll("nav.tabs button").forEach(function(x){
+    x.setAttribute("aria-selected", x.getAttribute("data-view")===v ? "true" : "false");
   });
+  ["giorni","riepilogo","pesi","modifica"].forEach(function(x){ document.getElementById("view-"+x).classList.toggle("hidden", x!==v); });
+  if(v==="pesi") renderWeights();
+  if(v==="riepilogo") renderSummary();
+  if(v==="modifica") refreshAdmin();
+}
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.addEventListener("click",function(){ showView(b.getAttribute("data-view")); });
 });
 /* ---------- area riservata: PIN unico dell'amministratore ----------
    Nel file centrale va solo l'impronta protetta del PIN
@@ -2978,10 +2986,11 @@ function loadCentralTables(){
 function checkCentralTablesOnResume(){
   if(document.hidden) return;
   loadCentralTables();
-  /* copia su Drive: se è scaduta la settimana o il mese scelto e il
-     permesso è già stato dato, si salva da sola anche quando l'app
-     installata viene ripresa, senza doverla chiudere e riaprire */
-  maybeAutoDrive();
+  /* Drive come WhatsApp anche alla ripresa: prima si guarda se
+     l'altro apparecchio ha salvato una copia più recente da
+     ripristinare qui, poi la copia automatica scaduta si salva
+     da sola, senza dover chiudere e riaprire l'app */
+  driveCheckOnOpen();
 }
 document.addEventListener("visibilitychange", checkCentralTablesOnResume);
 document.addEventListener("resume", checkCentralTablesOnResume);
@@ -3313,6 +3322,24 @@ document.getElementById("btnCsv").addEventListener("click",function(){
    chiede conferma in chiaro prima di sostituirla. Subito prima di
    scrivere ricontrolla anche che nel frattempo nessun altro
    apparecchio abbia salvato di nuovo.
+   Ripristino come WhatsApp, da telefono e da computer: l'app
+   ritrova da sola la copia su Drive, senza scaricare file e senza
+   Importa a mano. Su un apparecchio nuovo la prima volta si scrive
+   la mail Google e si tocca «Ripristina copia da Drive» (Google
+   chiede il permesso una volta sola): giorni, nome e matricola
+   tornano da soli, anche se il nome qui è ancora vuoto o scritto
+   in un altro modo, perché la copia si cerca tra i file creati
+   dall'app e non solo col nome esatto. Da quel momento, a ogni
+   apertura e a ogni ripresa l'app controlla in silenzio se su
+   Drive c'è una copia più recente salvata dall'altro apparecchio:
+   se qui non c'è nessun giorno la ripristina da sola; se qui ci
+   sono già giorni, chiede prima («Sì, ripristina» / «Non ora») e
+   i giorni diversi già presenti non vengono mai sostituiti senza
+   la conferma di Importa. Chi risponde «Non ora» non viene
+   richiesto per la stessa copia: l'avviso resta sotto il tasto e
+   il ripristino si può fare a mano quando si vuole. Finché la
+   copia più recente non è stata portata qui, da questo apparecchio
+   non la si sostituisce, come nella protezione qui sopra.
    Codice Google dell'app (OAuth Client ID) registrato per
    l'indirizzo dove l'app è pubblicata
    (https://sharkdld-cloud.github.io): da quell'indirizzo il tasto
@@ -3323,6 +3350,10 @@ var DRIVE_CLIENT_ID = "962286084680-27fioqrdiomq198293panad8inpcokjv.apps.google
 var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 var driveBusy = false;
 var driveAutoTried = false;
+var driveChecking = false;
+var driveGen = 0;
+var pendingDriveRestore = null;
+var lastDriveCheckByProfile = {};
 function driveMap(){
   var v=lsGet(LS.drive);
   return (v && typeof v==="object" && !Array.isArray(v)) ? v : {};
@@ -3341,6 +3372,9 @@ function driveState(){
        protezione contro la sovrascrittura, vedi sopra */
     seenModified: String(s.seenModified||""),
     conflictModified: String(s.conflictModified||""),
+    /* copia più recente per cui la persona ha detto «Non ora»:
+       non gliela si ripropone a ogni apertura, resta l'avviso */
+    declinedModified: String(s.declinedModified||""),
     connected: !!s.connected
   };
 }
@@ -3355,6 +3389,28 @@ function saveDriveState(patch){
 function forgetDrive(id){
   var map=driveMap();
   if(id in map){ delete map[id]; lsSet(LS.drive, map); }
+}
+/* Mail Google cambiata: file, date e permesso ricordati erano
+   dell'altra mail e non devono decidere sulla copia di questa.
+   Si riparte da capo con la mail nuova, senza toccare i giorni. */
+function driveEmailChanged(email){
+  var s=driveState();
+  var norm=function(v){ return String(v||"").trim().toLowerCase(); };
+  if(!s.email || norm(s.email)===norm(email)) return false;
+  saveDriveState({email:String(email||"").trim(), last:"", fileId:"",
+    seenModified:"", conflictModified:"", declinedModified:"", connected:false});
+  return true;
+}
+/* Permesso Google ottenuto davvero: da ora il controllo
+   all'apertura può lavorare in silenzio, anche se questo primo
+   salvataggio o ripristino poi si ferma o viene annullato. */
+function driveMarkConnected(profileId){
+  if(activeProfile() && activeProfile().id===profileId)
+    saveDriveState({connected:true});
+}
+function importConfirmOpen(){
+  var ib=document.getElementById("importConfirm");
+  return !!(ib && !ib.classList.contains("hidden"));
 }
 function driveIntervalMs(freq){
   return freq==="month" ? 30*24*60*60*1000 : 7*24*60*60*1000;
@@ -3380,27 +3436,45 @@ function renderDrive(){
     b.setAttribute("aria-pressed", b.getAttribute("data-drive-freq")===s.freq ? "true" : "false");
   });
   var last=s.last ? new Date(s.last) : null;
-  var lastText=(last && !isNaN(last.getTime()))
+  if(last && isNaN(last.getTime())) last=null;
+  var lastText=last
     ? "Ultima copia su Drive da questo apparecchio: "+fmtDriveDate(last)
     : "Ultima copia su Drive da questo apparecchio: mai";
+  var seen=s.seenModified ? new Date(s.seenModified) : null;
+  if(seen && isNaN(seen.getTime())) seen=null;
   var conflict=(s.conflictModified && s.conflictModified!==s.seenModified)
     ? new Date(s.conflictModified) : null;
   if(conflict && !isNaN(conflict.getTime())){
     statusEl.className="drivestatus warn";
     statusEl.textContent="Attenzione: su Drive c'è una copia più recente, salvata il "+
-      fmtDriveDate(conflict)+", forse da un altro apparecchio. Da qui non è stata sostituita. "+
-      lastText+".";
+      fmtDriveDate(conflict)+", forse da un altro apparecchio. Da qui non è stata sostituita: "+
+      "tocca «Ripristina copia da Drive» per portarla qui. "+lastText+".";
   } else {
     statusEl.className="drivestatus";
-    statusEl.textContent=lastText.replace(" da questo apparecchio","");
+    /* dopo un ripristino su un apparecchio nuovo la copia su Drive
+       c'è, anche se da qui non è mai stata salvata: dirlo chiaro,
+       senza scrivere «mai» */
+    if(seen && !last)
+      statusEl.textContent="Copia su Drive presente, salvata il "+fmtDriveDate(seen)+".";
+    else if(seen && last && seen.getTime()-last.getTime()>5*60*1000)
+      statusEl.textContent="Ultima copia su Drive: "+fmtDriveDate(seen)+
+        " (da un altro apparecchio). "+lastText+".";
+    else
+      statusEl.textContent=lastText.replace(" da questo apparecchio","");
   }
 }
-function setDriveBusy(busy){
+function setDriveBusy(busy, mode){
   driveBusy=busy;
   var btn=document.getElementById("btnDriveSave");
-  if(!btn) return;
-  btn.disabled=busy;
-  btn.textContent=busy ? "Salvataggio su Drive…" : "Salva copia su Drive ora";
+  var rbtn=document.getElementById("btnDriveRestore");
+  if(btn){
+    btn.disabled=busy;
+    btn.textContent=(busy && mode!=="restore") ? "Salvataggio su Drive…" : "Salva copia su Drive ora";
+  }
+  if(rbtn){
+    rbtn.disabled=busy;
+    rbtn.textContent=(busy && mode==="restore") ? "Ripristino da Drive…" : "Ripristina copia da Drive";
+  }
 }
 var gisLoadPromise=null;
 function loadGoogleIdentity(){
@@ -3416,7 +3490,7 @@ function loadGoogleIdentity(){
   });
   return gisLoadPromise;
 }
-function driveAccessToken(s, interactive){
+function driveAccessToken(s, interactive, silentNone){
   return loadGoogleIdentity().then(function(){
     return new Promise(function(resolve,reject){
       var client=window.google.accounts.oauth2.initTokenClient({
@@ -3429,7 +3503,10 @@ function driveAccessToken(s, interactive){
         },
         error_callback: function(err){ reject(new Error((err && err.type) || "oauth")); }
       });
-      client.requestAccessToken({prompt: interactive && !s.connected ? "consent" : ""});
+      /* silentNone: controllo all'apertura senza finestre Google;
+         se serve l'intervento della persona fallisce in silenzio e
+         resta il tasto Ripristina, che chiede il permesso a mano */
+      client.requestAccessToken({prompt: interactive && !s.connected ? "consent" : (silentNone ? "none" : "")});
     });
   });
 }
@@ -3459,10 +3536,86 @@ function driveFindExisting(token, name){
     return files.length ? files[0] : null;
   });
 }
+/* Cerca la copia da ripristinare tra i file creati dall'app su
+   questo Drive (il permesso drive.file vede solo quelli, anche se
+   creati dall'altro apparecchio con la stessa mail Google).
+   Le copie si guardano dalla più recente alla più vecchia e si
+   usa la prima di questa persona, controllando il nome scritto
+   dentro il file (driveRestoreNameOk): apparecchio nuovo, nome
+   ancora vuoto o scritto in un altro ordine sull'altro
+   apparecchio va bene lo stesso. La copia di un'altra persona
+   sullo stesso Drive, anche se più recente, viene saltata e non
+   blocca la propria; non viene mai proposta né importata. */
+function driveFindRestoreCandidates(token){
+  var q="trashed = false";
+  var all=[];
+  var page=function(pageToken, pagesLeft){
+    var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
+      "&fields="+encodeURIComponent("nextPageToken,files(id,name,modifiedTime)")+
+      "&orderBy="+encodeURIComponent("modifiedTime desc")+"&pageSize=100&spaces=drive"+
+      (pageToken ? "&pageToken="+encodeURIComponent(pageToken) : "");
+    return fetch(url,{headers:{Authorization:"Bearer "+token}}).then(function(r){
+      if(!r.ok) throw new Error("drive_search_"+r.status);
+      return r.json();
+    }).then(function(data){
+      ((data && data.files) || []).forEach(function(f){
+        if(f && f.id && /^Media_Mensile_Pro_2027_.+_copia_Drive\.csv$/.test(String(f.name||"")))
+          all.push(f);
+      });
+      if(data && data.nextPageToken && pagesLeft>1)
+        return page(data.nextPageToken, pagesLeft-1);
+      all.sort(function(a,b){
+        return String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
+      });
+      return all;
+    });
+  };
+  return page("", 5);
+}
+/* Scarica le copie in ordine di data finché trova quella di
+   questa persona con dei giorni dentro. Restituisce anche la
+   prima copia di un'altra persona incontrata, solo per poterlo
+   dire in chiaro quando la propria non c'è. */
+function drivePickRestore(token, candidates){
+  var firstOther=null, firstEmpty=null;
+  var step=function(i){
+    if(i>=candidates.length || i>=20)
+      return Promise.resolve({candidate:null, csv:"", parsed:null,
+        other:firstOther, empty:firstEmpty});
+    var cand=candidates[i];
+    return driveDownloadCsv(token, cand.id).then(function(csv){
+      var parsed=driveCsvDays(csv);
+      if(!parsed || !Object.keys(parsed.days).length){
+        if(!firstEmpty) firstEmpty=cand;
+        return step(i+1);
+      }
+      if(!driveRestoreNameOk(parsed.meta.operatore)){
+        if(!firstOther) firstOther={candidate:cand, name:parsed.meta.operatore};
+        return step(i+1);
+      }
+      return {candidate:cand, csv:csv, parsed:parsed, other:firstOther, empty:firstEmpty};
+    });
+  };
+  return step(0);
+}
+/* Il nome dentro la copia è di questa persona? Sì se qui il nome è
+   ancora vuoto (apparecchio nuovo: torna dalla copia), se nella
+   copia il nome manca, o se sono le stesse parole anche in ordine
+   diverso (DOMENICO DE LAURO / DE LAURO DOMENICO). Un nome davvero
+   diverso è un'altra persona: la sua copia non si tocca. */
+function driveNameWords(v){
+  var s=String(v||"");
+  if(s.normalize) s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return s.toUpperCase().split(/[^A-Z0-9]+/).filter(function(w){ return !!w; }).sort().join(" ");
+}
+function driveRestoreNameOk(metaName){
+  if(!curOperator || !metaName) return true;
+  return driveNameWords(metaName)===driveNameWords(curOperator);
+}
 function driveWriteFile(token, fileId, name, csv){
   var boundary="mmpub"+Date.now().toString(36)+Math.floor(Math.random()*999999).toString(36);
   var meta={name:name, mimeType:"text/csv",
-    description:"Copia di sicurezza di Media Mensile Pro (2027). Si ripristina con Importa nell'app."};
+    description:"Copia di sicurezza di Media Mensile Pro (2027). Si ripristina nell'app con «Ripristina copia da Drive»."};
   var body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
     JSON.stringify(meta)+"\r\n--"+boundary+"\r\nContent-Type: text/csv; charset=UTF-8\r\n\r\n"+
     "\ufeff"+csv+"\r\n--"+boundary+"--";
@@ -3567,10 +3720,14 @@ function driveCsvDays(csv){
 function driveSaveWouldLose(remoteCsv, localCsv){
   var remote=driveCsvDays(remoteCsv), local=driveCsvDays(localCsv);
   if(!remote || !local || remote.bad) return true;
-  var fields=["operatore","matricola","nota"];
-  for(var i=0;i<fields.length;i++){
-    if(remote.meta[fields[i]] && remote.meta[fields[i]]!==local.meta[fields[i]]) return true;
-  }
+  /* nome con le stesse parole in ordine diverso (DE LAURO DOMENICO /
+     DOMENICO DE LAURO) e matricola con segni diversi sono la stessa
+     persona: non devono far riproporre il ripristino a ogni apertura */
+  if(remote.meta.operatore &&
+     driveNameWords(remote.meta.operatore)!==driveNameWords(local.meta.operatore)) return true;
+  var matr=function(v){ return String(v||"").replace(/[^A-Z0-9]/g,""); };
+  if(remote.meta.matricola && matr(remote.meta.matricola)!==matr(local.meta.matricola)) return true;
+  if(remote.meta.nota && remote.meta.nota!==local.meta.nota) return true;
   return Object.keys(remote.days).some(function(k){
     return local.days[k]!==remote.days[k];
   });
@@ -3621,7 +3778,7 @@ function askDriveOverwrite(target){
       ", forse da un altro apparecchio.\n\n"+
       "In quella copia ci sono giorni diversi o in più rispetto a questo apparecchio. "+
       "Se salvi da qui, la sostituisci e quei giorni potrebbero perdersi.\n\n"+
-      "Se vuoi prima portarli qui, annulla, scarica la copia da Drive e importala con Importa.",
+      "Se vuoi prima portarli qui, annulla e tocca «Ripristina copia da Drive».",
       function(){ resolve(true); },
       {yesLabel:"Sì, sostituisci", noLabel:"No, non salvare", safeFirst:true,
        onNo:function(){ resolve(false); }});
@@ -3689,8 +3846,12 @@ function driveUploadAttempt(token, s, csv, interactive, attempt){
     });
   });
 }
-function saveToDrive(interactive){
+function saveToDrive(interactive, presetToken, silentToken){
   if(driveBusy) return Promise.resolve(false);
+  if(interactive && importConfirmOpen()){
+    toast("Prima finisci l'importazione qui sotto");
+    return Promise.resolve(false);
+  }
   var s=driveState();
   if(!DRIVE_CLIENT_ID){
     if(interactive) toast("Copia su Drive non ancora attiva");
@@ -3709,12 +3870,16 @@ function saveToDrive(interactive){
     if(interactive) toast("Nessun giorno da salvare su Drive");
     return Promise.resolve(false);
   }
+  driveEmailChanged(email);
   saveDriveState({email:email});
   s=driveState();
   var profileId=activeProfile() ? activeProfile().id : "";
   driveActiveProfileId=profileId;
+  driveGen++;
   setDriveBusy(true);
-  return driveAccessToken(s, interactive).then(function(token){
+  return (presetToken ? Promise.resolve(presetToken)
+    : driveAccessToken(s, interactive, silentToken)).then(function(token){
+    driveMarkConnected(profileId);
     return driveUpload(token, s, csv, interactive);
   }).then(function(file){
     /* se nel frattempo è stata cambiata persona, la copia è comunque
@@ -3723,7 +3888,7 @@ function saveToDrive(interactive){
       saveDriveState({email:email, last:new Date().toISOString(),
         fileId:String((file && file.id) || s.fileId || ""), connected:true,
         seenModified:String((file && file.modifiedTime) || ""),
-        conflictModified:""});
+        conflictModified:"", declinedModified:""});
     }
     setDriveBusy(false);
     renderDrive();
@@ -3751,17 +3916,242 @@ function saveToDrive(interactive){
    La copia automatica non sostituisce mai una copia più recente
    salvata da un altro apparecchio se qui mancano i suoi giorni: si
    ferma e l'avviso resta scritto sotto il tasto, finché la persona
-   non importa quella copia o non conferma la sostituzione a mano. */
-function maybeAutoDrive(){
+   non ripristina quella copia o non conferma la sostituzione a mano. */
+function maybeAutoDrive(presetToken){
   if(driveAutoTried || driveBusy || !DRIVE_CLIENT_ID) return;
+  if(importConfirmOpen()) return;
   var s=driveState();
   if(!s.connected || !s.email || !driveDue(s, new Date())) return;
   if(buildExportCsv()===null) return;
   driveAutoTried=true;
-  saveToDrive(false);
+  /* senza permesso già in mano si chiede in silenzio: all'apertura
+     non deve aprirsi nessuna finestra Google da sola */
+  saveToDrive(false, presetToken, !presetToken);
+}
+/* Questa copia su Drive ora è conosciuta da questo apparecchio:
+   niente più avviso e il prossimo salvataggio aggiorna lei. */
+function driveMarkKnown(candidate, profileId){
+  if(!activeProfile() || activeProfile().id!==profileId) return;
+  saveDriveState({fileId:String(candidate.id||""),
+    seenModified:String(candidate.modifiedTime||""),
+    conflictModified:"", declinedModified:"", connected:true});
+  renderDrive();
+}
+/* Ripristino a mano, da telefono e da computer: ritrova la copia
+   su Drive e la porta qui con lo stesso Importa di sempre, che
+   chiede conferma prima di sostituire giorni diversi già presenti
+   e riempie nome e matricola se qui sono vuoti. Su un apparecchio
+   nuovo basta scrivere la mail Google e toccare questo tasto. */
+function restoreFromDrive(){
+  if(driveBusy) return Promise.resolve(false);
+  if(importConfirmOpen()){
+    toast("Prima finisci l'importazione qui sotto");
+    return Promise.resolve(false);
+  }
+  if(!DRIVE_CLIENT_ID){
+    toast("Copia su Drive non ancora attiva");
+    renderDrive();
+    return Promise.resolve(false);
+  }
+  var s=driveState();
+  var emailEl=document.getElementById("driveEmail");
+  var email=String((emailEl && emailEl.value) || s.email || "").trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    toast("Scrivi prima la tua mail Google");
+    if(emailEl) emailEl.focus();
+    return Promise.resolve(false);
+  }
+  driveEmailChanged(email);
+  saveDriveState({email:email});
+  s=driveState();
+  var profileId=activeProfile() ? activeProfile().id : "";
+  driveGen++;
+  setDriveBusy(true, "restore");
+  return driveAccessToken(s, true).then(function(token){
+    driveMarkConnected(profileId);
+    return driveFindRestoreCandidates(token).then(function(candidates){
+      if(!candidates.length){
+        setDriveBusy(false);
+        toast("Nessuna copia trovata su Drive con questa mail");
+        return false;
+      }
+      return drivePickRestore(token, candidates).then(function(pick){
+        setDriveBusy(false);
+        if(!activeProfile() || activeProfile().id!==profileId){
+          toast("Persona cambiata: ripristino annullato");
+          return false;
+        }
+        if(!pick.candidate){
+          if(pick.other)
+            toast("Su Drive c'è la copia di "+pick.other.name+
+              ": non è di "+curOperator+", non l'ho ripristinata");
+          else toast("La copia su Drive è vuota");
+          return false;
+        }
+        var candidate=pick.candidate, csv=pick.csv;
+        if(!driveSaveWouldLose(csv, buildExportCsv() || "")){
+          driveMarkKnown(candidate, profileId);
+          toast("Qui ci sono già tutti i giorni della copia Drive");
+          return true;
+        }
+        pendingDriveRestore={fileId:String(candidate.id||""),
+          modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId};
+        startImport(csv);
+        return true;
+      });
+    });
+  }).catch(function(){
+    setDriveBusy(false);
+    renderDrive();
+    toast("Ripristino da Drive non riuscito. Riprova.");
+    return false;
+  });
+}
+/* Controllo all'apertura e alla ripresa, come WhatsApp: se il
+   permesso Google è già stato dato, l'app guarda in silenzio
+   (senza finestre Google) se su Drive c'è una copia più recente
+   salvata dall'altro apparecchio. Se qui non c'è nessun giorno la
+   ripristina da sola; se qui ci sono già giorni chiede prima, e
+   chi dice «Non ora» non viene richiesto per la stessa copia.
+   Se invece la copia su Drive è quella conosciuta, o qui ci sono
+   già tutti i suoi giorni, si passa alla copia automatica scaduta
+   come prima. Al massimo un controllo ogni cinque minuti per
+   persona, mai mentre si sta scrivendo in un campo o con una
+   conferma già aperta. */
+var driveCheckRetryTimer=null;
+function driveCheckRetrySoon(){
+  if(driveCheckRetryTimer) return;
+  driveCheckRetryTimer=setTimeout(function(){
+    driveCheckRetryTimer=null;
+    driveCheckOnOpen();
+  }, 45*1000);
+}
+function driveCheckOnOpen(){
+  if(driveBusy || driveChecking || !DRIVE_CLIENT_ID || document.hidden) return;
+  var ap=activeProfile(); if(!ap) return;
+  var s=driveState();
+  if(!s.connected || !s.email) return;
+  var cb=document.getElementById("confirmBox");
+  if((cb && !cb.classList.contains("hidden")) || importConfirmOpen()){
+    /* conferma già aperta: non disturbare, riprova tra poco */
+    driveCheckRetrySoon();
+    return;
+  }
+  var now=Date.now();
+  if(now-(lastDriveCheckByProfile[ap.id]||0) < 5*60*1000) return;
+  lastDriveCheckByProfile[ap.id]=now;
+  var profileId=ap.id, gen=driveGen;
+  var stillMine=function(){
+    return gen===driveGen && !driveBusy &&
+      activeProfile() && activeProfile().id===profileId;
+  };
+  driveChecking=true;
+  driveAccessToken(s, false, true).then(function(token){
+    return driveFindRestoreCandidates(token).then(function(candidates){
+      if(!stillMine()) return null;
+      if(!candidates.length){ maybeAutoDrive(token); return null; }
+      var st=driveState();
+      /* copia col nome esatto, la più recente di tutte e già
+         conosciuta: niente da scaricare, si passa alla copia
+         automatica scaduta come prima */
+      var exact=null;
+      for(var i=0;i<candidates.length;i++)
+        if(candidates[i].name===driveFileName()){ exact=candidates[i]; break; }
+      if(exact && exact===candidates[0] && !driveRemoteIsUnknown(st, exact)){
+        if(st.fileId!==String(exact.id||"") || st.conflictModified || st.declinedModified)
+          driveMarkKnown(exact, profileId);
+        maybeAutoDrive(token);
+        return null;
+      }
+      return drivePickRestore(token, candidates).then(function(pick){
+        if(!stillMine()) return;
+        if(!pick.candidate){
+          /* solo copie di altre persone o vuote: non si propone
+             niente e la copia automatica di questa persona va avanti */
+          maybeAutoDrive(token);
+          return;
+        }
+        var candidate=pick.candidate, csv=pick.csv, parsed=pick.parsed;
+        var st2=driveState();
+        var localCsv=buildExportCsv() || "";
+        if(!driveSaveWouldLose(csv, localCsv)){
+          /* qui ci sono già tutti i suoi giorni, anche se prima era
+             stato detto «Non ora» e poi i giorni sono arrivati in
+             un altro modo: la copia diventa conosciuta e l'avviso
+             sparisce, senza riproporre niente */
+          if(driveRemoteIsUnknown(st2, candidate) ||
+             st2.fileId!==String(candidate.id||"") ||
+             st2.conflictModified || st2.declinedModified)
+            driveMarkKnown(candidate, profileId);
+          maybeAutoDrive(token);
+          return;
+        }
+        if(!driveRemoteIsUnknown(st2, candidate)){
+          /* copia conosciuta ma qui mancano suoi giorni (per esempio
+             giorni cancellati dopo il ripristino): non riproporla a
+             ogni apertura, resta il tasto Ripristina a mano */
+          maybeAutoDrive(token);
+          return;
+        }
+        if(st2.declinedModified &&
+           st2.declinedModified===String(candidate.modifiedTime||""))
+          return;
+        var ae=document.activeElement;
+        if(ae && (ae.tagName==="INPUT" || ae.tagName==="SELECT" || ae.tagName==="TEXTAREA")){
+          saveDriveState({fileId:String(candidate.id||""),
+            conflictModified:String(candidate.modifiedTime||"")});
+          renderDrive();
+          lastDriveCheckByProfile[profileId]=0;
+          driveCheckRetrySoon();
+          return;
+        }
+        var matrOk=!curMatricola || !parsed.meta.matricola ||
+          parsed.meta.matricola.replace(/[^A-Z0-9]/g,"")===
+            cleanText(curMatricola).toUpperCase().replace(/[^A-Z0-9]/g,"");
+        if(!localCsv && matrOk){
+          pendingDriveRestore={fileId:String(candidate.id||""),
+            modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId};
+          startImport(csv);
+          return;
+        }
+        var mod=driveTimeMs(candidate.modifiedTime);
+        var when=mod!==null ? " il "+fmtDriveDate(new Date(mod)) : "";
+        askConfirm("Su Drive c'è una copia più recente, salvata"+when+
+          ", forse da un altro apparecchio.\n\n"+
+          "Vuoi ripristinarla su questo apparecchio? "+
+          "I giorni diversi già presenti qui non vengono sostituiti senza chiedertelo.",
+          function(){
+            if(!activeProfile() || activeProfile().id!==profileId) return;
+            pendingDriveRestore={fileId:String(candidate.id||""),
+              modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId};
+            startImport(csv);
+          },
+          {yesLabel:"Sì, ripristina", noLabel:"Non ora", safeFirst:true,
+           onNo:function(){
+             if(activeProfile() && activeProfile().id===profileId){
+               saveDriveState({fileId:String(candidate.id||""),
+                 conflictModified:String(candidate.modifiedTime||""),
+                 declinedModified:String(candidate.modifiedTime||"")});
+               renderDrive();
+             }
+           }});
+      });
+    });
+  }).catch(function(){
+    /* senza rete o permesso non dato in silenzio: nessun avviso e
+       nessuna finestra Google da sola. Si riprova tra un minuto
+       circa alla prossima ripresa, e la copia automatica scaduta
+       tenta lo stesso in silenzio con la protezione solita. */
+    if(lastDriveCheckByProfile[profileId])
+      lastDriveCheckByProfile[profileId]=Date.now()-4*60*1000;
+    if(stillMine()) maybeAutoDrive();
+  }).then(function(){ driveChecking=false; },
+          function(){ driveChecking=false; });
 }
 document.getElementById("driveEmail").addEventListener("change",function(){
-  saveDriveState({email:String(this.value||"").trim()});
+  var email=String(this.value||"").trim();
+  driveEmailChanged(email);
+  saveDriveState({email:email});
   renderDrive();
 });
 document.querySelectorAll("[data-drive-freq]").forEach(function(b){
@@ -3772,6 +4162,9 @@ document.querySelectorAll("[data-drive-freq]").forEach(function(b){
 });
 document.getElementById("btnDriveSave").addEventListener("click",function(){
   saveToDrive(true);
+});
+document.getElementById("btnDriveRestore").addEventListener("click",function(){
+  restoreFromDrive();
 });
 /* ---------- Importa: rilegge il file di Esporta e ripristina i giorni
    della persona attiva, senza cancellare i giorni già presenti.
@@ -3853,9 +4246,16 @@ function resetImportButtons(){
 }
 function finishImport(includeConflicts){
   var p=pendingImport; pendingImport=null;
+  var dr=pendingDriveRestore; pendingDriveRestore=null;
   document.getElementById("importConfirm").classList.add("hidden");
   resetImportButtons();
   if(!p || p.infoOnly) return;
+  /* persona cambiata mentre la conferma era aperta: i giorni non
+     devono finire sulla persona sbagliata */
+  if(p.profileId && (!activeProfile() || activeProfile().id!==p.profileId)){
+    toast("Persona cambiata: importazione annullata");
+    return;
+  }
   var added=0, replaced=0, applied=[];
   Object.keys(p.fresh).forEach(function(k){ entries[k]=p.fresh[k]; applied.push(p.fresh[k]); added++; });
   if(includeConflicts){
@@ -3880,23 +4280,37 @@ function finishImport(includeConflicts){
     if(nameFilled){ syncFromActive(); saveProfiles(); fillOpFields(); renderOperator(); }
   }
   saveEntries(); renderAll();
+  /* ripristino da Drive arrivato fino in fondo: se qui ora ci sono
+     tutti i giorni di quella copia, uguali, la copia diventa quella
+     conosciuta da questo apparecchio e l'avviso sparisce. Se invece
+     qualche giorno diverso non è stato sostituito, non si segna
+     niente: la protezione continua a impedire di sostituirla. */
+  var driveRestored=false;
+  if(dr && activeProfile() && activeProfile().id===dr.profileId &&
+     !driveSaveWouldLose(dr.csv, buildExportCsv() || "")){
+    driveMarkKnown({id:dr.fileId, modifiedTime:dr.modifiedTime}, dr.profileId);
+    driveRestored=true;
+  }
   var skipped=Object.keys(p.conflicts).length-replaced;
   var warnTail="";
   if(p.outsideCount) warnTail+=" "+p.outsideCount+(p.outsideCount===1?" riga fuori dal 2027 non è stata importata.":" righe fuori dal 2027 non sono state importate.");
   if(p.periodChangeCount) warnTail+=" Periodo cambiato: "+p.periodChangeCount+(p.periodChangeCount===1?" giorno.":" giorni.");
   if(!added && !replaced){
-    toast((skipped ? "Nessun giorno importato" : "Nessun giorno nuovo")+warnTail);
+    toast(driveRestored ? "Copia Drive ripristinata" :
+      (skipped ? "Nessun giorno importato" : "Nessun giorno nuovo")+warnTail);
     return;
   }
   var msg=added ? ("Importati "+added+" "+giorniWord(added)+" nuovi") : "";
   if(replaced) msg+=(msg?", ":"")+(replaced===1?"sostituito 1 giorno":"sostituiti "+replaced+" giorni");
   if(skipped) msg+=". Giorni già presenti non sostituiti: "+skipped;
   if(skipped || warnTail) toast(msg.charAt(0).toUpperCase()+msg.slice(1)+warnTail);
+  else if(driveRestored) toast("Giorni ripristinati dalla copia Drive");
 }
 function startImport(text){
   resetImportButtons();
+  var importProfileId=activeProfile() ? activeProfile().id : "";
   var rows=parseCsvRows(text);
-  if(!rows.length){ toast("File non valido"); return; }
+  if(!rows.length){ pendingDriveRestore=null; toast("File non valido"); return; }
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
   ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario"].forEach(function(name){
@@ -3905,7 +4319,7 @@ function startImport(text){
   var startRow=1;
   if(idx.data===undefined){
     /* senza intestazione: accetta solo l'ordine del file di Esporta */
-    if(!parseImportDate(rows[0][3])){ toast("File non valido"); return; }
+    if(!parseImportDate(rows[0][3])){ pendingDriveRestore=null; toast("File non valido"); return; }
     idx={operatore:0,matricola:1,nota:2,data:3,periodo:5,turno:6,strdmin:9,autobus:10,turnostraordinario:11,straordinariodaturnomin:12,periodoturnostraordinario:13};
     startRow=0;
   }
@@ -4085,7 +4499,7 @@ function startImport(text){
   }
   if(!valid){
     if(warnings.length){
-      pendingImport={infoOnly:true, fresh:{}, conflicts:{}};
+      pendingImport={infoOnly:true, fresh:{}, conflicts:{}, profileId:importProfileId};
       document.getElementById("importConfirmText").textContent=
         warnings.join("\n\n")+"\n\nNessun giorno da importare.";
       document.getElementById("btnImportYes").classList.add("hidden");
@@ -4093,9 +4507,13 @@ function startImport(text){
       document.getElementById("btnImportNo").textContent="Ho capito";
       var box0=document.getElementById("importConfirm");
       box0.classList.remove("hidden");
+      /* la conferma sta in Riepilogo: se il ripristino è partito da
+         Giorni, portarla in vista invece di lasciarla nascosta */
+      showView("riepilogo");
       box0.scrollIntoView({behavior:"smooth",block:"center"});
       return;
     }
+    pendingDriveRestore=null;
     toast("Nessun giorno nel file");
     return;
   }
@@ -4109,7 +4527,8 @@ function startImport(text){
     else { conflicts[k]=imported[k]; if(!firstConflict || k<firstConflict) firstConflict=k; }
   });
   pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note,
-                 outsideCount:outsideCount, periodChangeCount:periodChangeCount};
+                 outsideCount:outsideCount, periodChangeCount:periodChangeCount,
+                 profileId:importProfileId};
   var nFresh=Object.keys(fresh).length, nConf=Object.keys(conflicts).length;
   if(!nConf && !warnings.length){ finishImport(false); return; }
   var parts=warnings.slice();
@@ -4127,6 +4546,7 @@ function startImport(text){
   document.getElementById("btnImportNo").textContent="Annulla";
   var box=document.getElementById("importConfirm");
   box.classList.remove("hidden");
+  showView("riepilogo");
   box.scrollIntoView({behavior:"smooth",block:"center"});
 }
 document.getElementById("btnImportDays").addEventListener("click",function(){
@@ -4136,7 +4556,7 @@ document.getElementById("fileDays").addEventListener("change",function(){
   var f=this.files && this.files[0]; this.value="";
   if(!f) return;
   var reader=new FileReader();
-  reader.onload=function(){ startImport(String(reader.result||"")); };
+  reader.onload=function(){ pendingDriveRestore=null; startImport(String(reader.result||"")); };
   reader.onerror=function(){ toast("File non leggibile"); };
   reader.readAsText(f,"utf-8");
 });
@@ -4144,6 +4564,14 @@ document.getElementById("btnImportYes").addEventListener("click",function(){ fin
 document.getElementById("btnImportOnlyNew").addEventListener("click",function(){ finishImport(false); });
 document.getElementById("btnImportNo").addEventListener("click",function(){
   pendingImport=null;
+  /* ripristino da Drive annullato qui: come «Non ora», la stessa
+     copia non viene riproposta a ogni apertura e l'avviso resta */
+  var dr=pendingDriveRestore; pendingDriveRestore=null;
+  if(dr && activeProfile() && activeProfile().id===dr.profileId){
+    saveDriveState({fileId:dr.fileId, conflictModified:dr.modifiedTime,
+      declinedModified:dr.modifiedTime});
+    renderDrive();
+  }
   document.getElementById("importConfirm").classList.add("hidden");
   resetImportButtons();
 });
@@ -4176,9 +4604,10 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
      se arrivano, saldo e medie si ricalcolano subito. Lo stesso
      controllo riparte da solo quando l'app installata viene ripresa */
   loadCentralTables();
-  /* copia su Drive scaduta (settimana o mese scelto): si salva da
-     sola all'apertura, se il permesso Google è già stato dato */
-  maybeAutoDrive();
+  /* Drive come WhatsApp all'apertura: copia più recente dell'altro
+     apparecchio ripristinata o proposta, poi copia automatica
+     scaduta salvata da sola, se il permesso Google è già stato dato */
+  driveCheckOnOpen();
   /* All'apertura l'app va da sola sul giorno di oggi, sempre.
      Lo scorrimento è immediato, non animato, e viene ripetuto una volta
      dopo il primo disegno perché sul telefono la pagina può assestarsi
@@ -4214,7 +4643,7 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   window.addEventListener("load", function () {
     try {
       navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {
-        return navigator.serviceWorker.register("data:application/javascript;base64,LyogTWVkaWEgTWVuc2lsZSBQcm8gLSBzZXJ2aWNlIHdvcmtlciBtaW5pbW8uCiAgIE5lc3N1bmEgY2FjaGUgZGVsbCdhcHA6IG9nbmkgYXBlcnR1cmEgY2FyaWNhIHNlbXByZSBsJ3VsdGltYSB2ZXJzaW9uZQogICBwdWJibGljYXRhIGFsbG8gc3Rlc3NvIGxpbmsgcHViYmxpY28uIFNlcnZlIHNvbG8gYSByZW5kZXJlIGwnYXBwCiAgIGluc3RhbGxhYmlsZSBkYSBDaHJvbWUgY29tZSBNZWRpYSBNZW5zaWxlIFByby4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgc2VsZi5za2lwV2FpdGluZygpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgZXZlbnQucmVzcG9uZFdpdGgoZmV0Y2goZXZlbnQucmVxdWVzdCkpOwp9KTsK");
+        return navigator.serviceWorker.register("assets/sw.js");
       }).catch(function () {});
     } catch (e) {}
   });
