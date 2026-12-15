@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
      così Chrome riconosce questa app e non Muse. -->
-<link rel="manifest" href="manifest.json" crossorigin="use-credentials" />
+<link rel="manifest" href="manifest.json" />
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
@@ -82,6 +82,18 @@
   .exportcol .btn{width:100%}
   .lastcopy{margin:0;font-size:13.5px;line-height:1.35;color:var(--muted);text-align:center}
   .btn.big{min-height:60px;font-size:19px;font-weight:800;border-radius:14px;padding:14px 10px}
+  /* Copia su Drive: sotto Esporta/Importa, senza togliere l'esporta
+     manuale. Mail, scelta ogni quanto e tasto grande, tutto in chiaro. */
+  .drivebox{border:2px solid var(--accent);margin:12px 0}
+  .drivebox h3{font-size:19px}
+  .drivebox input[type="email"]{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);min-height:56px}
+  .drivebox input[type="email"]:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .drivefreq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+  .drivefreq button{border:2px solid var(--accent);background:var(--surface);color:var(--ink);border-radius:14px;font:inherit;font-weight:800;font-size:15.5px;padding:10px 4px;cursor:pointer;min-height:56px}
+  .drivefreq button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  .drivebox .btn.big{width:100%}
+  .drivestatus{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center}
+  .drivestatus strong{color:var(--ink)}
   .btn.big.import{background:var(--accent-soft);border:2px solid var(--accent);color:var(--ink)}
   .confirmbox.importconfirm{border-color:var(--accent)}
   /* day rows */
@@ -542,6 +554,18 @@
       <button class="btn big import" id="btnImportDays">Importa</button>
       <input type="file" id="fileDays" accept=".csv,text/csv" class="hidden" />
     </div>
+    <section class="panel drivebox" aria-label="Copia su Drive">
+      <h3>Copia su Drive</h3>
+      <label class="flabel" for="driveEmail">La tua mail Google</label>
+      <input type="email" id="driveEmail" placeholder="nome@gmail.com" autocomplete="email" inputmode="email" />
+      <div class="drivefreq" role="group" aria-label="Ogni quanto salvare la copia su Drive">
+        <button type="button" data-drive-freq="week" aria-pressed="true">Ogni settimana</button>
+        <button type="button" data-drive-freq="month" aria-pressed="false">Ogni mese</button>
+        <button type="button" data-drive-freq="manual" aria-pressed="false">Solo a mano</button>
+      </div>
+      <button class="btn primary big" id="btnDriveSave">Salva copia su Drive ora</button>
+      <p class="drivestatus" id="driveStatus">Ultima copia su Drive: mai</p>
+    </section>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
       <p id="importConfirmText"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -704,7 +728,7 @@ var SEM1_DAYS = MONTHS.slice(0,6).reduce(function(a,M){ return a+M.days; },0);
 var SEM2_DAYS = MONTHS.slice(6,12).reduce(function(a,M){ return a+M.days; },0);
 var DOW_IT = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 /* ---------- storage (solo in questo browser, su questo dispositivo) ---------- */
-var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1" };
+var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
 var lsSaveWarned=false;
 function lsSaveFailed(){
@@ -1583,6 +1607,7 @@ function hideOpDeleteConfirm(){
 }
 function renderOperator(){
   renderLastExport();
+  renderDrive();
   hideOpDeleteConfirm();
   var who=document.getElementById("activeWho");
   if(who){
@@ -1639,6 +1664,7 @@ function deleteOperator(){
   if(idx>=0) profiles.splice(idx,1);
   delete entriesByProfile[ap.id];
   forgetLastExport(ap.id);
+  forgetDrive(ap.id);
   if(!profiles.length){
     var id=makeProfileId();
     profiles.push({id:id, name:"", matricola:"", note:""});
@@ -2951,6 +2977,10 @@ function loadCentralTables(){
 function checkCentralTablesOnResume(){
   if(document.hidden) return;
   loadCentralTables();
+  /* copia su Drive: se è scaduta la settimana o il mese scelto e il
+     permesso è già stato dato, si salva da sola anche quando l'app
+     installata viene ripresa, senza doverla chiudere e riaprire */
+  maybeAutoDrive();
 }
 document.addEventListener("visibilitychange", checkCentralTablesOnResume);
 document.addEventListener("resume", checkCentralTablesOnResume);
@@ -3004,7 +3034,7 @@ document.getElementById("btnExportTables").addEventListener("click",function(){
   /* file centrale completo, con versione sempre più alta dell'ultima
      applicata o esportata da questo telefono: anche esportando due
      volte di fila, il secondo file è più nuovo del primo. Messo al
-     posto di data:application/json, all'apertura lo trovano tutti.
+     posto di data:application/json;base64,ewogICJ2ZXJzaW9uZSI6IDAsCiAgImxhYmVscyI6IHsKICAgICJGZXJpYWxlX1Njb2xfTHVfVmUiOiAiU2NvbGFzdGljbyBMdW7igJNWZW4iLAogICAgIkZlcmlhbGVfU2NvbF9TYWIiOiAiU2NvbGFzdGljbyBTYWIiLAogICAgIkZlcmlhbGVfTm9fU2NvbF9MdV9WZSI6ICJObyBzY29sLiBMdW7igJNWZW4iLAogICAgIkZlcmlhbGVfTm9fU2NvbF9TYWIiOiAiTm8gc2NvbC4gU2FiIiwKICAgICJGZXJpYWxlX0VzdF9MdV9WZSI6ICJFc3Rpdm8gTHVu4oCTVmVuIiwKICAgICJGZXJpYWxlX0VzdF9TYWIiOiAiRXN0aXZvIFNhYiIsCiAgICAiRmVzdGl2byI6ICJGZXN0aXZvIiwKICAgICJBbHRyaV9UdXJuaSI6ICJBbHRyaSB0dXJuaSIKICB9LAogICJ3ZWlnaHRzIjogewogICAgIkZlcmlhbGVfU2NvbF9MdV9WZSI6IHsKICAgICAgIlBBMDAxIjogIjA2OjEyIiwKICAgICAgIlBBMDAyIjogIjA2OjQyIiwKICAgICAgIlBBMDAzIjogIjA3OjAzIiwKICAgICAgIlBBMDA0IjogIjA3OjE2IiwKICAgICAgIlBBMDA1IjogIjA2OjExIiwKICAgICAgIlBBMDA2IjogIjA2OjA2IiwKICAgICAgIlBBMDA3IjogIjA2OjEwIiwKICAgICAgIlBBMDA4IjogIjA3OjE4IiwKICAgICAgIlBBMDA5IjogIjA3OjMyIiwKICAgICAgIlBBMDEwIjogIjA2OjQ2IiwKICAgICAgIlBBMDExIjogIjA2OjE4IiwKICAgICAgIlBBMDEyIjogIjA3OjMxIiwKICAgICAgIlBBMDEzIjogIjA2OjI2IiwKICAgICAgIlBBMDE0IjogIjA2OjA1IiwKICAgICAgIlBBMDE1IjogIjA1OjU1IiwKICAgICAgIlBBMDE2IjogIjA2OjE5IiwKICAgICAgIlBBMDE3IjogIjA3OjUxIiwKICAgICAgIlBBMDE4IjogIjA3OjA1IiwKICAgICAgIlBBMDE5IjogIjA3OjUwIiwKICAgICAgIlBBMDIwIjogIjA2OjQyIiwKICAgICAgIlBBMDIxIjogIjA3OjQ5IiwKICAgICAgIlBBMDIyIjogIjA2OjA5IiwKICAgICAgIlBBMDIzIjogIjA2OjUxIiwKICAgICAgIlBBMDI0IjogIjA2OjMwIiwKICAgICAgIlBBMDI1IjogIjA3OjIzIiwKICAgICAgIlBBMDI2IjogIjA2OjU5IiwKICAgICAgIlBBMDI3IjogIjA3OjI5IiwKICAgICAgIlBBMDI4IjogIjA3OjM2IiwKICAgICAgIlBBMDI5IjogIjA2OjM1IiwKICAgICAgIlBBMDMwIjogIjA3OjE0IiwKICAgICAgIlBBMDMxIjogIjA3OjQ3IiwKICAgICAgIlBBMDMyIjogIjA2OjA5IiwKICAgICAgIlBBMDMzIjogIjA3OjI0IiwKICAgICAgIlBBMDM0IjogIjA2OjUwIiwKICAgICAgIlBBMDM1IjogIjA2OjMwIiwKICAgICAgIlBBMDM2IjogIjA3OjU1IiwKICAgICAgIlBBMDM3IjogIjA2OjE1IiwKICAgICAgIlBBMDM4IjogIjA3OjE0IiwKICAgICAgIlBBMDM5IjogIjA1OjMwIiwKICAgICAgIlBBMDQwIjogIjA2OjU0IiwKICAgICAgIlBBMDQxIjogIjA3OjI2IiwKICAgICAgIlBBMDQyIjogIjA2OjIyIiwKICAgICAgIlBBMDQzIjogIjA2OjMzIiwKICAgICAgIlBBMDQ0IjogIjA3OjQwIiwKICAgICAgIlBBMDQ1IjogIjA2OjA2IiwKICAgICAgIlBBMDQ2IjogIjA2OjM1IiwKICAgICAgIlBBMDQ3IjogIjA2OjA1IiwKICAgICAgIlBBMDQ4IjogIjA2OjE1IiwKICAgICAgIlBBMDQ5IjogIjA2OjUwIiwKICAgICAgIlBBMDUwIjogIjA2OjA1IiwKICAgICAgIlBBMDUxIjogIjA1OjM0IiwKICAgICAgIlBBMDUyIjogIjA1OjQwIiwKICAgICAgIlBBMDUzIjogIjA2OjQzIiwKICAgICAgIlBBMDU0IjogIjA2OjAxIiwKICAgICAgIlBBMDU1IjogIjA2OjI1IiwKICAgICAgIlBBMDU2IjogIjA2OjI4IiwKICAgICAgIlBBMDU3IjogIjA2OjM3IiwKICAgICAgIlBBMDU4IjogIjA2OjQ4IiwKICAgICAgIlBBMDU5IjogIjA3OjU4IiwKICAgICAgIlBBMDYwIjogIjA1OjU1IiwKICAgICAgIlBBMDYxIjogIjA1OjQwIiwKICAgICAgIlBBMDYyIjogIjA3OjI3IiwKICAgICAgIlBBMDYzIjogIjA2OjM3IiwKICAgICAgIlBBMDY0IjogIjA2OjA4IiwKICAgICAgIlBBMDY1IjogIjA2OjMwIiwKICAgICAgIlBBMDY2IjogIjA1OjIyIiwKICAgICAgIlBBMDY3IjogIjA2OjMwIiwKICAgICAgIlBBMDY4IjogIjA3OjA3IiwKICAgICAgIlBBMDY5IjogIjA3OjE3IiwKICAgICAgIlBBMDcwIjogIjA2OjM3IiwKICAgICAgIlBBMDcxIjogIjA3OjMzIiwKICAgICAgIlBBMDcyIjogIjA1OjM2IiwKICAgICAgIlBBMDczIjogIjA2OjM2IiwKICAgICAgIlBBMDc0IjogIjA3OjAwIiwKICAgICAgIlBBMDc1IjogIjA1OjU1IiwKICAgICAgIlBBMDc2IjogIjA3OjAzIiwKICAgICAgIlBBMDc5IjogIjA3OjExIiwKICAgICAgIlBBMDgyIjogIjA3OjI4IiwKICAgICAgIlBBMDg0IjogIjA3OjQwIiwKICAgICAgIlBBMDg4IjogIjA2OjUzIiwKICAgICAgIlBBMDg5IjogIjA2OjA0IiwKICAgICAgIlBBMDkwIjogIjA2OjQwIiwKICAgICAgIlBBMDkxIjogIjA2OjMwIiwKICAgICAgIlBBMDk0IjogIjA1OjU4IiwKICAgICAgIlBBMDk1IjogIjA3OjEwIiwKICAgICAgIlBBMDk2IjogIjA2OjIxIiwKICAgICAgIlBBMDk3IjogIjA2OjI1IiwKICAgICAgIlBBMDk4IjogIjA2OjAzIiwKICAgICAgIlBBMDk5IjogIjA2OjM0IiwKICAgICAgIlBBMTAwIjogIjA1OjI1IiwKICAgICAgIlBBMTAxIjogIjA3OjEyIiwKICAgICAgIlBBMTAzIjogIjA2OjUyIiwKICAgICAgIlBBMTA0IjogIjA2OjAzIiwKICAgICAgIlBBMTA2IjogIjA3OjAyIiwKICAgICAgIlBBMTA5IjogIjA3OjAzIiwKICAgICAgIlBBMTEwIjogIjA2OjE1IiwKICAgICAgIlBBMTEyIjogIjA2OjExIiwKICAgICAgIlBBMTEzIjogIjA3OjEwIiwKICAgICAgIlBBMTE1IjogIjA2OjE4IiwKICAgICAgIlBBMTE3IjogIjA2OjA1IiwKICAgICAgIlBBMTIxIjogIjA2OjMyIiwKICAgICAgIlBBMTIyIjogIjA3OjEwIiwKICAgICAgIlBBMTI2IjogIjA2OjEwIiwKICAgICAgIlBBMTI5IjogIjA2OjE2IiwKICAgICAgIlBBMTMwIjogIjA2OjE4IiwKICAgICAgIlBBMTM0IjogIjA2OjQ2IiwKICAgICAgIlBBMTM2IjogIjA2OjM5IiwKICAgICAgIlBBMTM5IjogIjA2OjMzIiwKICAgICAgIlBBMTQyIjogIjA3OjEyIiwKICAgICAgIlBBMTQzIjogIjA3OjI1IiwKICAgICAgIlBBMTQ2IjogIjA2OjAyIiwKICAgICAgIlBBMTUxIjogIjA2OjU5IiwKICAgICAgIlBBMTUyIjogIjA3OjI0IiwKICAgICAgIlBBMTU0IjogIjA2OjAxIiwKICAgICAgIlBBMTU4IjogIjA0OjU1IiwKICAgICAgIlBBMTU5IjogIjA2OjEzIiwKICAgICAgIlBBMTYwIjogIjA3OjIxIiwKICAgICAgIlBBNTE0IjogIjA2OjMwIiwKICAgICAgIlBBNTE1IjogIjA2OjMwIiwKICAgICAgIlBBNTE2IjogIjA2OjMwIiwKICAgICAgIlBBNTIxIjogIjA3OjAwIiwKICAgICAgIlBBNTIyIjogIjA2OjMwIgogICAgfSwKICAgICJGZXJpYWxlX1Njb2xfU2FiIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDIiOiAiMDc6MDAiLAogICAgICAiUEEwMDMiOiAiMDc6MDMiLAogICAgICAiUEEwMDQiOiAiMDc6MTYiLAogICAgICAiUEEwMDUiOiAiMDY6MTEiLAogICAgICAiUEEwMDYiOiAiMDY6MDYiLAogICAgICAiUEEwMDciOiAiMDU6NDkiLAogICAgICAiUEEwMDgiOiAiMDc6MTgiLAogICAgICAiUEEwMDkiOiAiMDc6MzIiLAogICAgICAiUEEwMTAiOiAiMDY6NDYiLAogICAgICAiUEEwMTEiOiAiMDY6MTgiLAogICAgICAiUEEwMTMiOiAiMDY6MjYiLAogICAgICAiUEEwMTQiOiAiMDY6MDUiLAogICAgICAiUEEwMTUiOiAiMDU6NTUiLAogICAgICAiUEEwMTYiOiAiMDY6NTAiLAogICAgICAiUEEwMTgiOiAiMDc6MDUiLAogICAgICAiUEEwMTkiOiAiMDc6NTAiLAogICAgICAiUEEwMjAiOiAiMDY6NDIiLAogICAgICAiUEEwMjEiOiAiMDY6MDUiLAogICAgICAiUEEwMjIiOiAiMDY6NDgiLAogICAgICAiUEEwMjMiOiAiMDY6NTEiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMjUiOiAiMDY6MTkiLAogICAgICAiUEEwMjYiOiAiMDY6NTkiLAogICAgICAiUEEwMjgiOiAiMDc6MzYiLAogICAgICAiUEEwMjkiOiAiMDc6MTAiLAogICAgICAiUEEwMzEiOiAiMDc6NDciLAogICAgICAiUEEwMzIiOiAiMDY6MDkiLAogICAgICAiUEEwMzQiOiAiMDY6MDciLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwMzYiOiAiMDc6NTciLAogICAgICAiUEEwMzciOiAiMDY6MTUiLAogICAgICAiUEEwMzgiOiAiMDY6MTEiLAogICAgICAiUEEwNDEiOiAiMDY6MDQiLAogICAgICAiUEEwNDMiOiAiMDY6MzMiLAogICAgICAiUEEwNDQiOiAiMDc6NDAiLAogICAgICAiUEEwNDUiOiAiMDY6MDYiLAogICAgICAiUEEwNDYiOiAiMDY6MzUiLAogICAgICAiUEEwNDciOiAiMDY6MDUiLAogICAgICAiUEEwNDgiOiAiMDY6MTUiLAogICAgICAiUEEwNDkiOiAiMDc6MjQiLAogICAgICAiUEEwNTEiOiAiMDU6MzQiLAogICAgICAiUEEwNTIiOiAiMDc6MjgiLAogICAgICAiUEEwNTMiOiAiMDc6MjAiLAogICAgICAiUEEwNTUiOiAiMDY6MjUiLAogICAgICAiUEEwNTYiOiAiMDY6MjgiLAogICAgICAiUEEwNTciOiAiMDY6MzgiLAogICAgICAiUEEwNTgiOiAiMDc6MjkiLAogICAgICAiUEEwNTkiOiAiMDc6NDEiLAogICAgICAiUEEwNjEiOiAiMDc6NTEiLAogICAgICAiUEEwNjIiOiAiMDc6MjciLAogICAgICAiUEEwNjUiOiAiMDY6MzAiLAogICAgICAiUEEwNjciOiAiMDY6MzAiLAogICAgICAiUEEwNjgiOiAiMDc6MDciLAogICAgICAiUEEwNjkiOiAiMDc6MTciLAogICAgICAiUEEwNzAiOiAiMDY6NDgiLAogICAgICAiUEEwNzEiOiAiMDY6NDUiLAogICAgICAiUEEwNzIiOiAiMDc6MjEiLAogICAgICAiUEEwNzMiOiAiMDY6MzYiLAogICAgICAiUEEwNzQiOiAiMDc6MDAiLAogICAgICAiUEEwNzYiOiAiMDc6MDMiLAogICAgICAiUEEwNzkiOiAiMDc6MTEiLAogICAgICAiUEEwODQiOiAiMDc6NDAiLAogICAgICAiUEEwODgiOiAiMDY6NTMiLAogICAgICAiUEEwOTAiOiAiMDY6MDUiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiLAogICAgICAiUEEwOTQiOiAiMDU6NTgiLAogICAgICAiUEEwOTUiOiAiMDc6MTAiLAogICAgICAiUEEwOTYiOiAiMDY6MjEiLAogICAgICAiUEEwOTciOiAiMDY6MjUiLAogICAgICAiUEEwOTgiOiAiMDY6MDMiLAogICAgICAiUEEwOTkiOiAiMDU6MzAiLAogICAgICAiUEExMDEiOiAiMDc6MTIiLAogICAgICAiUEExMDMiOiAiMDY6NTIiLAogICAgICAiUEExMDQiOiAiMDY6MDMiLAogICAgICAiUEExMDkiOiAiMDY6MDUiLAogICAgICAiUEExMTAiOiAiMDY6MTUiLAogICAgICAiUEExMTIiOiAiMDY6MTEiLAogICAgICAiUEExMTMiOiAiMDc6MTAiLAogICAgICAiUEExMTUiOiAiMDY6MTgiLAogICAgICAiUEExMTgiOiAiMDY6MzIiLAogICAgICAiUEExMjUiOiAiMDY6MTIiLAogICAgICAiUEExMjYiOiAiMDY6MTAiLAogICAgICAiUEExMjkiOiAiMDY6MTYiLAogICAgICAiUEExMzAiOiAiMDY6MTgiLAogICAgICAiUEExMzEiOiAiMDc6MjMiLAogICAgICAiUEExMzkiOiAiMDY6MzMiLAogICAgICAiUEExNDIiOiAiMDY6NDciLAogICAgICAiUEExNDUiOiAiMDY6NTQiLAogICAgICAiUEExNDgiOiAiMDg6MDUiLAogICAgICAiUEExNTEiOiAiMDU6MzUiLAogICAgICAiUEExNTQiOiAiMDc6MDYiLAogICAgICAiUEE1MTQiOiAiMDY6MzAiLAogICAgICAiUEE1MTUiOiAiMDY6MzAiLAogICAgICAiUEE1MTYiOiAiMDY6MzAiLAogICAgICAiUEE1MjEiOiAiMDc6MDAiLAogICAgICAiUEE1MjIiOiAiMDY6MzAiCiAgICB9LAogICAgIkZlcmlhbGVfTm9fU2NvbF9MdV9WZSI6IHsKICAgICAgIlBBMDAxIjogIjA2OjEyIiwKICAgICAgIlBBMDAzIjogIjA3OjAzIiwKICAgICAgIlBBMDA0IjogIjA3OjE2IiwKICAgICAgIlBBMDA1IjogIjA2OjExIiwKICAgICAgIlBBMDA2IjogIjA2OjA2IiwKICAgICAgIlBBMDA3IjogIjA2OjU1IiwKICAgICAgIlBBMDA4IjogIjA3OjE4IiwKICAgICAgIlBBMDA5IjogIjA3OjMyIiwKICAgICAgIlBBMDEwIjogIjA2OjExIiwKICAgICAgIlBBMDExIjogIjA2OjE4IiwKICAgICAgIlBBMDEyIjogIjA2OjU2IiwKICAgICAgIlBBMDEzIjogIjA2OjI2IiwKICAgICAgIlBBMDE0IjogIjA2OjA1IiwKICAgICAgIlBBMDE1IjogIjA1OjU1IiwKICAgICAgIlBBMDE2IjogIjA2OjUwIiwKICAgICAgIlBBMDE3IjogIjA2OjM5IiwKICAgICAgIlBBMDE4IjogIjA2OjM5IiwKICAgICAgIlBBMDE5IjogIjA3OjUwIiwKICAgICAgIlBBMDIwIjogIjA2OjQyIiwKICAgICAgIlBBMDIxIjogIjA2OjA1IiwKICAgICAgIlBBMDIyIjogIjA2OjQ1IiwKICAgICAgIlBBMDIzIjogIjA2OjUxIiwKICAgICAgIlBBMDI0IjogIjA2OjMwIiwKICAgICAgIlBBMDI1IjogIjA3OjAwIiwKICAgICAgIlBBMDI2IjogIjA2OjU5IiwKICAgICAgIlBBMDI3IjogIjA3OjQwIiwKICAgICAgIlBBMDI4IjogIjA3OjM2IiwKICAgICAgIlBBMDI5IjogIjA3OjEwIiwKICAgICAgIlBBMDMxIjogIjA3OjQ3IiwKICAgICAgIlBBMDMyIjogIjA2OjA5IiwKICAgICAgIlBBMDM0IjogIjA2OjUwIiwKICAgICAgIlBBMDM1IjogIjA2OjMwIiwKICAgICAgIlBBMDM2IjogIjA2OjI4IiwKICAgICAgIlBBMDM3IjogIjA2OjE1IiwKICAgICAgIlBBMDM4IjogIjA2OjU5IiwKICAgICAgIlBBMDM5IjogIjA1OjU2IiwKICAgICAgIlBBMDQwIjogIjA3OjI4IiwKICAgICAgIlBBMDQxIjogIjA3OjI2IiwKICAgICAgIlBBMDQyIjogIjA1OjAyIiwKICAgICAgIlBBMDQzIjogIjA2OjMzIiwKICAgICAgIlBBMDQ0IjogIjA3OjQwIiwKICAgICAgIlBBMDQ1IjogIjA2OjA2IiwKICAgICAgIlBBMDQ2IjogIjA2OjM1IiwKICAgICAgIlBBMDQ3IjogIjA2OjA1IiwKICAgICAgIlBBMDQ4IjogIjA2OjE1IiwKICAgICAgIlBBMDQ5IjogIjA2OjUwIiwKICAgICAgIlBBMDUxIjogIjA1OjM0IiwKICAgICAgIlBBMDUyIjogIjA1OjI3IiwKICAgICAgIlBBMDUzIjogIjA1OjU4IiwKICAgICAgIlBBMDU0IjogIjA2OjUzIiwKICAgICAgIlBBMDU1IjogIjA2OjI1IiwKICAgICAgIlBBMDU2IjogIjA2OjI4IiwKICAgICAgIlBBMDU3IjogIjA3OjE2IiwKICAgICAgIlBBMDU4IjogIjA1OjM1IiwKICAgICAgIlBBMDYwIjogIjA1OjI4IiwKICAgICAgIlBBMDYxIjogIjA1OjQwIiwKICAgICAgIlBBMDYyIjogIjA2OjMzIiwKICAgICAgIlBBMDYzIjogIjA3OjE0IiwKICAgICAgIlBBMDY0IjogIjA2OjA4IiwKICAgICAgIlBBMDY1IjogIjA2OjMwIiwKICAgICAgIlBBMDY2IjogIjA1OjIyIiwKICAgICAgIlBBMDY3IjogIjA2OjMwIiwKICAgICAgIlBBMDY5IjogIjA3OjE3IiwKICAgICAgIlBBMDcwIjogIjA2OjM3IiwKICAgICAgIlBBMDcxIjogIjA2OjM1IiwKICAgICAgIlBBMDcyIjogIjA3OjAwIiwKICAgICAgIlBBMDczIjogIjA2OjM2IiwKICAgICAgIlBBMDc0IjogIjA3OjAwIiwKICAgICAgIlBBMDc2IjogIjA3OjAzIiwKICAgICAgIlBBMDc5IjogIjA3OjExIiwKICAgICAgIlBBMDg0IjogIjA3OjQwIiwKICAgICAgIlBBMDg4IjogIjA2OjUzIiwKICAgICAgIlBBMDg5IjogIjA2OjA0IiwKICAgICAgIlBBMDkwIjogIjA2OjA1IiwKICAgICAgIlBBMDkxIjogIjA2OjMwIiwKICAgICAgIlBBMDk0IjogIjA1OjU4IiwKICAgICAgIlBBMDk1IjogIjA1OjQ1IiwKICAgICAgIlBBMDk2IjogIjA2OjIxIiwKICAgICAgIlBBMDk3IjogIjA2OjI1IiwKICAgICAgIlBBMDk4IjogIjA2OjAzIiwKICAgICAgIlBBMDk5IjogIjA2OjMwIiwKICAgICAgIlBBMTAxIjogIjA3OjEyIiwKICAgICAgIlBBMTA0IjogIjA2OjAzIiwKICAgICAgIlBBMTA2IjogIjA3OjAyIiwKICAgICAgIlBBMTA5IjogIjA2OjQzIiwKICAgICAgIlBBMTEwIjogIjA1OjU0IiwKICAgICAgIlBBMTEyIjogIjA2OjExIiwKICAgICAgIlBBMTEzIjogIjA3OjEwIiwKICAgICAgIlBBMTE1IjogIjA2OjE4IiwKICAgICAgIlBBMTIxIjogIjA2OjI5IiwKICAgICAgIlBBMTIyIjogIjA3OjAwIiwKICAgICAgIlBBMTI2IjogIjA2OjAyIiwKICAgICAgIlBBMTI5IjogIjA1OjUwIiwKICAgICAgIlBBMTMwIjogIjA2OjE4IiwKICAgICAgIlBBMTM5IjogIjA1OjM2IiwKICAgICAgIlBBMTQyIjogIjA2OjA5IiwKICAgICAgIlBBMTQ2IjogIjA0OjU4IiwKICAgICAgIlBBMTQ4IjogIjA3OjU4IiwKICAgICAgIlBBMTU0IjogIjA2OjAxIiwKICAgICAgIlBBNTE0IjogIjA2OjMwIiwKICAgICAgIlBBNTE1IjogIjA2OjMwIiwKICAgICAgIlBBNTE2IjogIjA2OjMwIiwKICAgICAgIlBBNTIxIjogIjA3OjAwIiwKICAgICAgIlBBNTIyIjogIjA2OjMwIgogICAgfSwKICAgICJGZXJpYWxlX05vX1Njb2xfU2FiIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDMiOiAiMDc6MDMiLAogICAgICAiUEEwMDQiOiAiMDc6MTYiLAogICAgICAiUEEwMDUiOiAiMDY6MTEiLAogICAgICAiUEEwMDYiOiAiMDY6MDYiLAogICAgICAiUEEwMDciOiAiMDY6NTUiLAogICAgICAiUEEwMDgiOiAiMDc6MTgiLAogICAgICAiUEEwMDkiOiAiMDc6MzIiLAogICAgICAiUEEwMTAiOiAiMDY6MTEiLAogICAgICAiUEEwMTEiOiAiMDY6MTgiLAogICAgICAiUEEwMTIiOiAiMDY6NTYiLAogICAgICAiUEEwMTMiOiAiMDY6MjYiLAogICAgICAiUEEwMTQiOiAiMDY6MDUiLAogICAgICAiUEEwMTUiOiAiMDU6NTUiLAogICAgICAiUEEwMTYiOiAiMDY6NTAiLAogICAgICAiUEEwMTciOiAiMDY6MzkiLAogICAgICAiUEEwMTgiOiAiMDY6MzkiLAogICAgICAiUEEwMTkiOiAiMDc6NTAiLAogICAgICAiUEEwMjAiOiAiMDY6NDIiLAogICAgICAiUEEwMjEiOiAiMDY6MDUiLAogICAgICAiUEEwMjIiOiAiMDY6NDUiLAogICAgICAiUEEwMjMiOiAiMDY6NTEiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMjUiOiAiMDc6MDAiLAogICAgICAiUEEwMjYiOiAiMDY6NTkiLAogICAgICAiUEEwMjciOiAiMDc6NDAiLAogICAgICAiUEEwMjgiOiAiMDc6MzYiLAogICAgICAiUEEwMjkiOiAiMDc6MTAiLAogICAgICAiUEEwMzEiOiAiMDc6NDciLAogICAgICAiUEEwMzIiOiAiMDY6MDkiLAogICAgICAiUEEwMzQiOiAiMDY6NTAiLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwMzYiOiAiMDY6MjgiLAogICAgICAiUEEwMzciOiAiMDY6MTUiLAogICAgICAiUEEwMzgiOiAiMDY6NTkiLAogICAgICAiUEEwMzkiOiAiMDU6NTYiLAogICAgICAiUEEwNDAiOiAiMDc6MjgiLAogICAgICAiUEEwNDEiOiAiMDc6MjYiLAogICAgICAiUEEwNDIiOiAiMDU6MDIiLAogICAgICAiUEEwNDMiOiAiMDY6MzMiLAogICAgICAiUEEwNDQiOiAiMDc6NDAiLAogICAgICAiUEEwNDUiOiAiMDY6MDYiLAogICAgICAiUEEwNDYiOiAiMDY6MzUiLAogICAgICAiUEEwNDciOiAiMDY6MDUiLAogICAgICAiUEEwNDgiOiAiMDY6MTUiLAogICAgICAiUEEwNDkiOiAiMDY6NTAiLAogICAgICAiUEEwNTEiOiAiMDU6MzQiLAogICAgICAiUEEwNTIiOiAiMDU6MjciLAogICAgICAiUEEwNTMiOiAiMDU6NTgiLAogICAgICAiUEEwNTQiOiAiMDY6NTMiLAogICAgICAiUEEwNTUiOiAiMDY6MjUiLAogICAgICAiUEEwNTYiOiAiMDY6MjgiLAogICAgICAiUEEwNTciOiAiMDc6MTYiLAogICAgICAiUEEwNTgiOiAiMDU6MzUiLAogICAgICAiUEEwNjAiOiAiMDU6MjgiLAogICAgICAiUEEwNjEiOiAiMDU6NDAiLAogICAgICAiUEEwNjIiOiAiMDY6MzMiLAogICAgICAiUEEwNjMiOiAiMDc6MTQiLAogICAgICAiUEEwNjQiOiAiMDY6MDgiLAogICAgICAiUEEwNjUiOiAiMDY6MzAiLAogICAgICAiUEEwNjYiOiAiMDU6MjIiLAogICAgICAiUEEwNjciOiAiMDY6MzAiLAogICAgICAiUEEwNjkiOiAiMDc6MTciLAogICAgICAiUEEwNzAiOiAiMDY6MzciLAogICAgICAiUEEwNzEiOiAiMDY6MzUiLAogICAgICAiUEEwNzIiOiAiMDc6MDAiLAogICAgICAiUEEwNzMiOiAiMDY6MzYiLAogICAgICAiUEEwNzQiOiAiMDc6MDAiLAogICAgICAiUEEwNzYiOiAiMDc6MDMiLAogICAgICAiUEEwNzkiOiAiMDc6MTEiLAogICAgICAiUEEwODQiOiAiMDc6NDAiLAogICAgICAiUEEwODgiOiAiMDY6NTMiLAogICAgICAiUEEwODkiOiAiMDY6MDQiLAogICAgICAiUEEwOTAiOiAiMDY6MDUiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiLAogICAgICAiUEEwOTQiOiAiMDU6NTgiLAogICAgICAiUEEwOTUiOiAiMDU6NDUiLAogICAgICAiUEEwOTYiOiAiMDY6MjEiLAogICAgICAiUEEwOTciOiAiMDY6MjUiLAogICAgICAiUEEwOTgiOiAiMDY6MDMiLAogICAgICAiUEEwOTkiOiAiMDY6MzAiLAogICAgICAiUEExMDEiOiAiMDc6MTIiLAogICAgICAiUEExMDQiOiAiMDY6MDMiLAogICAgICAiUEExMDYiOiAiMDc6MDIiLAogICAgICAiUEExMTAiOiAiMDU6NTQiLAogICAgICAiUEExMTIiOiAiMDY6MTEiLAogICAgICAiUEExMTMiOiAiMDc6MTAiLAogICAgICAiUEExMTUiOiAiMDY6MTgiLAogICAgICAiUEExMjEiOiAiMDY6MjkiLAogICAgICAiUEExMjIiOiAiMDc6MDAiLAogICAgICAiUEExMjYiOiAiMDY6MDIiLAogICAgICAiUEExMjkiOiAiMDU6NTAiLAogICAgICAiUEExMzAiOiAiMDY6MTgiLAogICAgICAiUEExMzEiOiAiMDU6MzYiLAogICAgICAiUEExNDIiOiAiMDY6MDkiLAogICAgICAiUEExNDgiOiAiMDc6NTgiLAogICAgICAiUEExNTQiOiAiMDY6MDEiLAogICAgICAiUEE1MTQiOiAiMDY6MzAiLAogICAgICAiUEE1MTUiOiAiMDY6MzAiLAogICAgICAiUEE1MTYiOiAiMDY6MzAiLAogICAgICAiUEE1MjEiOiAiMDc6MDAiLAogICAgICAiUEE1MjIiOiAiMDY6MzAiCiAgICB9LAogICAgIkZlcmlhbGVfRXN0X0x1X1ZlIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDMiOiAiMDc6MDMiLAogICAgICAiUEEwMDQiOiAiMDc6MTYiLAogICAgICAiUEEwMDUiOiAiMDY6MTEiLAogICAgICAiUEEwMDYiOiAiMDY6MDYiLAogICAgICAiUEEwMDciOiAiMDY6NTUiLAogICAgICAiUEEwMDgiOiAiMDc6MTgiLAogICAgICAiUEEwMDkiOiAiMDc6MzIiLAogICAgICAiUEEwMTAiOiAiMDY6MTEiLAogICAgICAiUEEwMTEiOiAiMDY6MTgiLAogICAgICAiUEEwMTMiOiAiMDY6MjYiLAogICAgICAiUEEwMTQiOiAiMDY6MDUiLAogICAgICAiUEEwMTUiOiAiMDU6NTUiLAogICAgICAiUEEwMTYiOiAiMDY6NTAiLAogICAgICAiUEEwMTgiOiAiMDY6NDUiLAogICAgICAiUEEwMTkiOiAiMDY6NTAiLAogICAgICAiUEEwMjAiOiAiMDY6NDIiLAogICAgICAiUEEwMjEiOiAiMDY6MDUiLAogICAgICAiUEEwMjIiOiAiMDY6MzgiLAogICAgICAiUEEwMjMiOiAiMDY6NTEiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMjUiOiAiMDc6MDAiLAogICAgICAiUEEwMjYiOiAiMDY6NTkiLAogICAgICAiUEEwMjgiOiAiMDc6MzYiLAogICAgICAiUEEwMjkiOiAiMDc6MTAiLAogICAgICAiUEEwMzAiOiAiMDU6NDgiLAogICAgICAiUEEwMzEiOiAiMDc6NDciLAogICAgICAiUEEwMzIiOiAiMDY6MDkiLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwMzYiOiAiMDY6MjgiLAogICAgICAiUEEwMzciOiAiMDY6MTUiLAogICAgICAiUEEwMzgiOiAiMDY6NTkiLAogICAgICAiUEEwMzkiOiAiMDU6NTYiLAogICAgICAiUEEwNDAiOiAiMDc6MjgiLAogICAgICAiUEEwNDEiOiAiMDc6MjYiLAogICAgICAiUEEwNDQiOiAiMDc6NDAiLAogICAgICAiUEEwNDUiOiAiMDY6MDYiLAogICAgICAiUEEwNDYiOiAiMDY6MzUiLAogICAgICAiUEEwNDciOiAiMDY6MDUiLAogICAgICAiUEEwNDgiOiAiMDY6MTUiLAogICAgICAiUEEwNDkiOiAiMDY6NDciLAogICAgICAiUEEwNTEiOiAiMDU6MzQiLAogICAgICAiUEEwNTIiOiAiMDU6MjciLAogICAgICAiUEEwNTMiOiAiMDc6MDEiLAogICAgICAiUEEwNTQiOiAiMDc6MzUiLAogICAgICAiUEEwNTUiOiAiMDY6MjUiLAogICAgICAiUEEwNTYiOiAiMDY6MjgiLAogICAgICAiUEEwNTciOiAiMDc6MTYiLAogICAgICAiUEEwNTgiOiAiMDY6NTUiLAogICAgICAiUEEwNjAiOiAiMDc6MTEiLAogICAgICAiUEEwNjEiOiAiMDU6NDAiLAogICAgICAiUEEwNjIiOiAiMDY6MzMiLAogICAgICAiUEEwNjUiOiAiMDY6MzAiLAogICAgICAiUEEwNjYiOiAiMDU6NTAiLAogICAgICAiUEEwNjciOiAiMDY6MzAiLAogICAgICAiUEEwNjkiOiAiMDc6MTciLAogICAgICAiUEEwNzAiOiAiMDY6MzciLAogICAgICAiUEEwNzEiOiAiMDY6MzUiLAogICAgICAiUEEwNzIiOiAiMDY6NTgiLAogICAgICAiUEEwNzMiOiAiMDY6MzYiLAogICAgICAiUEEwNzQiOiAiMDc6MDAiLAogICAgICAiUEEwNzkiOiAiMDc6MTEiLAogICAgICAiUEEwODQiOiAiMDc6NDAiLAogICAgICAiUEEwODgiOiAiMDY6MTMiLAogICAgICAiUEEwODkiOiAiMDY6MDQiLAogICAgICAiUEEwOTAiOiAiMDY6MDUiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiLAogICAgICAiUEEwOTQiOiAiMDU6NTgiLAogICAgICAiUEEwOTUiOiAiMDU6NDUiLAogICAgICAiUEEwOTYiOiAiMDY6MjEiLAogICAgICAiUEEwOTciOiAiMDY6MjUiLAogICAgICAiUEEwOTgiOiAiMDY6MDMiLAogICAgICAiUEEwOTkiOiAiMDY6NDQiLAogICAgICAiUEExMDEiOiAiMDc6MTUiLAogICAgICAiUEExMDQiOiAiMDY6MDMiLAogICAgICAiUEExMDYiOiAiMDU6NTMiLAogICAgICAiUEExMDkiOiAiMDY6NDMiLAogICAgICAiUEExMTAiOiAiMDY6MjkiLAogICAgICAiUEExMTIiOiAiMDU6MTciLAogICAgICAiUEExMTMiOiAiMDc6MTAiLAogICAgICAiUEExMTUiOiAiMDY6MTgiLAogICAgICAiUEExMjEiOiAiMDY6MjkiLAogICAgICAiUEExMjIiOiAiMDc6MDAiLAogICAgICAiUEExMjkiOiAiMDY6MTkiLAogICAgICAiUEExMzAiOiAiMDY6MTgiLAogICAgICAiUEExMzkiOiAiMDU6MTgiLAogICAgICAiUEExNDIiOiAiMDY6MDkiLAogICAgICAiUEExNDYiOiAiMDQ6NTgiLAogICAgICAiUEExNDgiOiAiMDc6MjEiLAogICAgICAiUEExNTEiOiAiMDU6MTYiLAogICAgICAiUEExNTQiOiAiMDc6MDYiLAogICAgICAiUEE1MTQiOiAiMDY6MzAiLAogICAgICAiUEE1MTUiOiAiMDY6MzAiLAogICAgICAiUEE1MTYiOiAiMDY6MzAiLAogICAgICAiUEE1MjEiOiAiMDc6MDAiLAogICAgICAiUEE1MjIiOiAiMDY6MzAiCiAgICB9LAogICAgIkZlcmlhbGVfRXN0X1NhYiI6IHsKICAgICAgIlBBMDAxIjogIjA2OjEyIiwKICAgICAgIlBBMDAyIjogIjA1OjU2IiwKICAgICAgIlBBMDAzIjogIjA3OjAzIiwKICAgICAgIlBBMDA0IjogIjA3OjE2IiwKICAgICAgIlBBMDA1IjogIjA2OjExIiwKICAgICAgIlBBMDA2IjogIjA2OjA2IiwKICAgICAgIlBBMDA3IjogIjA2OjU1IiwKICAgICAgIlBBMDA4IjogIjA3OjE4IiwKICAgICAgIlBBMDA5IjogIjA3OjMyIiwKICAgICAgIlBBMDEwIjogIjA2OjExIiwKICAgICAgIlBBMDExIjogIjA2OjE4IiwKICAgICAgIlBBMDEzIjogIjA2OjI2IiwKICAgICAgIlBBMDE0IjogIjA2OjA1IiwKICAgICAgIlBBMDE1IjogIjA1OjU1IiwKICAgICAgIlBBMDE2IjogIjA2OjUwIiwKICAgICAgIlBBMDE4IjogIjA2OjQ1IiwKICAgICAgIlBBMDE5IjogIjA2OjUwIiwKICAgICAgIlBBMDIwIjogIjA2OjQyIiwKICAgICAgIlBBMDIxIjogIjA2OjA1IiwKICAgICAgIlBBMDIyIjogIjA2OjM4IiwKICAgICAgIlBBMDIzIjogIjA2OjUxIiwKICAgICAgIlBBMDI0IjogIjA2OjMwIiwKICAgICAgIlBBMDI1IjogIjA3OjAwIiwKICAgICAgIlBBMDI2IjogIjA2OjU5IiwKICAgICAgIlBBMDI3IjogIjA3OjM1IiwKICAgICAgIlBBMDI4IjogIjA3OjM2IiwKICAgICAgIlBBMDI5IjogIjA3OjEwIiwKICAgICAgIlBBMDMwIjogIjA1OjQ4IiwKICAgICAgIlBBMDMxIjogIjA3OjQ3IiwKICAgICAgIlBBMDMyIjogIjA2OjA5IiwKICAgICAgIlBBMDM1IjogIjA2OjMwIiwKICAgICAgIlBBMDM2IjogIjA2OjI4IiwKICAgICAgIlBBMDM3IjogIjA2OjE1IiwKICAgICAgIlBBMDM4IjogIjA2OjU5IiwKICAgICAgIlBBMDM5IjogIjA1OjU2IiwKICAgICAgIlBBMDQwIjogIjA3OjI4IiwKICAgICAgIlBBMDQxIjogIjA3OjI2IiwKICAgICAgIlBBMDQ0IjogIjA3OjQwIiwKICAgICAgIlBBMDQ1IjogIjA2OjA2IiwKICAgICAgIlBBMDQ2IjogIjA2OjM1IiwKICAgICAgIlBBMDQ3IjogIjA2OjA1IiwKICAgICAgIlBBMDQ4IjogIjA2OjE1IiwKICAgICAgIlBBMDQ5IjogIjA2OjQ3IiwKICAgICAgIlBBMDUxIjogIjA1OjM0IiwKICAgICAgIlBBMDUyIjogIjA1OjI3IiwKICAgICAgIlBBMDUzIjogIjA3OjAxIiwKICAgICAgIlBBMDU1IjogIjA2OjI1IiwKICAgICAgIlBBMDU2IjogIjA2OjI4IiwKICAgICAgIlBBMDU3IjogIjA3OjE2IiwKICAgICAgIlBBMDU4IjogIjA2OjU1IiwKICAgICAgIlBBMDYxIjogIjA3OjUxIiwKICAgICAgIlBBMDYyIjogIjA2OjMzIiwKICAgICAgIlBBMDY1IjogIjA2OjMwIiwKICAgICAgIlBBMDY3IjogIjA2OjMwIiwKICAgICAgIlBBMDY5IjogIjA3OjE3IiwKICAgICAgIlBBMDcwIjogIjA2OjU4IiwKICAgICAgIlBBMDcxIjogIjA2OjM1IiwKICAgICAgIlBBMDcyIjogIjA1OjQ4IiwKICAgICAgIlBBMDczIjogIjA2OjM2IiwKICAgICAgIlBBMDc0IjogIjA3OjAwIiwKICAgICAgIlBBMDc5IjogIjA3OjExIiwKICAgICAgIlBBMDg0IjogIjA3OjQwIiwKICAgICAgIlBBMDg4IjogIjA2OjEzIiwKICAgICAgIlBBMDkwIjogIjA2OjA1IiwKICAgICAgIlBBMDkxIjogIjA2OjMwIiwKICAgICAgIlBBMDk0IjogIjA1OjU4IiwKICAgICAgIlBBMDk1IjogIjA1OjQ1IiwKICAgICAgIlBBMDk2IjogIjA2OjIxIiwKICAgICAgIlBBMDk3IjogIjA2OjI1IiwKICAgICAgIlBBMDk4IjogIjA2OjAzIiwKICAgICAgIlBBMDk5IjogIjA2OjQ0IiwKICAgICAgIlBBMTAxIjogIjA3OjE1IiwKICAgICAgIlBBMTA0IjogIjA2OjAzIiwKICAgICAgIlBBMTA5IjogIjA2OjQzIiwKICAgICAgIlBBMTEwIjogIjA2OjI5IiwKICAgICAgIlBBMTEyIjogIjA1OjE3IiwKICAgICAgIlBBMTEzIjogIjA3OjEwIiwKICAgICAgIlBBMTE1IjogIjA2OjE4IiwKICAgICAgIlBBMTI5IjogIjA2OjE5IiwKICAgICAgIlBBMTMwIjogIjA2OjE4IiwKICAgICAgIlBBMTMxIjogIjA1OjE4IiwKICAgICAgIlBBMTQyIjogIjA2OjA5IiwKICAgICAgIlBBMTQ4IjogIjA3OjIxIiwKICAgICAgIlBBMTU0IjogIjA3OjA2IiwKICAgICAgIlBBNTE0IjogIjA2OjMwIiwKICAgICAgIlBBNTE1IjogIjA2OjMwIiwKICAgICAgIlBBNTE2IjogIjA2OjMwIiwKICAgICAgIlBBNTIxIjogIjA3OjAwIiwKICAgICAgIlBBNTIyIjogIjA2OjMwIgogICAgfSwKICAgICJGZXN0aXZvIjogewogICAgICAiUEEwMDEiOiAiMDY6MTIiLAogICAgICAiUEEwMDIiOiAiMDc6MDEiLAogICAgICAiUEEwMDMiOiAiMDQ6NTAiLAogICAgICAiUEEwMDQiOiAiMDY6MzYiLAogICAgICAiUEEwMDUiOiAiMDY6NDUiLAogICAgICAiUEEwMDYiOiAiMDQ6NTAiLAogICAgICAiUEEwMDciOiAiMDc6MTAiLAogICAgICAiUEEwMDgiOiAiMDc6MDQiLAogICAgICAiUEEwMTAiOiAiMDc6MDAiLAogICAgICAiUEEwMTEiOiAiMDc6MjAiLAogICAgICAiUEEwMTMiOiAiMDc6NTkiLAogICAgICAiUEEwMTQiOiAiMDc6MTAiLAogICAgICAiUEEwMjQiOiAiMDY6MzAiLAogICAgICAiUEEwMzUiOiAiMDY6MzAiLAogICAgICAiUEEwOTEiOiAiMDY6MzAiCiAgICB9LAogICAgIkFsdHJpX1R1cm5pIjogewogICAgICAiRE0iOiAiMDY6MzAiLAogICAgICAiREkiOiAiMDY6MzAiLAogICAgICAiRFMiOiAiMDY6MzAiLAogICAgICAiRkVSSUUiOiAiMDY6MzAiLAogICAgICAiUklQT1NPIjogIjA2OjMwIiwKICAgICAgIkxFR0dFIDEwNCI6ICIwNjozMCIsCiAgICAgICJDT05HRURPIFBBUkVOVEFMRSI6ICIwNjozMCIsCiAgICAgICJMVVRUTyI6ICIwNjozMCIsCiAgICAgICJDT05HRURPIEZFU1RJVk8iOiAiMDY6MzAiLAogICAgICAiTUFMQVRUSUEiOiAiMDY6MzAiLAogICAgICAiRE9OQVpJT05FIFNBTkdVRSI6ICIwNjozMCIsCiAgICAgICJWSVNJVEFfTUVESUNBIjogIjA2OjMwIiwKICAgICAgIlZFUklGSUNBIjogIjA2OjMwIiwKICAgICAgIlFVQUxJVEEnIjogIjA2OjMwIiwKICAgICAgIklORk9SVFVOSU8iOiAiMDY6MzAiLAogICAgICAiQVNQRVRUQVRJVkEiOiAiMDY6MzAiLAogICAgICAiQ0FQTF8xIjogIjA2OjMwIiwKICAgICAgIkNBUExfMiI6ICIwNjozMCIsCiAgICAgICJDQVBMXzMiOiAiMDY6MzAiCiAgICB9CiAgfSwKICAiYnVzZXMiOiBbCiAgICAiNy45MTkiLAogICAgIjcuOTk0IiwKICAgICI4LjI4MyIsCiAgICAiOC4yODQiLAogICAgIjguMzAyIiwKICAgICI4LjMwNCIsCiAgICAiOC4zMDUiLAogICAgIjguMzA2IiwKICAgICI4LjMwNyIsCiAgICAiOC4zMDgiLAogICAgIjguMzA5IiwKICAgICI4LjMxMCIsCiAgICAiOC4zMTEiLAogICAgIjguNDIyIiwKICAgICIxNC4xNjUiLAogICAgIjE0LjE2NiIsCiAgICAiMTQuMTgyIiwKICAgICIxNC4xODMiLAogICAgIjE0LjE5OSIsCiAgICAiMTQuMjAwIiwKICAgICIxNC4yMDEiLAogICAgIjE0LjIwMiIsCiAgICAiMTQuMjAzIiwKICAgICIxNC4yMDQiLAogICAgIjE0LjI3MyIsCiAgICAiMTQuMjc0IiwKICAgICIxNC4yNzUiLAogICAgIjE0LjI3NiIsCiAgICAiMTQuMjc3IiwKICAgICIxNC4yNzgiLAogICAgIjE0LjcxNSIsCiAgICAiMTQuNzE3IiwKICAgICIxNC43MTgiLAogICAgIjE0LjcxOSIsCiAgICAiMTQuNzIwIiwKICAgICIxNC43MjEiLAogICAgIjE0LjcyMiIsCiAgICAiMTQuNzI0IiwKICAgICIxNC43MjUiLAogICAgIjE0LjcyNiIsCiAgICAiMTQuNzI4IiwKICAgICIxNC43MjkiLAogICAgIjE0LjczMCIsCiAgICAiMTQuNzMyIiwKICAgICIxNC43MzQiLAogICAgIjE0LjczNSIsCiAgICAiMTQuNzM2IiwKICAgICIxNC43MzgiLAogICAgIjI0LjAyNCIsCiAgICAiMjQuMDI1IiwKICAgICIyNC4wMjYiLAogICAgIjI0LjAyNyIsCiAgICAiMjQuMDI4IiwKICAgICIyNC4wMjkiLAogICAgIjI0LjAzMCIsCiAgICAiMzQuMTExIiwKICAgICIzNC4xMTIiLAogICAgIjM0LjExMyIsCiAgICAiMzQuMTE0IiwKICAgICIzNC4xMTUiLAogICAgIjM0LjExNiIsCiAgICAiMzQuMTE3IiwKICAgICIzNC4xMjAiLAogICAgIjM0LjEyMSIsCiAgICAiMzQuMTIyIiwKICAgICIzNC4xMjMiLAogICAgIjM0LjEyNCIsCiAgICAiMzQuMTI1IiwKICAgICIzNC4xMjYiLAogICAgIjM0LjEyNyIsCiAgICAiMzQuMTQxIiwKICAgICIzNC4xNDIiLAogICAgIjM0LjE0MyIsCiAgICAiMzQuMTQ0IiwKICAgICIzNC4xNDUiLAogICAgIjM0LjE0NiIsCiAgICAiMzQuMTQ3IiwKICAgICIzNC4xNDgiLAogICAgIjM5LjA3NCIsCiAgICAiMzkuMDc1IiwKICAgICIzOS4wNzYiLAogICAgIjM5LjA3NyIsCiAgICAiMzkuMDc4IiwKICAgICIzOS4wODciLAogICAgIjM5LjA4OCIsCiAgICAiMzkuMTA1IiwKICAgICIzOS4xMDYiLAogICAgIjM5LjExMSIsCiAgICAiMzkuMTEyIiwKICAgICI0MC4wMDEiLAogICAgIjQwLjAwMiIsCiAgICAiNDAuMDAzIiwKICAgICI0MC4wMDQiLAogICAgIjQwLjAwNSIsCiAgICAiNDEuMjA1IiwKICAgICI0MS4yMDYiLAogICAgIjQxLjIwNyIsCiAgICAiNDEuMjA4IiwKICAgICI0MS4yMDkiLAogICAgIjQxLjIxMCIsCiAgICAiNDEuMjExIiwKICAgICI0MS4yMTIiLAogICAgIjQxLjIxMyIsCiAgICAiNDEuMjE0IiwKICAgICI0MS4yMTUiLAogICAgIjQxLjIxNiIsCiAgICAiNDEuMjE3IiwKICAgICI3My4zNTMiLAogICAgIjczLjM1NSIsCiAgICAiNzMuMzU2IiwKICAgICI3My4zNTciLAogICAgIjczLjM1OCIsCiAgICAiNzMuNjg5IiwKICAgICI3My42OTAiLAogICAgIjczLjY5MSIsCiAgICAiNzMuNjkyIiwKICAgICI3My42OTMiLAogICAgIjczLjgyNCIsCiAgICAiNzMuODI1IiwKICAgICI3My44MjYiLAogICAgIjczLjgyNyIsCiAgICAiNzMuODI4IiwKICAgICI3My44MjkiLAogICAgIjczLjg2NyIsCiAgICAiNzMuODcxIiwKICAgICI3My44NzIiLAogICAgIjczLjg3MyIsCiAgICAiNzMuODc0IiwKICAgICI3My44ODYiLAogICAgIjczLjg4NyIsCiAgICAiNzMuODg4IiwKICAgICI3My45NDciLAogICAgIjczLjk0OCIsCiAgICAiNzMuOTk0IiwKICAgICI5OS4wMDgiCiAgXSwKICAiY2FsZW5kYXJpbyI6IHsKICAgICJmZXN0aXZpIjogWwogICAgICAiMjAyNy0wMS0wMSIsCiAgICAgICIyMDI3LTAxLTA2IiwKICAgICAgIjIwMjctMDMtMjgiLAogICAgICAiMjAyNy0wMy0yOSIsCiAgICAgICIyMDI3LTA0LTI1IiwKICAgICAgIjIwMjctMDUtMDEiLAogICAgICAiMjAyNy0wNi0wMiIsCiAgICAgICIyMDI3LTA4LTE1IiwKICAgICAgIjIwMjctMTEtMDEiLAogICAgICAiMjAyNy0xMi0wOCIsCiAgICAgICIyMDI3LTEyLTI1IiwKICAgICAgIjIwMjctMTItMjYiCiAgICBdLAogICAgIm5vblNjb2xhc3RpY2kiOiBbCiAgICAgICIyMDI3LTAxLTAyIiwKICAgICAgIjIwMjctMDEtMDMiLAogICAgICAiMjAyNy0wMS0wNCIsCiAgICAgICIyMDI3LTAxLTA1IiwKICAgICAgIjIwMjctMDItMDgiLAogICAgICAiMjAyNy0wMi0wOSIsCiAgICAgICIyMDI3LTAzLTI1IiwKICAgICAgIjIwMjctMDMtMjYiLAogICAgICAiMjAyNy0wMy0yNyIsCiAgICAgICIyMDI3LTAzLTMwIiwKICAgICAgIjIwMjctMTItMjMiLAogICAgICAiMjAyNy0xMi0yNCIsCiAgICAgICIyMDI3LTEyLTI3IiwKICAgICAgIjIwMjctMTItMjgiLAogICAgICAiMjAyNy0xMi0yOSIsCiAgICAgICIyMDI3LTEyLTMwIiwKICAgICAgIjIwMjctMTItMzEiCiAgICBdLAogICAgInVsdGltb0dpb3Jub1NjdW9sYSI6ICIyMDI3LTA2LTA4IiwKICAgICJwcmltb0dpb3Jub1NjdW9sYVNlY29uZG9TZW1lc3RyZSI6ICIyMDI3LTA5LTE1IgogIH0KfQo=, all'apertura lo trovano tutti.
      Solo pesi, periodi, autobus, calendario e impronta del PIN. */
   tablesExportedVersion=Math.max(tablesVersion, tablesExportedVersion)+1;
   saveTables();
@@ -3183,20 +3213,30 @@ function forgetLastExport(id){
    scaricati. Accenti e segni diventano lettere semplici e trattini
    bassi; il contenuto del file non cambia, quindi Importa lo rilegge
    come i file vecchi. */
-function exportFileName(now){
+function safeExportName(){
   var name=String(curOperator||"");
   if(name.normalize) name=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   name=name.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60).replace(/_+$/,"");
-  if(!name) name="SENZA_NOME";
+  return name || "SENZA_NOME";
+}
+function exportFileName(now){
   var pad=function(n){ return (n<10?"0":"")+n; };
-  return "Media_Mensile_Pro_2027_"+name+"_"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+
+  return "Media_Mensile_Pro_2027_"+safeExportName()+"_"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+
     pad(now.getDate())+"_"+pad(now.getHours())+pad(now.getMinutes())+".csv";
+}
+/* Su Drive il file ha sempre lo stesso nome per persona: ogni copia
+   aggiorna quel file, senza riempire il Drive di copie vecchie. */
+function driveFileName(){
+  return "Media_Mensile_Pro_2027_"+safeExportName()+"_copia_Drive.csv";
 }
 function csvField(v){
   var s=String(v===null||v===undefined?"":v);
   return /[";\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
 }
-document.getElementById("btnCsv").addEventListener("click",function(){
+/* Il contenuto della copia è uno solo: Esporta manuale e Copia su
+   Drive salvano lo stesso identico file, così Importa lo rilegge
+   allo stesso modo da dove arriva. */
+function buildExportCsv(){
   var rows=[["Operatore","Matricola","Nota_giorno","Data","Giorno","Periodo","Turno","Peso","Differenza","STRD_min","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario"]];
   if(String(curNote||"").trim()) rows[0].push("Nota_persona");
   MONTHS.forEach(function(M){
@@ -3230,14 +3270,216 @@ document.getElementById("btnCsv").addEventListener("click",function(){
       rows.push(outRow);
     }
   });
-  if(rows.length===1){ toast("Nessun giorno da esportare"); return; }
-  var csv=rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
+  if(rows.length===1) return null;
+  return rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
+}
+document.getElementById("btnCsv").addEventListener("click",function(){
+  var csv=buildExportCsv();
+  if(csv===null){ toast("Nessun giorno da esportare"); return; }
   var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
   var now=new Date();
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=exportFileName(now);
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   rememberLastExport(now);
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+});
+/* ---------- Copia su Drive (bozza) ----------
+   Ogni persona salva sul proprio Drive: la mail serve a Google per
+   proporre l'account giusto, il permesso lo dà la persona una volta
+   sola nella schermata di Google. L'app può toccare solo il file di
+   copia che crea lei (permesso drive.file): non vede gli altri file
+   del Drive e niente arriva all'amministratore.
+   Per attivarla serve una volta sola il codice Google dell'app
+   (OAuth Client ID) registrato per l'indirizzo dove l'app è
+   pubblicata: finché DRIVE_CLIENT_ID è vuoto, mail e scelta ogni
+   quanto restano salvati e il tasto lo dice in chiaro, senza
+   fingere un salvataggio. Esporta manuale non cambia. */
+var DRIVE_CLIENT_ID = "";
+var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+var driveBusy = false;
+var driveAutoTried = false;
+function driveMap(){
+  var v=lsGet(LS.drive);
+  return (v && typeof v==="object" && !Array.isArray(v)) ? v : {};
+}
+function driveState(){
+  var ap=activeProfile();
+  var s=ap ? driveMap()[ap.id] : null;
+  if(!s || typeof s!=="object") s={};
+  return {
+    email: String(s.email||""),
+    freq: (s.freq==="month"||s.freq==="manual") ? s.freq : "week",
+    last: String(s.last||""),
+    fileId: String(s.fileId||""),
+    connected: !!s.connected
+  };
+}
+function saveDriveState(patch){
+  var ap=activeProfile(); if(!ap) return;
+  var map=driveMap();
+  var s=driveState();
+  Object.keys(patch||{}).forEach(function(k){ s[k]=patch[k]; });
+  map[ap.id]=s;
+  lsSet(LS.drive, map);
+}
+function forgetDrive(id){
+  var map=driveMap();
+  if(id in map){ delete map[id]; lsSet(LS.drive, map); }
+}
+function driveIntervalMs(freq){
+  return freq==="month" ? 30*24*60*60*1000 : 7*24*60*60*1000;
+}
+function driveDue(s, now){
+  if(s.freq==="manual") return false;
+  var last=s.last ? new Date(s.last).getTime() : NaN;
+  if(isNaN(last)) return true;
+  return now.getTime()-last >= driveIntervalMs(s.freq);
+}
+function fmtDriveDate(d){
+  var pad=function(n){ return (n<10?"0":"")+n; };
+  return d.getDate()+" "+MONTHS[d.getMonth()].n.toLowerCase()+" "+d.getFullYear()+
+    " alle "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function renderDrive(){
+  var emailEl=document.getElementById("driveEmail");
+  var statusEl=document.getElementById("driveStatus");
+  if(!emailEl || !statusEl) return;
+  var s=driveState();
+  if(document.activeElement!==emailEl) emailEl.value=s.email;
+  document.querySelectorAll("[data-drive-freq]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-drive-freq")===s.freq ? "true" : "false");
+  });
+  var last=s.last ? new Date(s.last) : null;
+  statusEl.textContent=(last && !isNaN(last.getTime()))
+    ? "Ultima copia su Drive: "+fmtDriveDate(last)
+    : "Ultima copia su Drive: mai";
+}
+function setDriveBusy(busy){
+  driveBusy=busy;
+  var btn=document.getElementById("btnDriveSave");
+  if(!btn) return;
+  btn.disabled=busy;
+  btn.textContent=busy ? "Salvataggio su Drive…" : "Salva copia su Drive ora";
+}
+var gisLoadPromise=null;
+function loadGoogleIdentity(){
+  if(window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+  if(gisLoadPromise) return gisLoadPromise;
+  gisLoadPromise=new Promise(function(resolve,reject){
+    var sc=document.createElement("script");
+    sc.src="https://accounts.google.com/gsi/client";
+    sc.async=true;
+    sc.onload=function(){ resolve(); };
+    sc.onerror=function(){ gisLoadPromise=null; reject(new Error("gis")); };
+    document.head.appendChild(sc);
+  });
+  return gisLoadPromise;
+}
+function driveAccessToken(s, interactive){
+  return loadGoogleIdentity().then(function(){
+    return new Promise(function(resolve,reject){
+      var client=window.google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        hint: s.email || undefined,
+        callback: function(resp){
+          if(resp && resp.access_token) resolve(resp.access_token);
+          else reject(new Error((resp && resp.error) || "no_token"));
+        },
+        error_callback: function(err){ reject(new Error((err && err.type) || "oauth")); }
+      });
+      client.requestAccessToken({prompt: interactive && !s.connected ? "consent" : ""});
+    });
+  });
+}
+function driveUpload(token, s, csv){
+  var boundary="mmpub"+Date.now().toString(36)+Math.floor(Math.random()*999999).toString(36);
+  var meta={name:driveFileName(), mimeType:"text/csv",
+    description:"Copia di sicurezza di Media Mensile Pro (2027). Si ripristina con Importa nell'app."};
+  var body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
+    JSON.stringify(meta)+"\r\n--"+boundary+"\r\nContent-Type: text/csv; charset=UTF-8\r\n\r\n"+
+    "\ufeff"+csv+"\r\n--"+boundary+"--";
+  var url=s.fileId
+    ? "https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(s.fileId)+"?uploadType=multipart&fields=id,name"
+    : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name";
+  return fetch(url,{
+    method: s.fileId ? "PATCH" : "POST",
+    headers:{Authorization:"Bearer "+token, "Content-Type":"multipart/related; boundary="+boundary},
+    body:body
+  }).then(function(r){
+    if(r.status===404 && s.fileId){
+      /* il file di copia è stato cancellato dal Drive: se ne crea uno nuovo */
+      var retry=driveState(); retry.fileId="";
+      return driveUpload(token, retry, csv);
+    }
+    if(!r.ok) throw new Error("drive_"+r.status);
+    return r.json();
+  });
+}
+function saveToDrive(interactive){
+  if(driveBusy) return Promise.resolve(false);
+  var s=driveState();
+  if(!DRIVE_CLIENT_ID){
+    if(interactive) toast("Copia su Drive non ancora attiva");
+    renderDrive();
+    return Promise.resolve(false);
+  }
+  var emailEl=document.getElementById("driveEmail");
+  var email=String((emailEl && emailEl.value) || s.email || "").trim();
+  if(interactive && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    toast("Scrivi prima la tua mail Google");
+    if(emailEl) emailEl.focus();
+    return Promise.resolve(false);
+  }
+  var csv=buildExportCsv();
+  if(csv===null){
+    if(interactive) toast("Nessun giorno da salvare su Drive");
+    return Promise.resolve(false);
+  }
+  saveDriveState({email:email});
+  s=driveState();
+  setDriveBusy(true);
+  return driveAccessToken(s, interactive).then(function(token){
+    return driveUpload(token, s, csv);
+  }).then(function(file){
+    saveDriveState({email:email, last:new Date().toISOString(),
+      fileId:String((file && file.id) || s.fileId || ""), connected:true});
+    setDriveBusy(false);
+    renderDrive();
+    toast("Copia salvata sul tuo Drive");
+    return true;
+  }).catch(function(){
+    setDriveBusy(false);
+    renderDrive();
+    if(interactive) toast("Copia su Drive non riuscita. Riprova.");
+    return false;
+  });
+}
+/* All'apertura (e quando l'app installata viene ripresa): se è passata
+   una settimana o un mese dall'ultima copia e il permesso è già stato
+   dato, la copia si salva da sola. Se il telefono si rompe prima, su
+   Drive resta l'ultima copia salvata: per questo «Ogni settimana» è
+   la scelta di partenza. Un solo tentativo per apertura, in silenzio. */
+function maybeAutoDrive(){
+  if(driveAutoTried || driveBusy || !DRIVE_CLIENT_ID) return;
+  var s=driveState();
+  if(!s.connected || !s.email || !driveDue(s, new Date())) return;
+  if(buildExportCsv()===null) return;
+  driveAutoTried=true;
+  saveToDrive(false);
+}
+document.getElementById("driveEmail").addEventListener("change",function(){
+  saveDriveState({email:String(this.value||"").trim()});
+  renderDrive();
+});
+document.querySelectorAll("[data-drive-freq]").forEach(function(b){
+  b.addEventListener("click",function(){
+    saveDriveState({freq:b.getAttribute("data-drive-freq")});
+    renderDrive();
+  });
+});
+document.getElementById("btnDriveSave").addEventListener("click",function(){
+  saveToDrive(true);
 });
 /* ---------- Importa: rilegge il file di Esporta e ripristina i giorni
    della persona attiva, senza cancellare i giorni già presenti.
@@ -3642,6 +3884,9 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
      se arrivano, saldo e medie si ricalcolano subito. Lo stesso
      controllo riparte da solo quando l'app installata viene ripresa */
   loadCentralTables();
+  /* copia su Drive scaduta (settimana o mese scelto): si salva da
+     sola all'apertura, se il permesso Google è già stato dato */
+  maybeAutoDrive();
   /* All'apertura l'app va da sola sul giorno di oggi, sempre.
      Lo scorrimento è immediato, non animato, e viene ripetuto una volta
      dopo il primo disegno perché sul telefono la pagina può assestarsi
@@ -3677,7 +3922,7 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   window.addEventListener("load", function () {
     try {
       navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {
-        return;
+        return navigator.serviceWorker.register("sw.js");
       }).catch(function () {});
     } catch (e) {}
   });
