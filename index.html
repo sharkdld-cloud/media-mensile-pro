@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
      così Chrome riconosce questa app e non Muse. -->
-<link rel="manifest" href="manifest.json" />
+<link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2VkZjBlYyIsImRlc2NyaXB0aW9uIjoiQXBwIHBlciBpbnNlcmlyZSBpIHR1cm5pIGRpIGxhdm9ybyBlIGNhbGNvbGFyZSBzYWxkbyBlIG1lZGlhIG1lbnNpbGUsIGRhbCAxwrAgZ2VubmFpbyBhbCAzMSBkaWNlbWJyZSAyMDI3LiIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwiaWQiOiJodHRwczovL211c2UuYWkvcy9tZWRpYS1tZW5zaWxlLXByby1wdWJibGljYS14YnhrNnhuMnhkeXhobTZyL3VnRUVBS09ZU3BNMzZiU0VzdnBkM0VhRlVlOG1uekRiZjhpVVRFZ01pazQiLCJsYW5nIjoiaXQiLCJuYW1lIjoiTWVkaWEgTWVuc2lsZSBQcm8iLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0IiwicHJlZmVyX3JlbGF0ZWRfYXBwbGljYXRpb25zIjpmYWxzZSwic2NvcGUiOiJodHRwczovL211c2UuYWkvcy9tZWRpYS1tZW5zaWxlLXByby1wdWJibGljYS14YnhrNnhuMnhkeXhobTZyL3VnRUVBS09ZU3BNMzZiU0VzdnBkM0VhRlVlOG1uekRiZjhpVVRFZ01pazQiLCJzaG9ydF9uYW1lIjoiTWVkaWEgTWVuc2lsZSBQcm8iLCJzdGFydF91cmwiOiJodHRwczovL211c2UuYWkvcy9tZWRpYS1tZW5zaWxlLXByby1wdWJibGljYS14YnhrNnhuMnhkeXhobTZyL3VnRUVBS09ZU3BNMzZiU0VzdnBkM0VhRlVlOG1uekRiZjhpVVRFZ01pazQiLCJ0aGVtZV9jb2xvciI6IiMwZTVlNDMifQ==" crossorigin="use-credentials" />
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
@@ -2948,7 +2948,7 @@ function loadCentralTables(){
      ogni ripresa leggono il file centrale più nuovo pubblicato
      accanto all'app */
   var centralRejected=false;
-  fetch("assets/tabelle.json?v="+Date.now(), opts).then(function(res){
+  fetch("assets/tabelle.json?t="+Date.now(), opts).then(function(res){
     if(!res.ok){ centralRejected=true; throw new Error("http "+res.status); }
     return res.json().catch(function(e){ centralRejected=true; throw e; });
   }).then(function(parsed){
@@ -3283,18 +3283,19 @@ document.getElementById("btnCsv").addEventListener("click",function(){
   rememberLastExport(now);
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
 });
-/* ---------- Copia su Drive (bozza) ----------
+/* ---------- Copia su Drive ----------
    Ogni persona salva sul proprio Drive: la mail serve a Google per
    proporre l'account giusto, il permesso lo dà la persona una volta
    sola nella schermata di Google. L'app può toccare solo il file di
    copia che crea lei (permesso drive.file): non vede gli altri file
    del Drive e niente arriva all'amministratore.
-   Per attivarla serve una volta sola il codice Google dell'app
-   (OAuth Client ID) registrato per l'indirizzo dove l'app è
-   pubblicata: finché DRIVE_CLIENT_ID è vuoto, mail e scelta ogni
-   quanto restano salvati e il tasto lo dice in chiaro, senza
-   fingere un salvataggio. Esporta manuale non cambia. */
-var DRIVE_CLIENT_ID = "";
+   Codice Google dell'app (OAuth Client ID) registrato per
+   l'indirizzo dove l'app è pubblicata
+   (https://sharkdld-cloud.github.io): da quell'indirizzo il tasto
+   salva davvero; da un altro indirizzo Google rifiuta il permesso
+   e l'app lo dice in chiaro, senza fingere un salvataggio.
+   Esporta manuale non cambia. */
+var DRIVE_CLIENT_ID = "962286084680-27fioqrdiomq198293panad8inpcokjv.apps.googleusercontent.com";
 var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 var driveBusy = false;
 var driveAutoTried = false;
@@ -3922,7 +3923,7 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   window.addEventListener("load", function () {
     try {
       navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {
-        return navigator.serviceWorker.register("sw.js");
+        return navigator.serviceWorker.register("data:application/javascript;base64,LyogTWVkaWEgTWVuc2lsZSBQcm8gLSBzZXJ2aWNlIHdvcmtlciBtaW5pbW8uCiAgIE5lc3N1bmEgY2FjaGUgZGVsbCdhcHA6IG9nbmkgYXBlcnR1cmEgY2FyaWNhIHNlbXByZSBsJ3VsdGltYSB2ZXJzaW9uZQogICBwdWJibGljYXRhIGFsbG8gc3Rlc3NvIGxpbmsgcHViYmxpY28uIFNlcnZlIHNvbG8gYSByZW5kZXJlIGwnYXBwCiAgIGluc3RhbGxhYmlsZSBkYSBDaHJvbWUgY29tZSBNZWRpYSBNZW5zaWxlIFByby4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgc2VsZi5za2lwV2FpdGluZygpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgZXZlbnQucmVzcG9uZFdpdGgoZmV0Y2goZXZlbnQucmVxdWVzdCkpOwp9KTsK");
       }).catch(function () {});
     } catch (e) {}
   });
