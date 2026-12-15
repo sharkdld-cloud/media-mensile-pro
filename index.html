@@ -3286,9 +3286,15 @@ document.getElementById("btnCsv").addEventListener("click",function(){
 /* ---------- Copia su Drive ----------
    Ogni persona salva sul proprio Drive: la mail serve a Google per
    proporre l'account giusto, il permesso lo dà la persona una volta
-   sola nella schermata di Google. L'app può toccare solo il file di
+   sola nella schermata di Google. L'app può toccare solo i file di
    copia che crea lei (permesso drive.file): non vede gli altri file
    del Drive e niente arriva all'amministratore.
+   Prima di salvare, l'app cerca sul Drive il file di copia con lo
+   stesso nome e aggiorna sempre quello: così telefono e computer
+   aggiornano un solo file, senza doppioni. Se sul Drive ci sono già
+   due copie con lo stesso nome (create prima di questa correzione),
+   aggiorna la più recente e non cancella niente: da quel momento
+   tutti gli apparecchi aggiornano quella.
    Codice Google dell'app (OAuth Client ID) registrato per
    l'indirizzo dove l'app è pubblicata
    (https://sharkdld-cloud.github.io): da quell'indirizzo il tasto
@@ -3393,28 +3399,79 @@ function driveAccessToken(s, interactive){
     });
   });
 }
-function driveUpload(token, s, csv){
+/* Cerca sul Drive il file di copia già presente con lo stesso nome.
+   Con il permesso drive.file la ricerca vede solo i file creati
+   dall'app, anche da un altro apparecchio con lo stesso account
+   Google. Se ce ne sono più di uno con lo stesso nome, vince il più
+   recente: è quello che aggiorneranno tutti gli apparecchi.
+   Se la ricerca non riesce si ferma tutto, senza creare un file
+   nuovo: meglio riprovare che fare un doppione. */
+function driveFindExisting(token, name){
+  var q="name = '"+String(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+
+    "' and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+  var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
+    "&fields="+encodeURIComponent("files(id,name,modifiedTime)")+
+    "&orderBy="+encodeURIComponent("modifiedTime desc")+"&pageSize=10&spaces=drive";
+  return fetch(url,{headers:{Authorization:"Bearer "+token}}).then(function(r){
+    if(!r.ok) throw new Error("drive_search_"+r.status);
+    return r.json();
+  }).then(function(data){
+    var files=((data && data.files) || []).filter(function(f){
+      return f && f.id && f.name===name;
+    });
+    files.sort(function(a,b){
+      return String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
+    });
+    return files.length ? files[0] : null;
+  });
+}
+function driveWriteFile(token, fileId, name, csv){
   var boundary="mmpub"+Date.now().toString(36)+Math.floor(Math.random()*999999).toString(36);
-  var meta={name:driveFileName(), mimeType:"text/csv",
+  var meta={name:name, mimeType:"text/csv",
     description:"Copia di sicurezza di Media Mensile Pro (2027). Si ripristina con Importa nell'app."};
   var body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
     JSON.stringify(meta)+"\r\n--"+boundary+"\r\nContent-Type: text/csv; charset=UTF-8\r\n\r\n"+
     "\ufeff"+csv+"\r\n--"+boundary+"--";
-  var url=s.fileId
-    ? "https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(s.fileId)+"?uploadType=multipart&fields=id,name"
+  var url=fileId
+    ? "https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(fileId)+"?uploadType=multipart&fields=id,name"
     : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name";
   return fetch(url,{
-    method: s.fileId ? "PATCH" : "POST",
+    method: fileId ? "PATCH" : "POST",
     headers:{Authorization:"Bearer "+token, "Content-Type":"multipart/related; boundary="+boundary},
     body:body
   }).then(function(r){
-    if(r.status===404 && s.fileId){
-      /* il file di copia è stato cancellato dal Drive: se ne crea uno nuovo */
-      var retry=driveState(); retry.fileId="";
-      return driveUpload(token, retry, csv);
+    if(!r.ok){
+      var err=new Error("drive_"+r.status);
+      err.status=r.status;
+      throw err;
     }
-    if(!r.ok) throw new Error("drive_"+r.status);
     return r.json();
+  });
+}
+function driveUpload(token, s, csv){
+  var name=driveFileName();
+  return driveFindExisting(token, name).then(function(existing){
+    /* File già sul Drive: si aggiorna quello, anche se questo
+       apparecchio non lo conosceva o ne ricordava un altro.
+       Nessun file con quel nome: si riusa quello ricordato da
+       questo apparecchio (per esempio se il nome della persona è
+       cambiato, lo stesso file prende il nome nuovo), altrimenti
+       se ne crea uno. */
+    var targetId=existing ? existing.id : (s.fileId || "");
+    return driveWriteFile(token, targetId, name, csv).catch(function(err){
+      if(!err || err.status!==404 || !targetId) throw err;
+      /* Il file non c'è più (cancellato dal Drive, o sparito tra la
+         ricerca e il salvataggio): si cerca di nuovo. Se un altro
+         apparecchio lo ha ricreato nel frattempo si aggiorna quello,
+         altrimenti se ne crea uno nuovo. Se la ricerca lo mostra
+         ancora ma il salvataggio dice che non c'è, ci si ferma:
+         niente doppioni. */
+      return driveFindExisting(token, name).then(function(again){
+        if(again && again.id!==targetId) return driveWriteFile(token, again.id, name, csv);
+        if(again) throw err;
+        return driveWriteFile(token, "", name, csv);
+      });
+    });
   });
 }
 function saveToDrive(interactive){
