@@ -128,14 +128,27 @@
   .strd{display:flex;flex-direction:column;gap:2px}
   .strd .strdlab,.strdwrap .strdlab{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
   .strd input{width:118px;text-align:center;font-variant-numeric:tabular-nums;font-weight:800}
-  /* Straordinario: minuti a mano, elenco Turno straordinario e contatore
-     a parte dello straordinario da turno, uno a fianco all'altro */
-  .strdwrap{display:grid;grid-template-columns:118px minmax(160px,1fr) 92px;gap:8px;align-items:start;flex:1 1 440px;min-width:min(440px,100%)}
-  .strdturno,.strdcounter{display:flex;flex-direction:column;gap:2px;min-width:0}
-  /* etichette alte uguali: STRD, campo Turno straordinario e contatore
+  /* Straordinario: Eccedenza a mano, elenco Turno di straordinario e
+     a destra il suo contatore del giorno (il peso del turno PA scelto),
+     con la scritta NON FA MEDIA e senza ripetere il titolo Turno di
+     straordinario. Il totale resta anche nel quadratino in alto e nel
+     Riepilogo. Conti invariati: il contatore mostra solo il peso. */
+  .strdwrap{display:grid;grid-template-columns:118px minmax(140px,1fr) 100px;gap:8px;align-items:start;flex:1 1 440px;min-width:min(440px,100%)}
+  .strdturno{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .strdcounter{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .strdcounter .strdlab{white-space:nowrap;letter-spacing:0}
+  .strdcounterval{display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 4px;border:2px solid var(--accent);border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  /* etichette alte uguali: Eccedenza e campo Turno di straordinario
      restano allineati */
   .strdwrap .strdlab{min-height:36px;display:flex;align-items:flex-end;line-height:1.2}
-  .strdcounter .num{display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 4px;border:2px solid var(--accent);border-radius:12px;background:var(--accent-soft);font-variant-numeric:tabular-nums}
+  /* Etichette chiare: sotto Eccedenza e Turno di straordinario una
+     parolina dice subito la differenza (l'Eccedenza a mano fa saldo,
+     il turno di straordinario sta a parte). Solo parole: conti
+     invariati. */
+  .strdwrap .strdlab{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0}
+  .strdsub{display:block;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);line-height:1.25}
+  #opSimilarConfirm{border-color:var(--accent)}
+  #opSimilarConfirm .btn{flex:1 1 160px}
   .clearbtn{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px;min-height:44px;margin-left:auto}
   .clearbtn:hover{color:var(--neg)}
   /* autobus */
@@ -198,7 +211,7 @@
   .sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
   .sumcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
   .sumcard h3{margin:0 0 6px;font-size:15px}
-  .sumcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
+  .sumcard dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
   .sumcard dt{color:var(--muted)} .sumcard dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   .sumcard.total{border-color:var(--accent);background:var(--accent-soft)}
   table.detail{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -228,14 +241,17 @@
      matricola: stesso aspetto del quadratino del Riepilogo
      (bordo verde, etichetta a sinistra, numero a destra), piccolo
      e ben visibile, con le sue 8 righe: Giorni, Ticket, Diaria,
-     STRD, Str. da turno, Saldo, Progressivo, Media. I numeri sono
+     STRD a mano, Contatore da turno · non fa saldo, Saldo totale,
+     Saldo progressivo, Media/giorno. Le etichette lunghe vanno a
+     capo dentro il quadratino, il numero resta intero a destra.
+     I numeri sono
      gli stessi totali del Riepilogo e si aggiornano da soli a
      ogni renderKpis. */
   .namegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"fields mini" "btns btns";gap:8px;align-items:start}
   .namegrid>.opfields{grid-area:fields;min-width:0}
   .namegrid>.opbtns{grid-area:btns;margin-top:0}
   .minisum{grid-area:mini;min-width:0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:9px 11px;box-shadow:var(--shadow)}
-  .minisum dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) 1fr;gap:2px 10px;font-size:13.5px;line-height:1.35}
+  .minisum dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13.5px;line-height:1.35}
   .minisum dt{color:var(--muted);min-width:0}
   .minisum dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .minisum dd.pos{color:var(--pos)} .minisum dd.neg{color:var(--neg)}
@@ -353,7 +369,7 @@
     #opName,#opMatr{font-size:15.5px;padding:9px 8px}
     .minisum{padding:7px 8px;border-radius:12px}
     .minisum dl{font-size:12px;line-height:1.32;gap:1px 5px}
-    .minisum dt{white-space:nowrap}
+    .minisum dt{white-space:normal;overflow-wrap:break-word}
     .day{padding:10px 11px;border-radius:14px;grid-template-columns:50px 1fr;gap:5px 10px}
     .days{gap:7px}
     .datebox .dnum{font-size:30px}
@@ -379,14 +395,15 @@
     .result{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:4px 14px}
     .result .num{font-size:18px}
     .result .lab{font-size:11px}
-    .strdwrap{grid-column:1/-1;grid-template-columns:96px minmax(0,1fr) 78px;gap:6px;flex:none;min-width:0;width:100%}
+    .strdwrap{grid-column:1/-1;grid-template-columns:88px minmax(0,1fr) 86px;gap:6px;flex:none;min-width:0;width:100%}
+    .strdcounterval{min-height:47px;font-size:17px;border-radius:11px}
     .strd{flex-direction:column;align-items:stretch;gap:2px}
-    .strdwrap .strdlab{flex:none;font-size:10.5px;letter-spacing:.02em;min-height:30px;display:flex;align-items:flex-end;line-height:1.2}
-    .strd input{width:96px;min-height:47px;font-size:19px}
+    .strdwrap .strdlab{flex:none;font-size:10.5px;letter-spacing:.02em;min-height:42px;display:flex;align-items:flex-start;justify-content:flex-end;line-height:1.2}
+    .strdsub{font-size:10px}
+    .strd input{width:88px;min-height:47px;font-size:19px}
     .strdturno .turnofield input[type="text"]{min-height:47px;padding:9px 2px 9px 8px;font-size:15.5px}
     .strdturno .turnofield input[type="text"]::placeholder{font-size:13.5px}
     .strdturno .turnoarrow{flex-basis:36px}
-    .strdcounter .num{min-height:47px;font-size:17px;border-radius:11px}
       .clearbtn{grid-column:1/-1;justify-self:end;margin-left:0;min-height:44px;font-size:14px;padding:8px 12px}
     .panel{padding:12px;border-radius:14px}
     .panel h3{font-size:16.5px}
@@ -455,10 +472,10 @@
     .result{gap:10px}
     .result .num{font-size:18px}
     .result .lab{font-size:11px}
-    .strdwrap{grid-template-columns:104px minmax(150px,1fr) 84px;gap:7px;flex-basis:400px;min-width:min(400px,100%)}
-    .strdwrap .strdlab{font-size:11px;min-height:28px}
-    .strd input{width:104px;min-height:42px;font-size:18px}
-    .strdcounter .num{min-height:42px;font-size:17px;border-radius:11px}
+    .strdwrap{grid-template-columns:100px minmax(130px,1fr) 94px;gap:7px;flex-basis:412px;min-width:min(412px,100%)}
+    .strdwrap .strdlab{font-size:11px;min-height:40px}
+    .strd input{width:100px;min-height:42px;font-size:18px}
+    .strdcounterval{min-height:42px;font-size:17px}
     .clearbtn{min-height:40px;font-size:14px;padding:8px 12px}
     .panel{padding:12px 14px;border-radius:14px;margin-bottom:10px}
     .panel h3{font-size:16px}
@@ -500,17 +517,25 @@
           <dt>Giorni</dt><dd id="miniGiorni">0</dd>
           <dt>Ticket</dt><dd id="miniTicket">0</dd>
           <dt>Diaria</dt><dd id="miniDiaria">0</dd>
-          <dt>STRD</dt><dd id="miniStrd">0:00</dd>
-          <dt>Str. da turno</dt><dd id="miniTotTurno">0:00</dd>
-          <dt>Saldo</dt><dd id="miniSaldo">—</dd>
-          <dt>Progressivo</dt><dd id="miniProgressivo">0:00</dd>
-          <dt>Media</dt><dd id="miniMedia">—</dd>
+          <dt>Eccedenza</dt><dd id="miniStrd">0:00</dd>
+          <dt>Turno di straordinario</dt><dd id="miniTotTurno">0:00</dd>
+          <dt>Saldo totale</dt><dd id="miniSaldo">—</dd>
+          <dt>Saldo progressivo</dt><dd id="miniProgressivo">0:00</dd>
+          <dt>Media/giorno</dt><dd id="miniMedia">—</dd>
         </dl>
       </div>
       <div class="opbtns">
         <button class="btn primary" id="btnOpSave">Salva nome</button>
         <button class="btn" id="btnOpAdd">+ Altra persona</button>
         <button class="btn danger" id="btnOpDel">Elimina persona</button>
+      </div>
+    </div>
+    <div id="opSimilarConfirm" class="confirmbox hidden" style="margin:12px 0 0" role="alertdialog" aria-labelledby="opSimilarConfirmText">
+      <p id="opSimilarConfirmText"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="btnOpSimilarUse">Usa la persona già presente</button>
+        <button class="btn" id="btnOpSimilarSave">Salva comunque così</button>
+        <button class="btn" id="btnOpSimilarNo">Annulla</button>
       </div>
     </div>
     <div id="opDeleteConfirm" class="confirmbox hidden" style="margin:12px 0 0">
@@ -524,7 +549,7 @@
 
   <div class="stickybar" role="region" aria-label="Contatori sempre visibili">
     <div class="cell"><div class="lab">Saldo totale</div><div class="val" id="kpiSaldo">0:00</div></div>
-    <div class="cell"><div class="lab">Media giornaliera</div><div class="val" id="kpiMedia">—</div></div>
+    <div class="cell"><div class="lab">Media al giorno</div><div class="val" id="kpiMedia">—</div></div>
     <div class="cell"><div class="lab">Giorni inseriti</div><div class="val" id="kpiGiorni">0 <small>/ 365</small></div></div>
     <div class="cell" id="kpiMalattiaCell" aria-label="Giorni di malattia segnati: 0"><div class="lab">Malattia</div><div class="val" id="kpiMalattia">0</div></div>
   </div>
@@ -579,7 +604,7 @@
     </div>
     <div class="sumgrid" id="sumGrid"></div>
     <table class="detail" id="sumTable">
-      <thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Ticket</th><th>Diaria</th><th>Somma pesi</th><th>STRD</th><th>Turno str.</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media giorno</th></tr></thead>
+      <thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Ticket</th><th>Diaria</th><th>Somma pesi</th><th>Eccedenza</th><th>Turno di straordinario</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media al giorno</th></tr></thead>
       <tbody></tbody>
     </table>
   </section>
@@ -1280,18 +1305,29 @@ function parseStrd(v){
   else { mins=parseInt(s,10)||0; }
   return neg? -mins : mins;
 }
-/* Come si legge quello che l'utente scrive nello STRD: solo minuti.
-   30 = 30 minuti (00:30), 60 = 60 minuti (01:00), 90 = 01:30, 480 = 08:00.
-   Se arriva gia' scritto con i due punti (incollato o da un vecchio file,
-   es. 1:30) vale come ore:minuti, cosi' niente si rompe. */
+/* Come si legge quello che l'utente scrive nell'Eccedenza, in due modi
+   che danno lo stesso conto:
+   - ore:minuti, come si legge sul campo: 03:00 = tre ore, 3:00 e
+     03.00 valgono uguale; senza due punti si scrivono quattro cifre,
+     0300 = 03:00, 0030 = 00:30, 1230 = 12:30;
+   - minuti come prima, fino a tre cifre: 30 = 00:30, 60 = 01:00,
+     90 = 01:30, 180 = 03:00, 480 = 08:00.
+   Cosi' tre ore si mettono scrivendo 03:00 (o 0300, o 180) e chi
+   scriveva i minuti non deve cambiare abitudine. */
 function parseStrdInput(v){
   var s=String(v===null||v===undefined?"":v).trim(); if(!s) return 0;
   var neg=false;
   if(s.charAt(0)==="-"){ neg=true; s=s.slice(1); }
   else if(s.charAt(0)==="+"){ s=s.slice(1); }
+  if(s.indexOf(":")<0 && /^\d+\.\d+$/.test(s)) s=s.replace(".",":");
   var mins, ci=s.indexOf(":");
   if(ci>=0){ mins=(parseInt(s.slice(0,ci),10)||0)*60+(parseInt(s.slice(ci+1),10)||0); }
-  else { var d=s.replace(/\D/g,""); mins=d?parseInt(d,10):0; }
+  else {
+    var d=s.replace(/\D/g,"");
+    if(!d) mins=0;
+    else if(d.length>=4) mins=(parseInt(d.slice(0,-2),10)||0)*60+(parseInt(d.slice(-2),10)||0);
+    else mins=parseInt(d,10);
+  }
   return neg? -mins : mins;
 }
 /* Turno straordinario: un secondo turno PA, scelto dall'elenco dei
@@ -1521,12 +1557,13 @@ function renderKpis(){
   document.getElementById("kpiMalattia").textContent = malattia;
   document.getElementById("kpiMalattiaCell").setAttribute("aria-label", "Giorni di malattia segnati: "+malattia);
   /* Quadratino a fianco a nome e matricola: esattamente le 8 righe
-     del quadratino del Riepilogo (Giorni, Ticket, Diaria, STRD,
-     Str. da turno, Saldo, Progressivo, Media), con gli stessi
-     numeri totali del Riepilogo (totalStats qui sopra, nessuna
-     copia del calcolo) e la stessa scrittura: Saldo "—" finché
-     non c'è niente contato, Progressivo sempre in ore (a fine
-     anno è il saldo totale), Media "—" senza giorni contati.
+     del quadratino del Riepilogo (Giorni, Ticket, Diaria, STRD a
+     mano, Contatore da turno · non fa saldo, Saldo totale, Saldo
+     progressivo, Media/giorno), con gli stessi numeri totali del
+     Riepilogo (totalStats qui sopra, nessuna copia del calcolo) e
+     la stessa scrittura: Saldo totale "—" finché non c'è niente
+     contato, Saldo progressivo sempre in ore (a fine anno è il
+     saldo totale), Media/giorno "—" senza giorni contati.
      Festivi lavorati e Malattia qui non ci sono: restano nel
      Riepilogo e nella barra in alto. Aggiornato a ogni renderKpis
      come gli altri contatori. */
@@ -1612,6 +1649,7 @@ function renderOperator(){
   renderLastExport();
   renderDrive();
   hideOpDeleteConfirm();
+  hideOpSimilarConfirm();
   var who=document.getElementById("activeWho");
   if(who){
     who.innerHTML = curOperator ? "<strong>"+esc(operatorLabel())+"</strong>" : "";
@@ -1637,15 +1675,127 @@ function renderOperator(){
     box.appendChild(b);
   });
 }
-function saveOperatorFromFields(){
+/* ---------- avviso nome simile a una persona già presente ----------
+   Se il nome scritto somiglia a quello di un'altra persona già in
+   app (stesse parole in ordine diverso, una lettera diversa,
+   oppure stessa matricola), prima di salvare l'app lo dice: così
+   non nasce per sbaglio una seconda persona e i giorni già
+   inseriti non sembrano spariti. È solo un avviso, mai un blocco:
+   si può usare la persona già presente oppure salvare comunque
+   così, per esempio due colleghi con nome quasi uguale sullo
+   stesso telefono. Confronta solo le parole scritte: nessun
+   elenco di nomi, nessuna regola rigida sul formato. */
+function normPersonName(v){
+  var t=String(v||"");
+  if(t.normalize) t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return t.toUpperCase().replace(/[^A-Z0-9]+/g," ").replace(/\s+/g," ").trim();
+}
+function nameEditDistance(a,b){
+  var la=a.length, lb=b.length, i, j;
+  if(Math.abs(la-lb)>2) return 99;
+  var prev=[], cur=[];
+  for(j=0;j<=lb;j++) prev[j]=j;
+  for(i=1;i<=la;i++){
+    cur[0]=i;
+    for(j=1;j<=lb;j++){
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+    }
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[lb];
+}
+function similarExistingProfile(name, matricola, selfId){
+  var nn=normPersonName(name), nm=normPersonName(matricola);
+  if(!nn && !nm) return null;
+  var tokens=nn?nn.split(" "):[];
+  var sorted=tokens.slice().sort().join(" ");
+  var best=null, bestScore=99;
+  profiles.forEach(function(p){
+    if(p.id===selfId) return;
+    var pn=normPersonName(p.name), pm=normPersonName(p.matricola);
+    if(!pn && !pm) return;
+    var score=null;
+    if(nm && pm && nm===pm) score=0; /* stessa matricola */
+    else if(nn && pn && nn===pn) score=1; /* stesso nome */
+    else if(nn && pn && sorted===pn.split(" ").sort().join(" ")) score=2; /* parole in altro ordine */
+    else if(nn && pn){
+      var pt=pn.split(" ");
+      var shortT=tokens.length<=pt.length?tokens:pt;
+      var longT=tokens.length<=pt.length?pt:tokens;
+      var subset=shortT.length>=2 && shortT.every(function(t){ return longT.indexOf(t)>=0; });
+      if(subset) score=3; /* stesso nome con una parola in più o in meno */
+      else if(nn.length>=6 && pn.length>=6){
+        var d=nameEditDistance(nn,pn);
+        if(d<=2) score=4+d; /* una o due lettere diverse */
+      }
+    }
+    if(score!==null && score<bestScore){ bestScore=score; best=p; }
+  });
+  return best;
+}
+var pendingSimilarSave=null;
+function hideOpSimilarConfirm(){
+  pendingSimilarSave=null;
+  var box=document.getElementById("opSimilarConfirm");
+  if(box) box.classList.add("hidden");
+}
+function doSaveOperator(name, matricola){
   var ap=activeProfile(); if(!ap) return;
-  ap.name=cleanText(document.getElementById("opName").value);
-  ap.matricola=cleanText(document.getElementById("opMatr").value);
+  ap.name=name;
+  ap.matricola=matricola;
   /* ap.note (vecchia nota accanto al nome) non viene toccata:
      la nota ora sta nella giornata, ma il vecchio testo resta
      salvato e continua a uscire in Esporta, così non si perde */
   syncFromActive(); saveProfiles();
   fillOpFields(); renderOperator();
+}
+function saveOperatorFromFields(){
+  var ap=activeProfile(); if(!ap) return;
+  var name=cleanText(document.getElementById("opName").value);
+  var matricola=cleanText(document.getElementById("opMatr").value);
+  /* stesso nome e stessa matricola di adesso: si salva e basta,
+     nessun avviso per la persona già attiva */
+  var unchanged = normPersonName(name)===normPersonName(ap.name) &&
+                  normPersonName(matricola)===normPersonName(ap.matricola);
+  var similar = unchanged ? null : similarExistingProfile(name, matricola, ap.id);
+  if(!similar){ hideOpSimilarConfirm(); doSaveOperator(name, matricola); return; }
+  pendingSimilarSave={name:name, matricola:matricola, profileId:similar.id};
+  var who=(similar.name||"").trim() || "Senza nome";
+  if(similar.matricola) who+=" · matr. "+similar.matricola;
+  document.getElementById("opSimilarConfirmText").textContent=
+    "Attenzione: c'è già una persona simile in questa app: «"+who+"».\n"+
+    "Se sei tu, usa quella già presente: così ritrovi i tuoi giorni inseriti. "+
+    "Se è un'altra persona, salva comunque così.";
+  document.getElementById("btnOpSimilarUse").textContent="Usa «"+who+"»";
+  var box=document.getElementById("opSimilarConfirm");
+  box.classList.remove("hidden");
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function useSimilarProfile(){
+  if(!pendingSimilarSave) return;
+  var targetId=pendingSimilarSave.profileId;
+  var target=null;
+  profiles.forEach(function(p){ if(p.id===targetId) target=p; });
+  hideOpSimilarConfirm();
+  if(!target) return;
+  var ap=activeProfile();
+  /* persona appena aggiunta e ancora vuota (niente nome, niente
+     giorni): si toglie, così non resta un «Senza nome» in più.
+     Se invece ha già nome o giorni, resta tutto com'è. */
+  var apDays=ap?Object.keys(entriesByProfile[ap.id]||{}).length:0;
+  if(ap && ap.id!==target.id && !(ap.name||"").trim() && !apDays){
+    profiles.splice(profiles.indexOf(ap),1);
+    delete entriesByProfile[ap.id];
+  }
+  activeProfileId=target.id; syncFromActive(); saveProfiles(); saveEntries();
+  fillOpFields(); renderOperator(); renderAll();
+  driveCheckOnOpen();
+}
+function saveSimilarAnyway(){
+  if(!pendingSimilarSave) return;
+  var name=pendingSimilarSave.name, matricola=pendingSimilarSave.matricola;
+  hideOpSimilarConfirm();
+  doSaveOperator(name, matricola);
 }
 function addOperator(){
   var id=makeProfileId();
@@ -1841,7 +1991,6 @@ var periodBeforeAltri = {};
 function renderDays(){
   var list=document.getElementById("dayList"); list.innerHTML="";
   var M=MONTHS[curMonth];
-  var totalStrdTurno=totalStats().sumStrdTurno;
   for(var d=1; d<=M.days; d++){
     var date=new Date(M.y,M.m,d);
     var key=keyOf(M.y,M.m,d);
@@ -1855,6 +2004,9 @@ function renderDays(){
     var strdMin = e? parseStrd(e.strd) : 0;
     var strdTurno = e? normalizeStrdTurno(e.strdTurno) : "";
     var strdTurnoPeriodo = e? e.strdTurnoPeriodo : "";
+    /* contatore a destra del Turno di straordinario: il peso del turno
+       PA scelto quel giorno (0:00 se nessuno), NON FA MEDIA */
+    var strdTurnoPesoVal = strdTurnoPeso(period, key, strdTurno, strdTurnoPeriodo);
     /* Differenza del giorno = quanto il giorno muove il saldo: peso
        del turno meno 06:30 più solo lo STRD inserito a mano. Il
        Turno straordinario non c'entra: sta nel suo contatore a
@@ -1910,12 +2062,12 @@ function renderDays(){
         '<span class="cell"><span class="lab">Peso del turno</span><span class="num">'+(peso===null?"—":fmtClock(peso))+'</span></span>'+
         '<span class="cell"><span class="lab">Differenza</span><span class="num '+(diff===null?"":(diff>0?"pos":(diff<0?"neg":"")))+'" data-r="diff">'+(diff===null?"—":fmtDur(diff))+'</span></span>'+
         '<div class="strdwrap">'+
-          '<span class="strd"><label class="strdlab" for="strd-'+key+'">Straordinario (STRD)</label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Straordinario del '+d+" "+M.n+'" /></span>'+
-          '<span class="strdturno turnowrap"><label class="strdlab" for="strdturno-'+key+'">Turno straordinario</label><span class="turnofield">'+
-          '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
-          '<button type="button" class="turnoarrow" data-f="strdTurnoArrow" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Apri elenco turno straordinario del '+d+" "+M.n+'">'+turnoChevron+'</button></span>'+
-          '<div class="bussuggest turnosuggest turnopanel hidden" id="strdturnopanel-'+key+'" data-f="strdTurnoSuggest" role="listbox" aria-label="Elenco turno straordinario del '+d+" "+M.n+'"></div></span>'+
-          '<span class="strdcounter"><span class="strdlab">Totale da turno</span><span class="num" data-r="strdTurnoTotal" aria-label="Contatore straordinario da turno, totale anno '+esc(fmtDur(totalStrdTurno))+'">'+fmtDur(totalStrdTurno)+'</span></span>'+
+          '<span class="strd"><label class="strdlab" for="strd-'+key+'">Eccedenza<span class="strdsub">es. 03:00 · fa saldo</span></label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9:.-]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Eccedenza del '+d+" "+M.n+': scrivi ore e minuti, es. 03:00 oppure 0300, o i minuti, es. 30; fa saldo" /></span>'+
+          '<span class="strdturno turnowrap"><label class="strdlab" for="strdturno-'+key+'">Turno di straordinario<span class="strdsub">codice PA · a parte</span></label><span class="turnofield">'+
+          '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno di straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
+          '<button type="button" class="turnoarrow" data-f="strdTurnoArrow" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Apri elenco turno di straordinario del '+d+" "+M.n+'">'+turnoChevron+'</button></span>'+
+          '<div class="bussuggest turnosuggest turnopanel hidden" id="strdturnopanel-'+key+'" data-f="strdTurnoSuggest" role="listbox" aria-label="Elenco turno di straordinario del '+d+" "+M.n+'"></div></span>'+
+          '<span class="strdcounter"><span class="strdlab">NON FA MEDIA</span><span class="strdcounterval" data-r="strdTurnoCounter" aria-label="Contatore turno di straordinario del '+d+" "+M.n+': '+fmtDur(strdTurnoPesoVal||0)+', non fa media">'+fmtDur(strdTurnoPesoVal||0)+'</span></span>'+
         '</div>'+
         '<button type="button" class="clearbtn" data-q="CLEAR" aria-label="Azzera giorno '+d+" "+M.n+' 2027">Azzera giorno</button>'+
       '</div>';
@@ -1968,7 +2120,7 @@ function renderDays(){
         if(turnoMissing || strdTurnoMissing){
           var missing=[];
           if(turnoMissing) missing.push("il turno "+turnoDisplay(curTurno));
-          if(strdTurnoMissing) missing.push("il turno straordinario "+curStrdTurno);
+          if(strdTurnoMissing) missing.push("il turno di straordinario "+curStrdTurno);
           askConfirm(dayLabel+": "+missing.join(" e ")+" non c'è in «"+(PERIOD_LABEL[newPeriod]||newPeriod)+"» e verrà tolto.\nContinuare?",
             applyPeriod,
             {yesLabel:"Sì, togli il turno", onNo:function(){ pSel.value=oldPeriod; }});
@@ -2131,20 +2283,18 @@ function renderDays(){
           return /^PA\d+$/.test(code) && pesoOf(eff,code)!==null;
         },
         applyStrdTurnoChoice);
-      /* STRD semplice: tastiera numerica, si scrivono solo i minuti e il
-         campo mostra subito ore:minuti (30 -> 00:30, 60 -> 01:00,
-         90 -> 01:30, 480 -> 08:00). Niente tasto due punti, nessun limite.
-         strdRaw tiene i minuti scritti finora, cosi' ogni cifra in piu'
-         sposta il numero (3 -> 00:03, poi 0 -> 00:30) e cancellare torna
-         indietro di una cifra (00:30 -> 00:03 -> vuoto).
-         Saldo, media e differenza si aggiornano a ogni cifra. */
-      var strdRaw = strdMin? String(Math.abs(strdMin)) : "";
-      var strdNeg = strdMin<0;
-      function strdMins(){ return strdRaw? parseInt(strdRaw,10)*(strdNeg?-1:1) : 0; }
-      function strdShow(){
-        sInp.value = strdRaw? fmtStrd(strdMins()) : "";
-        try{ sInp.setSelectionRange(sInp.value.length, sInp.value.length); }catch(e){}
-      }
+      /* Eccedenza: mentre si scrive il campo resta fermo su quello
+         che si scrive, cifra per cifra, senza riformattarsi sotto
+         le dita: scrivendo 03:00 si vede 0, 03, 03:, 03:0, 03:00,
+         mai 00:03 o 03:30 in mezzo. I due modi di scrivere restano
+         quelli di sempre (vedi parseStrdInput): ore:minuti (03:00,
+         3:00, 03.00 oppure le quattro cifre 0300) e minuti come
+         prima (30, 60, 90, 180, 480). Nessun limite. A ogni cifra
+         il valore si salva e saldo, media e differenza si
+         aggiornano da soli; solo uscendo dal campo il valore si
+         mostra in ore:minuti (30 -> 00:30, 60 -> 01:00,
+         180 -> 03:00), come il valore gia' salvato. */
+      function strdMins(){ return parseStrdInput(sInp.value); }
       function strdApply(){
         var mins=strdMins();
         var cur=getEntry(key, pSel.value);
@@ -2168,34 +2318,26 @@ function renderDays(){
            da capo, senza dover cancellare il vecchio valore a mano */
         setTimeout(function(){ try{ sInp.select(); }catch(e){} },0);
       });
-      sInp.addEventListener("input",function(ev){
-        var type=ev.inputType||"";
-        if(type==="insertText" && ev.data){
-          var digits=String(ev.data).replace(/\D/g,"");
-          if(digits){
-            /* se il campo conteneva solo le cifre appena scritte, era
-               selezionato tutto e si ricomincia; altrimenti si aggiunge */
-            if(sInp.value===ev.data) strdRaw=digits;
-            else strdRaw+=digits;
-          } else if(ev.data==="-"){ strdNeg=!strdNeg; }
-          else if(ev.data==="+"){ strdNeg=false; }
-          /* ogni altro carattere (due punti, punto, lettere) viene ignorato */
-        } else if(type.indexOf("delete")===0){
-          if(!sInp.value){ strdRaw=""; strdNeg=false; }
-          else strdRaw=strdRaw.slice(0,-1);
-        } else {
-          /* incolla o valore messo in un colpo solo: 30, 60, 90 sono minuti;
-             1:30 gia' con i due punti vale come ore:minuti */
-          if(!String(sInp.value).trim()){ strdRaw=""; strdNeg=false; }
-          else {
-            var parsed=parseStrdInput(sInp.value);
-            strdNeg=parsed<0;
-            strdRaw=parsed? String(Math.abs(parsed)) : "0";
-          }
+      sInp.addEventListener("input",function(){
+        /* Nel campo entrano solo cifre, un solo separatore (: o .)
+           tra ore e minuti e il segno davanti (-03:00, -30): ogni
+           altro carattere non entra. Il resto resta scritto com'e',
+           col cursore dove sta: niente riformattazione mentre si
+           scrive, anche cancellando o correggendo una cifra in
+           mezzo. Incollando vale lo stesso: 03:00 e 0300 sono tre
+           ore; 30, 60, 90, 180 sono minuti come prima. */
+        var v=sInp.value, pos=sInp.selectionStart, clean="", sep=false, i, ch;
+        for(i=0;i<v.length;i++){
+          ch=v.charAt(i);
+          if(ch>="0" && ch<="9") clean+=ch;
+          else if((ch===":" || ch===".") && !sep){ clean+=ch; sep=true; }
+          else if((ch==="-" || ch==="+") && clean==="") clean+=ch;
+          else if(pos!==null && pos!==undefined && i<pos) pos--;
         }
-        strdRaw=strdRaw.replace(/^0+(?=\d)/,"");
-        if(!strdRaw) strdNeg=false;
-        strdShow();
+        if(clean!==v){
+          sInp.value=clean;
+          try{ sInp.setSelectionRange(pos,pos); }catch(e){}
+        }
         strdApply();
       });
       sInp.addEventListener("keydown",function(ev){
@@ -2206,9 +2348,11 @@ function renderDays(){
         var cur=getEntry(key, pSel.value);
         var already=cur.strd||"";
         cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
-        /* salvato e mostrato sempre come ore:minuti (00:30, 01:00, 08:00):
-           il calcolo non cambia, parseStrd legge lo stesso numero di minuti */
+        /* uscendo dal campo, salvato e mostrato come ore:minuti
+           (30 -> 00:30, 180 -> 03:00): il calcolo non cambia,
+           parseStrd legge lo stesso numero di minuti */
         cur.strd=mins? fmtStrd(mins) : "";
+        sInp.value=cur.strd;
         entries[key]=cur; commitEntry(key,cur);
         /* se il valore era gia' salvato mentre si scriveva, niente
            ridisegno: cosi' il tocco successivo (es. Riposo) non si perde */
@@ -2353,7 +2497,7 @@ function renderSummary(){
   if(simple){
     var tt=totalStats();
     var who=curOperator? (" di <strong>"+esc(curOperator)+"</strong>") : "";
-    simple.innerHTML = "Giorni: <strong>"+tt.count+" / "+TOTAL_DAYS+"</strong>"+who+(tt.festCount? "<br />Festivi lavorati: <strong>"+tt.festCount+"</strong>" : "")+"<br />Ticket: <strong>"+tt.ticketCount+"</strong> · Diaria: <strong>"+tt.diariaCount+"</strong>"+(tt.strdTurnoCount? "<br />Straordinario da turno: <strong>"+fmtDur(tt.sumStrdTurno)+"</strong> ("+tt.strdTurnoCount+(tt.strdTurnoCount===1?" turno":" turni")+")" : "")+"<br />Saldo totale: <strong>"+fmtDur(tt.saldo)+"</strong> · Media al giorno: <strong>"+(tt.count?fmtClock(tt.media):"—")+"</strong>";
+    simple.innerHTML = "Giorni: <strong>"+tt.count+" / "+TOTAL_DAYS+"</strong>"+who+(tt.festCount? "<br />Festivi lavorati: <strong>"+tt.festCount+"</strong>" : "")+"<br />Ticket: <strong>"+tt.ticketCount+"</strong> · Diaria: <strong>"+tt.diariaCount+"</strong>"+(tt.sumStrd? "<br />Eccedenza: <strong>"+fmtDur(tt.sumStrd)+"</strong> (fa saldo)" : "")+(tt.strdTurnoCount? "<br />Turno di straordinario: <strong>"+fmtDur(tt.sumStrdTurno)+"</strong> ("+tt.strdTurnoCount+(tt.strdTurnoCount===1?" turno":" turni")+")" : "")+"<br />Saldo totale: <strong>"+fmtDur(tt.saldo)+"</strong> · Media al giorno: <strong>"+(tt.count?fmtClock(tt.media):"—")+"</strong>";
   }
   var tbody=document.querySelector("#sumTable tbody"); tbody.innerHTML="";
   var prog=0;
@@ -2365,11 +2509,11 @@ function renderSummary(){
       (s.festCount? "<dt>Festivi lavorati</dt><dd>"+s.festCount+"</dd>" : "")+
       "<dt>Ticket</dt><dd>"+s.ticketCount+"</dd>"+
       "<dt>Diaria</dt><dd>"+s.diariaCount+"</dd>"+
-      "<dt>STRD</dt><dd>"+fmtDur(s.sumStrd)+"</dd>"+
-      "<dt>Str. da turno</dt><dd>"+fmtDur(s.sumStrdTurno)+"</dd>"+
-      "<dt>Saldo</dt><dd>"+((s.count||s.sumStrd||s.sumStrdTurno)?fmtDur(s.saldo):"—")+"</dd>"+
-      "<dt>Progressivo</dt><dd>"+fmtDur(prog)+"</dd>"+
-      "<dt>Media</dt><dd>"+(s.count?fmtClock(s.media):"—")+"</dd></dl>";
+      "<dt>Eccedenza</dt><dd>"+fmtDur(s.sumStrd)+"</dd>"+
+      "<dt>Turno di straordinario</dt><dd>"+fmtDur(s.sumStrdTurno)+"</dd>"+
+      "<dt>Saldo mese</dt><dd>"+((s.count||s.sumStrd||s.sumStrdTurno)?fmtDur(s.saldo):"—")+"</dd>"+
+      "<dt>Saldo progressivo</dt><dd>"+fmtDur(prog)+"</dd>"+
+      "<dt>Media al giorno</dt><dd>"+(s.count?fmtClock(s.media):"—")+"</dd></dl>";
     grid.appendChild(card);
     var tr=document.createElement("tr");
     tr.innerHTML="<td>"+M.n+"</td>"+
@@ -2378,11 +2522,11 @@ function renderSummary(){
       '<td data-l="Ticket">'+s.ticketCount+"</td>"+
       '<td data-l="Diaria">'+s.diariaCount+"</td>"+
       '<td data-l="Somma pesi">'+(s.count?fmtDur(s.sumPeso):"—")+"</td>"+
-      '<td data-l="STRD">'+fmtDur(s.sumStrd)+"</td>"+
-      '<td data-l="Straordinario da turno">'+fmtDur(s.sumStrdTurno)+"</td>"+
+      '<td data-l="Eccedenza">'+fmtDur(s.sumStrd)+"</td>"+
+      '<td data-l="Turno di straordinario">'+fmtDur(s.sumStrdTurno)+"</td>"+
       '<td data-l="Saldo mese">'+((s.count||s.sumStrd||s.sumStrdTurno)?fmtDur(s.saldo):"—")+"</td>"+
-      '<td data-l="Progressivo">'+fmtDur(prog)+"</td>"+
-      '<td data-l="Media giorno">'+(s.count?fmtClock(s.media):"—")+"</td>";
+      '<td data-l="Saldo progressivo">'+fmtDur(prog)+"</td>"+
+      '<td data-l="Media al giorno">'+(s.count?fmtClock(s.media):"—")+"</td>";
     tbody.appendChild(tr);
   });
   var s1=semesterStats(0,5), s2=semesterStats(6,11);
@@ -2393,10 +2537,10 @@ function renderSummary(){
       (pair[1].festCount? "<dt>Festivi lavorati</dt><dd>"+pair[1].festCount+"</dd>" : "")+
       "<dt>Ticket</dt><dd>"+pair[1].ticketCount+"</dd>"+
       "<dt>Diaria</dt><dd>"+pair[1].diariaCount+"</dd>"+
-      "<dt>STRD</dt><dd>"+fmtDur(pair[1].sumStrd)+"</dd>"+
-      "<dt>Str. da turno</dt><dd>"+fmtDur(pair[1].sumStrdTurno)+"</dd>"+
-      "<dt>Saldo</dt><dd>"+fmtDur(pair[1].saldo)+"</dd>"+
-      "<dt>Media</dt><dd>"+(pair[1].count?fmtClock(pair[1].media):"—")+"</dd></dl>";
+      "<dt>Eccedenza</dt><dd>"+fmtDur(pair[1].sumStrd)+"</dd>"+
+      "<dt>Turno di straordinario</dt><dd>"+fmtDur(pair[1].sumStrdTurno)+"</dd>"+
+      "<dt>Saldo semestre</dt><dd>"+fmtDur(pair[1].saldo)+"</dd>"+
+      "<dt>Media al giorno</dt><dd>"+(pair[1].count?fmtClock(pair[1].media):"—")+"</dd></dl>";
     grid.appendChild(sc);
   });
   var t=totalStats();
@@ -2406,10 +2550,10 @@ function renderSummary(){
     (t.festCount? "<dt>Festivi lavorati</dt><dd>"+t.festCount+"</dd>" : "")+
     "<dt>Ticket</dt><dd>"+t.ticketCount+"</dd>"+
     "<dt>Diaria</dt><dd>"+t.diariaCount+"</dd>"+
-    "<dt>STRD</dt><dd>"+fmtDur(t.sumStrd)+"</dd>"+
-    "<dt>Str. da turno</dt><dd>"+fmtDur(t.sumStrdTurno)+"</dd>"+
-    "<dt>Saldo</dt><dd>"+fmtDur(t.saldo)+"</dd>"+
-    "<dt>Media</dt><dd>"+(t.count?fmtClock(t.media):"—")+"</dd></dl>";
+    "<dt>Eccedenza</dt><dd>"+fmtDur(t.sumStrd)+"</dd>"+
+    "<dt>Turno di straordinario</dt><dd>"+fmtDur(t.sumStrdTurno)+"</dd>"+
+    "<dt>Saldo totale</dt><dd>"+fmtDur(t.saldo)+"</dd>"+
+    "<dt>Media al giorno</dt><dd>"+(t.count?fmtClock(t.media):"—")+"</dd></dl>";
   grid.appendChild(card);
   var tr=document.createElement("tr");
   tr.innerHTML="<td><strong>Totale</strong></td>"+
@@ -2418,11 +2562,11 @@ function renderSummary(){
     '<td data-l="Ticket"><strong>'+t.ticketCount+"</strong></td>"+
     '<td data-l="Diaria"><strong>'+t.diariaCount+"</strong></td>"+
     '<td data-l="Somma pesi"><strong>'+(t.count?fmtDur(t.sumPeso):"—")+"</strong></td>"+
-    '<td data-l="STRD"><strong>'+fmtDur(t.sumStrd)+"</strong></td>"+
-    '<td data-l="Straordinario da turno"><strong>'+fmtDur(t.sumStrdTurno)+"</strong></td>"+
-    '<td data-l="Saldo"><strong>'+fmtDur(t.saldo)+"</strong></td>"+
-    '<td data-l="Progressivo"><strong>'+fmtDur(t.saldo)+"</strong></td>"+
-    '<td data-l="Media giorno"><strong>'+(t.count?fmtClock(t.media):"—")+"</strong></td>";
+    '<td data-l="Eccedenza"><strong>'+fmtDur(t.sumStrd)+"</strong></td>"+
+    '<td data-l="Turno di straordinario"><strong>'+fmtDur(t.sumStrdTurno)+"</strong></td>"+
+    '<td data-l="Saldo totale"><strong>'+fmtDur(t.saldo)+"</strong></td>"+
+    '<td data-l="Saldo progressivo"><strong>'+fmtDur(t.saldo)+"</strong></td>"+
+    '<td data-l="Media al giorno"><strong>'+(t.count?fmtClock(t.media):"—")+"</strong></td>";
   tbody.appendChild(tr);
 }
 /* ---------- rendering: pesi ---------- */
@@ -4479,12 +4623,12 @@ function startImport(text){
       (unknownCount===1?": resta segnato ma non conta in saldo e media.":": restano segnati ma non contano in saldo e media."));
   }
   if(invalidStrdTurnoCount){
-    warnings.push("ATTENZIONE — "+invalidStrdTurnoCount+(invalidStrdTurnoCount===1?" turno straordinario non valido":" turni straordinari non validi")+
+    warnings.push("ATTENZIONE — "+invalidStrdTurnoCount+(invalidStrdTurnoCount===1?" turno di straordinario non valido":" turni di straordinario non validi")+
       (invalidStrdTurnoExamples.length? " ("+invalidStrdTurnoExamples.join(", ")+")" : "")+
       (invalidStrdTurnoCount===1?": non importato.":": non importati."));
   }
   if(unknownStrdTurnoCount){
-    warnings.push("ATTENZIONE — "+unknownStrdTurnoCount+(unknownStrdTurnoCount===1?" turno straordinario non trovato nelle tabelle":" turni straordinari non trovati nelle tabelle")+
+    warnings.push("ATTENZIONE — "+unknownStrdTurnoCount+(unknownStrdTurnoCount===1?" turno di straordinario non trovato nelle tabelle":" turni di straordinario non trovati nelle tabelle")+
       (unknownStrdTurnoExamples.length? " ("+unknownStrdTurnoExamples.join(", ")+")" : "")+
       (unknownStrdTurnoCount===1?": resta segnato ma non conta nel Totale da turno.":": restano segnati ma non contano nel Totale da turno."));
   }
@@ -4588,6 +4732,12 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   document.getElementById("btnOpDel").addEventListener("click",requestDeleteOperator);
   document.getElementById("btnOpDelYes").addEventListener("click",deleteOperator);
   document.getElementById("btnOpDelNo").addEventListener("click",hideOpDeleteConfirm);
+  document.getElementById("btnOpSimilarUse").addEventListener("click",useSimilarProfile);
+  document.getElementById("btnOpSimilarSave").addEventListener("click",saveSimilarAnyway);
+  document.getElementById("btnOpSimilarNo").addEventListener("click",function(){
+    hideOpSimilarConfirm();
+    var n=document.getElementById("opName"); if(n) n.focus();
+  });
   /* nome e matricola interi anche mentre si scrive e quando il
      telefono ruota o la finestra cambia grandezza */
   document.getElementById("opName").addEventListener("input",fitOpFields);
