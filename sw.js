@@ -1,15 +1,37 @@
-/* Media Mensile Pro - service worker minimo.
+/* Media Mensile Pro - service worker.
    Rete prima, sempre: ogni apertura con rete carica l'ultima versione
    pubblicata allo stesso link pubblico, senza restare su una copia
    vecchia in cache. La cache serve solo se la rete manca del tutto:
    così l'app installata si apre lo stesso, con l'ultima versione
-   vista. I giorni inseriti non stanno qui: restano salvati
-   nell'app sul telefono. Serve anche a rendere l'app installabile
-   da Chrome come Media Mensile Pro. */
-var CACHE = "media-mensile-pro-v2";
+   vista. All'installazione la pagina e le icone entrano subito in
+   cache, così anche la prima apertura senza rete funziona.
+   I giorni inseriti non stanno qui: restano salvati nell'app sul
+   telefono. Le tabelle centrali, Drive e Google rispondono sempre
+   dal vivo, mai dalla cache. Serve anche a rendere l'app
+   installabile da Chrome come Media Mensile Pro.
+   Questo file vale sia in assets/ sia copiato accanto a index.html
+   alla pubblicazione: i percorsi si ricavano da dove sta lui. */
+var CACHE = "media-mensile-pro-v3";
+var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
+var BASE = IN_ASSETS ? "../" : "./";
+var PRECACHE = [
+  BASE,
+  BASE + "index.html",
+  BASE + "assets/manifest.json",
+  BASE + "assets/icon-192.png",
+  BASE + "assets/icon-512.png",
+  BASE + "assets/apple-touch-icon.png"
+];
 
 self.addEventListener("install", function (event) {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(PRECACHE.map(function (url) {
+        return cache.add(new Request(url, { cache: "no-cache" }))
+          .catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
 });
 
 self.addEventListener("activate", function (event) {
@@ -26,6 +48,26 @@ self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   var url;
   try { url = new URL(event.request.url); } catch (e) { return; }
+  /* caratteri Google: in cache dopo la prima volta, così anche
+     senza rete la pagina resta con la sua scritta e non si sposta */
+  if (url.hostname === "fonts.googleapis.com" ||
+      url.hostname === "fonts.gstatic.com") {
+    event.respondWith(
+      caches.match(event.request).then(function (hit) {
+        if (hit) return hit;
+        return fetch(event.request).then(function (resp) {
+          if (resp && (resp.ok || resp.type === "opaque")) {
+            var copy = resp.clone();
+            caches.open(CACHE).then(function (cache) {
+              return cache.put(event.request, copy);
+            }).catch(function () {});
+          }
+          return resp;
+        });
+      })
+    );
+    return;
+  }
   /* solo i file dell'app stessa: tabelle centrali, Drive e Google
      devono sempre rispondere dal vivo, mai dalla cache */
   if (url.origin !== self.location.origin) return;
@@ -45,6 +87,13 @@ self.addEventListener("fetch", function (event) {
     }).catch(function () {
       return caches.match(event.request, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
+        if (event.request.mode === "navigate") {
+          return caches.match(new URL("index.html", self.registration.scope),
+            { ignoreSearch: true }).then(function (page) {
+            if (page) return page;
+            throw new Error("offline");
+          });
+        }
         throw new Error("offline");
       });
     })
