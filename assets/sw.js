@@ -11,7 +11,10 @@
    installabile da Chrome come Media Mensile Pro.
    Questo file vale sia in assets/ sia copiato accanto a index.html
    alla pubblicazione: i percorsi si ricavano da dove sta lui. */
-var CACHE = "media-mensile-pro-v4";
+/* nome cache legato alla versione: a ogni pubblicazione con
+   cambiamenti dell'app va alzato, così le cache vecchie
+   vengono cancellate all'attivazione */
+var CACHE = "media-mensile-pro-v5-20261217";
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = IN_ASSETS ? "../" : "./";
 var PRECACHE = [
@@ -27,10 +30,22 @@ var PRECACHE = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return Promise.all(PRECACHE.map(function (url) {
-        return cache.add(new Request(url, { cache: "no-cache" }))
-          .catch(function () {});
-      }));
+      /* pagina e manifest devono entrare in cache davvero: se
+         mancano, l'installazione si ferma e resta il service
+         worker di prima, invece di fingere l'apertura offline.
+         Icone e privacy sono accessorie e non bloccano. */
+      var core = [BASE, BASE + "index.html", BASE + "assets/manifest.json"];
+      var extra = PRECACHE.filter(function (url) {
+        return core.indexOf(url) < 0;
+      });
+      return Promise.all(core.map(function (url) {
+        return cache.add(new Request(url, { cache: "no-cache" }));
+      })).then(function () {
+        return Promise.all(extra.map(function (url) {
+          return cache.add(new Request(url, { cache: "no-cache" }))
+            .catch(function () {});
+        }));
+      });
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -53,21 +68,25 @@ self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   var url;
   try { url = new URL(event.request.url); } catch (e) { return; }
-  /* caratteri Google: in cache dopo la prima volta, così anche
-     senza rete la pagina resta con la sua scritta e non si sposta */
+  /* caratteri Google: rete prima, così una versione nuova dei
+     caratteri non resta nascosta per sempre da una copia in
+     cache senza scadenza; senza rete vale la copia in cache e
+     la pagina resta con la sua scritta, senza spostarsi */
   if (url.hostname === "fonts.googleapis.com" ||
       url.hostname === "fonts.gstatic.com") {
     event.respondWith(
-      caches.match(event.request).then(function (hit) {
-        if (hit) return hit;
-        return fetch(event.request).then(function (resp) {
-          if (resp && (resp.ok || resp.type === "opaque")) {
-            var copy = resp.clone();
-            caches.open(CACHE).then(function (cache) {
-              return cache.put(event.request, copy);
-            }).catch(function () {});
-          }
-          return resp;
+      fetch(event.request).then(function (resp) {
+        if (resp && (resp.ok || resp.type === "opaque")) {
+          var copy = resp.clone();
+          caches.open(CACHE).then(function (cache) {
+            return cache.put(event.request, copy);
+          }).catch(function () {});
+        }
+        return resp;
+      }).catch(function () {
+        return caches.match(event.request).then(function (hit) {
+          if (hit) return hit;
+          throw new Error("offline");
         });
       })
     );
