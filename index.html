@@ -970,8 +970,12 @@ function parseBusTokens(text){
   var buses=[], invalid=[], seen={};
   /* virgola con spazio dopo una matricola completa separa due
      autobus: «34.121, 7.919» e «34,121, 7,919» sono due numeri,
-     non uno buono e uno scritto male */
+     non uno buono e uno scritto male. Vale anche con lo spazio
+     prima della virgola («34.121 , 7.919», «34.121 ,7.919»):
+     la virgola isolata tra due matricole complete è solo il
+     separatore e non va segnalata come autobus non valido */
   var cleanText=String(text||"")
+    .replace(/(\d{1,3}[.,]\d{3}|\b\d{4,6})\s+,\s*/g,"$1 ")
     .replace(/(\d{1,3},\d{3}),\s+/g,"$1 ")
     .replace(/(\d{1,3}\.\d{3}),\s+/g,"$1 ")
     .replace(/(\b\d{4,6}),\s+/g,"$1 ");
@@ -1606,6 +1610,43 @@ function saveEntries(){
      giorno appena tolto non viene potata dalla copia vecchia. */
   saveDeleted();
 }
+/* Cancellazione iniziale di un giorno che torna presente solo
+   durante una modifica non ancora confermata (la Nota si salva
+   mentre si scrive): la potatura qui sotto la toglie dallo stato
+   salvato, perché giorno e cancellazione non stanno mai insieme,
+   ma la ricorda in questa scheda. Se alla fine della modifica il
+   giorno è di nuovo vuoto, la cancellazione iniziale viene
+   rimessa com'era: scrivere e cancellare nella stessa sessione
+   non deve far perdere la cancellazione già registrata, altrimenti
+   un Importa vecchio o la copia Drive rimetterebbero il giorno
+   senza avviso. Se invece la modifica viene confermata (giorno
+   presente a fine salvataggio in commitEntry) o nasce una
+   cancellazione nuova, il ricordo si butta: vale la regola
+   normale di sempre, per Nota, Eccedenza, autobus, Turno
+   ordinario e Turno di straordinario. Solo in memoria: se l'app
+   si chiude con il giorno presente, quel giorno è vero e
+   cancellandolo dopo nasce una cancellazione nuova. */
+var transientDeletedByProfile={};
+function transientDeletedKey(pid,key){ return pid+"|"+key; }
+function rememberTransientDeleted(pid,key,ts){
+  if(!pid || !key || !ts) return;
+  var k=transientDeletedKey(pid,key);
+  if(!transientDeletedByProfile[k] || ts>transientDeletedByProfile[k])
+    transientDeletedByProfile[k]=ts;
+}
+function forgetTransientDeleted(pid,key){
+  if(pid && key) delete transientDeletedByProfile[transientDeletedKey(pid,key)];
+}
+function restoreTransientDeleted(pid,key){
+  var k=transientDeletedKey(pid,key);
+  var ts=transientDeletedByProfile[k];
+  if(!ts) return false;
+  delete transientDeletedByProfile[k];
+  var del=deletedByProfile[pid]||(deletedByProfile[pid]={});
+  if(!del[key] || ts>del[key]) del[key]=ts;
+  saveDeleted();
+  return true;
+}
 /* Un giorno presente non è cancellato, per nessuna persona: se una
    scheda cancella il giorno e l'altra lo modifica prima del
    ricaricamento, il giorno resta e la sua cancellazione registrata
@@ -1637,7 +1678,10 @@ function pruneDeletedForPresentDays(){
       if(entryHasSomething(k, byDay[k])) present[k]=1;
     });
     Object.keys(del).forEach(function(k){
-      if(present[k]){ delete del[k]; changed=true; }
+      if(present[k]){
+        rememberTransientDeleted(pid,k,del[k]);
+        delete del[k]; changed=true;
+      }
     });
   });
   return changed;
@@ -1679,6 +1723,7 @@ function recordDeletedDays(keys){
   var now=correctedNowMs();
   keys.forEach(function(k){ del[k]=now; });
   saveDeleted();
+  keys.forEach(function(k){ forgetTransientDeleted(activeProfileId,k); });
   scheduleDriveSyncAfterDelete();
 }
 function recordDeleted(key){ recordDeletedDays([key]); }
@@ -1693,6 +1738,7 @@ function applyDeletedTombstone(key, ts){
   var del=deletedByProfile[activeProfileId]||(deletedByProfile[activeProfileId]={});
   ts=capTombstoneMs(parseInt(ts,10)||correctedNowMs());
   if(!del[key] || ts>del[key]){ del[key]=ts; saveDeleted(); }
+  forgetTransientDeleted(activeProfileId,key);
 }
 function saveTables(){
   dataVersion++;
@@ -2374,6 +2420,23 @@ function commitEntry(key, e, wasMeaningful){
   /* se l'unione con l'altra scheda ha rimesso il giorno (modificato
      lì), la cancellazione non si registra: il giorno resta */
   if(deletedNow && !entries[key]) recordDeleted(key);
+  else if(!entries[key]){
+    /* fine modifica con il giorno vuoto e nessuna cancellazione
+       nuova da registrare (per esempio Nota scritta e cancellata
+       prima di uscire dal campo, su un giorno già cancellato):
+       la cancellazione iniziale ricordata durante la modifica
+       torna registrata com'era e il giorno resta assente. Se
+       all'inizio non c'era nessuna cancellazione, non ne nasce
+       una per un tocco a vuoto, come sempre */
+    restoreTransientDeleted(activeProfileId,key);
+  }
+  else if(entryHasSomething(key, entries[key])){
+    /* modifica confermata con il giorno presente: la vecchia
+       cancellazione è superata davvero e non va rimessa dopo.
+       Cancellando il giorno da qui in poi nasce una
+       cancellazione nuova, come sempre */
+    forgetTransientDeleted(activeProfileId,key);
+  }
 }
 /* Festività comandata dal calendario (per esempio 1 gennaio):
    fuori dai conti sempre per gli straordinari. STRD in minuti e
@@ -4356,6 +4419,17 @@ function renderDays(){
         cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
         cur.note=nInp.value;
         entries[key]=cur; saveEntries();
+        /* Nota scritta e cancellata prima di uscire dal campo, su
+           un giorno già cancellato: appena il giorno torna vuoto
+           la cancellazione iniziale torna registrata subito, non
+           solo uscendo dal campo, così resta anche chiudendo
+           l'app in quel momento. Se nel giorno c'è altro (turno,
+           Eccedenza, autobus, Periodo manuale) non si tocca
+           niente; scrivendo di nuovo la Nota la cancellazione
+           viene ricordata di nuovo dalla potatura */
+        if(!String(nInp.value||"").trim() &&
+           !entryHasSomething(key, entries[key]))
+          restoreTransientDeleted(activeProfileId,key);
       });
       nInp.addEventListener("change",function(){
         if(rowStale()) return;
