@@ -8567,6 +8567,13 @@ function rememberDriveConflict(target){
      vecchia non si segna sullo stato della mail nuova */
   if(driveActiveEmail &&
      !driveMailMatchesState(driveActiveProfileId, driveActiveEmail)) return;
+  /* copia già proposta e rifiutata («Non ora» o domanda chiusa
+     senza risposta): il salvataggio resta bloccato dalla
+     protezione, ma l'avviso di ripristinarla non ricompare a
+     ogni apertura finché quella copia non cambia */
+  if(driveStateFor(driveActiveProfileId).declinedModified &&
+     driveStateFor(driveActiveProfileId).declinedModified===
+       String(target.modifiedTime||"")) return;
   saveDriveStateFor(driveActiveProfileId,{fileId:String(target.id||""),
     conflictModified:String(target.modifiedTime||"")});
   if(activeProfile() && activeProfile().id===driveActiveProfileId) renderDrive();
@@ -10900,8 +10907,15 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           }
         }
         if(st2.declinedModified &&
-           st2.declinedModified===String(candidate.modifiedTime||""))
+           st2.declinedModified===String(candidate.modifiedTime||"")){
+          /* stessa copia già proposta/rifiutata: niente domanda e
+             niente avviso rimasto dalle versioni precedenti */
+          if(st2.conflictModified===st2.declinedModified){
+            saveCheckState({conflictModified:""});
+            renderDrive();
+          }
           return;
+        }
         var cbOpen=document.getElementById("confirmBox");
         if(importConfirmOpen() || (cbOpen && !cbOpen.classList.contains("hidden"))){
           /* un'altra conferma o importazione è aperta: non
@@ -10989,6 +11003,9 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
             drivePromptClear();
             if(!activeProfile() || activeProfile().id!==profileId) return;
             if(dataVersion!==promptVersion){
+              /* dati cambiati: la copia torna proponibile, la
+                 segnatura di domanda già vista non vale più */
+              saveCheckState({declinedModified:""});
               toast("Dati cambiati mentre decidevi: ricontrollo la copia su Drive");
               lastDriveCheckByProfile[profileId]=0;
               driveCheckRetrySoon(1000);
@@ -11017,12 +11034,17 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
              if(dataVersion!==promptVersion){
                /* «Non ora» detto su dati già cambiati non deve
                   nascondere la copia per sempre: si ricontrolla */
+               saveCheckState({declinedModified:""});
                lastDriveCheckByProfile[profileId]=0;
                driveCheckRetrySoon(1000);
                return;
              }
+             /* rifiuto consapevole: niente più domanda né avviso
+                per questa stessa copia finché non cambia; resta
+                il tasto Ripristina a mano e la protezione che
+                impedisce di sostituirla in silenzio */
              saveCheckState({fileId:String(candidate.id||""),
-               conflictModified:String(candidate.modifiedTime||""),
+               conflictModified:"",
                declinedModified:String(candidate.modifiedTime||"")});
              renderDrive();
            }});
@@ -11034,6 +11056,16 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           renderDrive();
           lastDriveCheckByProfile[profileId]=0;
           driveCheckRetrySoon();
+        } else {
+          /* domanda mostrata: segnata subito come già proposta,
+             così chiudendo l'app senza rispondere la stessa
+             copia non viene richiesta a ogni apertura. Se poi
+             risponde Sì il ripristino parte lo stesso; se i dati
+             cambiano mentre decide, la segnatura si toglie e la
+             copia torna proponibile */
+          saveCheckState({fileId:String(candidate.id||""),
+            conflictModified:"",
+            declinedModified:String(candidate.modifiedTime||"")});
         }
       });
     });
@@ -11397,10 +11429,11 @@ function applyImportNow(includeConflicts, p, dr){
   } else if(dr && activeProfile() && activeProfile().id===dr.profileId){
     /* importazione finita ma qui restano giorni diversi o in più
        rispetto alla copia: la stessa copia non viene riproposta a
-       ogni apertura, resta l'avviso e si può salvare da qui a mano
-       confermando la sostituzione, senza perdere i giorni rimasti */
+       ogni apertura e non resta l'avviso; si può salvare da qui a
+       mano confermando la sostituzione, senza perdere i giorni
+       rimasti, e la protezione resta attiva */
     if(!dr.email || driveMailMatchesState(dr.profileId, dr.email))
-      saveDriveStateFor(dr.profileId,{fileId:dr.fileId, conflictModified:dr.modifiedTime,
+      saveDriveStateFor(dr.profileId,{fileId:dr.fileId, conflictModified:"",
         declinedModified:dr.modifiedTime});
     renderDrive();
   }
@@ -11862,11 +11895,12 @@ document.getElementById("btnImportOnlyNew").addEventListener("click",function(){
 document.getElementById("btnImportNo").addEventListener("click",function(){
   pendingImport=null;
   /* ripristino da Drive annullato qui: come «Non ora», la stessa
-     copia non viene riproposta a ogni apertura e l'avviso resta */
+     copia non viene riproposta a ogni apertura e non resta
+     l'avviso; il tasto Ripristina a mano resta sempre */
   var dr=pendingDriveRestore; pendingDriveRestore=null;
   if(dr && activeProfile() && activeProfile().id===dr.profileId &&
      (!dr.email || driveMailMatchesState(dr.profileId, dr.email))){
-    saveDriveStateFor(dr.profileId,{fileId:dr.fileId, conflictModified:dr.modifiedTime,
+    saveDriveStateFor(dr.profileId,{fileId:dr.fileId, conflictModified:"",
       declinedModified:dr.modifiedTime});
     renderDrive();
   }
