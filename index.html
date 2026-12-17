@@ -949,7 +949,35 @@ var dataVersion = 0;
    ricerca come sempre. Stesso Fatto riconosciuto su Eccedenza,
    Nota e Autobus (anche keyCode 13 e insertLineBreak delle
    tastiere Android). Barra contatori sempre visibile, conti, 644
-   pesi, PIN unico e Eccedenza 6/600 invariati. */
+   pesi, PIN unico e Eccedenza 6/600 invariati.
+   Ricontrollo v99, tutti i residui insieme: cancellazioni
+   registrate davvero in ogni percorso (prima il giorno tolto
+   salvato, poi la registrazione; potatura solo sui giorni
+   presenti dopo l'unione tra schede, mai sulla copia vecchia:
+   Azzera giorno/mese, codice Turno ordinario e straordinario
+   tolto a mano, Importa con cancellazioni, Esporta con
+   Giorni_cancellati, reimport vecchio con avviso, propagazione
+   Drive, giorno e cancellazione mai insieme tra due schede);
+   permesso scaduto riprovato una volta anche in ricerca Drive e
+   lettura ETag, mai ingoiato nei ripieghi; privacy identica in
+   assets/ e in radice col ritorno all'app funzionante da
+   entrambe; manifest unico collegato dalla pagina con icone
+   maskable presenti; omonimi con matricola punteggiata (12-3 e
+   123) con copie Drive separate e copie vecchie ritrovate solo
+   dopo il controllo dentro il file; mail cambiata durante
+   l'attesa del lucchetto ferma anche il ripristino; richieste
+   Drive abortite davvero allo scadere o alla perdita del
+   lucchetto (anche senza AbortController); file ricordato non
+   accessibile (403 come 404) non blocca la copia esatta
+   leggibile; conferme, permesso Google e pause tagliati alla
+   scadenza complessiva del lucchetto. Alla pubblicazione:
+   privacy.html in radice identica a assets/privacy.html, niente
+   manifest divergente in radice (vale quello collegato,
+   assets/manifest.json), assets/sw.js copiato anche in radice.
+   Barra, conti, 644 pesi, PIN unico, Eccedenza e Fatto invariati.
+   Restano fuori dal codice: prova reale telefono+PC+account
+   tester, ETag Drive reale, icone iPhone sul pubblicato,
+   decisioni di Domenico sulle tabelle, istruzioni PDF finali. */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
 var lsSaveWarned=false;
@@ -1269,6 +1297,25 @@ Object.keys(deletedByProfile).forEach(function(pid){
        !isFinite(ts) || ts<=0) delete del[k]; else del[k]=ts;
   });
 });
+/* Giorno presente e sua cancellazione mai insieme, anche se lo stato
+   salvato li aveva entrambi (altra scheda, versione vecchia): il
+   giorno presente vince, come in saveEntries. Un giorno rimasto
+   vuoto solo perché toccato non fa perdere la cancellazione vera. */
+(function pruneDeletedAtLoad(){
+  var changed=false;
+  Object.keys(deletedByProfile).forEach(function(pid){
+    var del=deletedByProfile[pid]||{};
+    var byDay=entriesByProfile[pid]||{};
+    Object.keys(del).forEach(function(k){
+      var e=byDay[k];
+      var meaningful=!!(e && (e.turno || e.strdTurno ||
+        (e.buses && e.buses.length) || String(e.note||"").trim() ||
+        (e.strd && e.strd!=="00:00") || e.periodManual));
+      if(meaningful){ delete del[k]; changed=true; }
+    });
+  });
+  if(changed) lsSet(LS.deleted, deletedByProfile);
+})();
 /* Giorni rimasti vuoti solo perché un campo è stato toccato e poi
    svuotato (per esempio Eccedenza o Nota): non sono giorni inseriti
    e non devono creare una cancellazione che tolga il giorno vero
@@ -1606,11 +1653,16 @@ function saveEntries(){
     }
   }
   baseEntriesBy=cloneJson(entriesByProfile);
-  /* un giorno presente non è cancellato: se viene rimesso (a mano o con
-     Importa) la sua vecchia cancellazione sparisce, per ogni persona
-     e anche se il giorno è arrivato dall'altra scheda */
-  if(pruneDeletedForPresentDays(storedEntries)) saveDeleted();
   lsSet(LS.entriesBy, entriesByProfile); lsSet(LS.entries, entries);
+  /* Un giorno presente non è cancellato: se viene rimesso (a mano o
+     con Importa) la sua vecchia cancellazione sparisce, per ogni
+     persona e anche se il giorno è arrivato dall'altra scheda.
+     Si riconcilia sempre con le cancellazioni salvate, anche se
+     questa scheda non le conosceva: giorno e sua cancellazione
+     non restano mai insieme nello stato salvato. I giorni si
+     salvano prima, così la cancellazione appena registrata di un
+     giorno appena tolto non viene potata dalla copia vecchia. */
+  saveDeleted();
 }
 /* Un giorno presente non è cancellato, per nessuna persona: se una
    scheda cancella il giorno e l'altra lo modifica prima del
@@ -1618,17 +1670,22 @@ function saveEntries(){
    deve sparire, altrimenti Esporta/Drive produrrebbero una copia
    incoerente (giorno e cancellazione insieme) e importandola il
    giorno sparirebbe. Vale per tutte le persone, non solo attiva. */
-function pruneDeletedForPresentDays(extraEntriesBy){
+function pruneDeletedForPresentDays(){
   var changed=false;
   Object.keys(deletedByProfile||{}).forEach(function(pid){
     var del=deletedByProfile[pid];
     if(!isPlainObj(del)) return;
+    /* Solo i giorni presenti adesso, dopo l'unione tra schede.
+       Mai la copia vecchia ancora in localStorage prima del
+       salvataggio: quella contiene ancora il giorno appena
+       cancellato e potava la cancellazione appena registrata
+       (Azzera giorno/mese e cancellazione a mano si perdevano,
+       Esporta restava senza Giorni_cancellati e la cancellazione
+       non arrivava su Drive). */
     var present={};
-    [entriesByProfile && entriesByProfile[pid],
-     extraEntriesBy && extraEntriesBy[pid]].forEach(function(byDay){
-      if(isPlainObj(byDay)) Object.keys(byDay).forEach(function(k){
-        present[k]=1;
-      });
+    var byDay=entriesByProfile && entriesByProfile[pid];
+    if(isPlainObj(byDay)) Object.keys(byDay).forEach(function(k){
+      present[k]=1;
     });
     Object.keys(del).forEach(function(k){
       if(present[k]){ delete del[k]; changed=true; }
@@ -1654,9 +1711,9 @@ function saveDeleted(){
     deletedByProfile=merge3(baseDeletedBy, deletedByProfile, storedDel) || {};
   /* l'unione tra schede può rimettere la cancellazione di un giorno
      rimesso o modificato nell'altra scheda: il giorno presente
-     vince sempre sulla sua cancellazione, anche quella appena
-     unita dallo stato salvato dall'altra scheda */
-  pruneDeletedForPresentDays(lsGet(LS.entriesBy));
+     adesso vince sempre sulla sua cancellazione, anche quella
+     appena unita dallo stato salvato dall'altra scheda */
+  pruneDeletedForPresentDays();
   baseDeletedBy=cloneJson(deletedByProfile);
   lsSet(LS.deleted, deletedByProfile);
 }
@@ -1679,6 +1736,9 @@ function recordDeleted(key){ recordDeletedDays([key]); }
 /* Cancellazione arrivata da una copia (Importa o Drive): resta registrata
    con la sua data, così una copia ancora più vecchia non rimette il giorno. */
 function applyDeletedTombstone(key, ts){
+  /* giorno presente qui: la sua cancellazione non si registra,
+     giorno e cancellazione non stanno mai insieme */
+  if(entries && entries[key]) return;
   var del=deletedByProfile[activeProfileId]||(deletedByProfile[activeProfileId]={});
   ts=capTombstoneMs(parseInt(ts,10)||correctedNowMs());
   if(!del[key] || ts>del[key]){ del[key]=ts; saveDeleted(); }
@@ -2341,6 +2401,7 @@ function entryWasMeaningful(key){
 function commitEntry(key, e, wasMeaningful){
   var sv = parseStrd(e.strd);
   var had = !!entries[key];
+  var deletedNow=false;
   if(!e.turno && !sv && !normalizeStrdTurno(e.strdTurno) && !(e.buses && e.buses.length) && !String(e.note||"").trim() && !entryKeepsPeriod(key, e)){
     delete entries[key];
     /* giorno svuotato del tutto (turno tolto, Eccedenza cancellata, nota
@@ -2348,11 +2409,19 @@ function commitEntry(key, e, wasMeaningful){
        così non ricompare dalla copia Drive o da un Importa vecchio.
        Se invece il giorno era già vuoto e si è solo toccato un campo,
        non nasce nessuna cancellazione: sull'altro apparecchio il
-       giorno vero non deve sparire per un tocco a vuoto. */
-    if(had && wasMeaningful!==false) recordDeleted(key);
+       giorno vero non deve sparire per un tocco a vuoto.
+       Ordine obbligatorio: prima si salva il giorno tolto, poi si
+       registra la cancellazione. Al contrario la potatura vedeva
+       ancora il giorno nella copia vecchia e cancellava la
+       registrazione appena fatta. Vale per Turno ordinario e
+       Turno di straordinario tolti a mano, Eccedenza, nota, autobus. */
+    deletedNow=!!(had && wasMeaningful!==false);
   }
   else entries[key] = e;
   saveEntries();
+  /* se l'unione con l'altra scheda ha rimesso il giorno (modificato
+     lì), la cancellazione non si registra: il giorno resta */
+  if(deletedNow && !entries[key]) recordDeleted(key);
 }
 /* Festività comandata dal calendario (per esempio 1 gennaio):
    fuori dai conti sempre per gli straordinari. STRD in minuti e
@@ -4280,13 +4349,16 @@ function renderDays(){
                 return;
               }
               delete entries[key];
-              /* azzeramento voluto: cancellazione registrata sempre,
-                 anche se qui il giorno è assente o c'era solo il
-                 Periodo manuale, così un giorno presente solo su
-                 Drive o sull'altro apparecchio non torna senza avviso */
-              recordDeleted(key);
               periodBeforeAltriClear(key);
-              saveEntries(); renderAll();
+              /* prima il giorno tolto salvato, poi la cancellazione
+                 registrata: al contrario la registrazione si
+                 perdeva. Registrata sempre, anche se qui il giorno
+                 è assente o c'era solo il Periodo manuale, così un
+                 giorno presente solo su Drive o sull'altro
+                 apparecchio non torna senza avviso */
+              saveEntries();
+              if(!entries[key]) recordDeleted(key);
+              renderAll();
             });
             return;
           }
@@ -5560,16 +5632,29 @@ function askConfirm(text, fn, opts){
   noBtn.style.order=(opts && opts.safeFirst) ? "-1" : "";
   document.getElementById("confirmBox").classList.remove("hidden");
   /* conferma dentro il lucchetto Drive: scade da sola dalla strada
-     sicura, così l'altra scheda non resta bloccata per sempre */
+     sicura, così l'altra scheda non resta bloccata per sempre.
+     Scadenza complessiva: più conferme in fila (identità, doppioni,
+     sostituzione) e il permesso Google non tengono il lucchetto
+     oltre il massimo stabilito, ogni conferma vale al massimo
+     fino alla scadenza dell'operazione. */
   if(confirmTimer){ clearTimeout(confirmTimer); confirmTimer=null; }
-  if(opts && opts.timeoutMs){
+  var confirmTimeoutMs=(opts && opts.timeoutMs) ? opts.timeoutMs : 0;
+  /* solo le conferme dentro il lucchetto (con scadenza propria):
+     quelle che restano aperte dopo il rilascio, come il ripristino,
+     non tengono occupata l'altra scheda e non si accorciano */
+  if(confirmTimeoutMs && typeof driveLockHeld!=="undefined" && driveLockHeld &&
+     typeof driveLockDeadlineMs!=="undefined" && driveLockDeadlineMs){
+    var lockLeftMs=driveLockDeadlineMs-Date.now();
+    confirmTimeoutMs=Math.min(confirmTimeoutMs, Math.max(1,lockLeftMs));
+  }
+  if(confirmTimeoutMs){
     var timedAction=confirmAction;
     confirmTimer=setTimeout(function(){
       confirmTimer=null;
       if(confirmAction!==timedAction) return;
       document.getElementById("confirmNo").click();
       toast("Conferma scaduta: non ho toccato niente. Riprova quando sei pronto.");
-    }, opts.timeoutMs);
+    }, confirmTimeoutMs);
   }
   /* il fuoco va sempre nella conferma: sulla scelta sicura */
   noBtn.focus();
@@ -5646,8 +5731,14 @@ document.getElementById("btnClearMonth").addEventListener("click",function(){
       delete entries[k];
       periodBeforeAltriClear(k);
     }
-    if(gone.length) recordDeletedDays(gone);
-    saveEntries(); renderAll();
+    /* prima i giorni tolti salvati, poi le cancellazioni
+       registrate (solo per i giorni davvero assenti dopo
+       l'unione con l'altra scheda): al contrario la
+       registrazione del giorno presente si perdeva */
+    saveEntries();
+    var goneReal=gone.filter(function(k){ return !entries[k]; });
+    if(goneReal.length) recordDeletedDays(goneReal);
+    renderAll();
     if(keptNew) toast(keptNew===1
       ? "Un giorno cambiato in un'altra scheda è rimasto: controllalo."
       : keptNew+" giorni cambiati in un'altra scheda sono rimasti: controllali.");
@@ -5712,9 +5803,30 @@ function exportFileName(now){
    e ROSSI MARIO sono lo stesso file e non nascono due copie.
    Il file già presente col nome vecchio viene ritrovato dall'app
    (file ricordato o ricerca tra le copie) e rinominato al salvataggio. */
+/* Matricola nel nome del file senza perdere i segni: 12-3 e 123
+   sono due matricole diverse e devono avere due copie separate,
+   anche per due omonimi sulla stessa mail Google. Lettere e
+   numeri restano come sono (123 resta 123, la copia già presente
+   non cambia nome); ogni segno diventa -codice- (12-3 diventa
+   12-002D-3), così nessuna matricola diversa produce lo stesso
+   nome. Spazi e maiuscole non contano, come nel confronto. */
+function driveMatrFileKey(v){
+  var raw=String(v||"").toUpperCase().replace(/\s+/g,"");
+  var out="";
+  for(var i=0;i<raw.length;i++){
+    var ch=raw.charAt(i);
+    if(/[A-Z0-9]/.test(ch)) out+=ch;
+    else{
+      var hex=raw.charCodeAt(i).toString(16).toUpperCase();
+      while(hex.length<4) hex="0"+hex;
+      out+="-"+hex+"-";
+    }
+  }
+  return out;
+}
 function driveFileName(){
   var words=safeExportName().split("_").filter(function(w){ return !!w; }).sort();
-  var matr=String(curMatricola||"").toUpperCase().replace(/[^A-Z0-9]+/g,"");
+  var matr=driveMatrFileKey(curMatricola);
   /* con la matricola nel nome, due omonimi sulla stessa mail Google
      hanno due copie separate e non si mescolano i giorni */
   return "Media_Mensile_Pro_2027_"+(words.join("_")||"SENZA_NOME")+
@@ -5726,6 +5838,26 @@ function driveFileName(){
 function driveLegacyFileName(){
   var words=safeExportName().split("_").filter(function(w){ return !!w; }).sort();
   return "Media_Mensile_Pro_2027_"+(words.join("_")||"SENZA_NOME")+"_copia_Drive.csv";
+}
+/* Nome del file com'era con la matricola senza segni (12-3 finiva
+   come 123): la copia vecchia viene ritrovata lo stesso e, solo
+   dopo aver guardato dentro nome e matricola, assorbita e
+   rinominata col nome distinto. Se dentro c'è la matricola
+   dell'omonimo (123), non si tocca: si crea la propria copia. */
+function driveOldMatrFileName(){
+  var words=safeExportName().split("_").filter(function(w){ return !!w; }).sort();
+  var matr=String(curMatricola||"").toUpperCase().replace(/[^A-Z0-9]+/g,"");
+  return "Media_Mensile_Pro_2027_"+(words.join("_")||"SENZA_NOME")+
+    (matr ? "_MATR_"+matr : "")+"_copia_Drive.csv";
+}
+/* Nomi vecchi da ritrovare senza perdere copie: senza matricola e
+   con matricola senza segni, solo se diversi dal nome attuale */
+function driveOldFileNames(){
+  var out=[], seen={};
+  [driveLegacyFileName(), driveOldMatrFileName()].forEach(function(n){
+    if(n!==driveFileName() && !seen[n]){ seen[n]=1; out.push(n); }
+  });
+  return out;
 }
 function csvField(v){
   var s=String(v===null||v===undefined?"":v);
@@ -6115,20 +6247,55 @@ var driveLockLost=false;
    richiesta ha già il suo tempo massimo, ma una sequenza lunga di
    ricerche, download e verifiche non deve tenere occupato il
    lucchetto oltre l'attesa dell'altra scheda. A mano il limite è
-   largo (finestra Google e conferme hanno già le loro scadenze);
-   in automatico è più stretto e poi si riprova da sola. */
+   largo (finestra Google e conferme hanno già le loro scadenze,
+   tagliate a questa); in automatico è più stretto e poi si
+   riprova da sola. */
 var driveLockDeadlineMs=0;
 function driveTimeoutError(){
   var err=new Error("drive_timeout");
   err.driveTimeout=true;
   return err;
 }
+function driveLockLostError(){
+  var err=new Error("drive_lock_lost");
+  err.driveLockLost=true;
+  return err;
+}
+/* Richieste Drive in volo: allo scadere del tempo o alla perdita
+   del lucchetto si abortiscono davvero, non si smette solo di
+   aspettarle. Una creazione arrivata tardi dopo la scadenza
+   creerebbe un doppione silenzioso mentre l'altra scheda (o la
+   riprova) sta già salvando. Senza AbortController si usa
+   XMLHttpRequest, che si può abortire lo stesso. */
+var driveActiveRequests=[];
+function driveRegisterRequest(req){
+  driveActiveRequests.push(req);
+  return req;
+}
+function driveUnregisterRequest(req){
+  var i=driveActiveRequests.indexOf(req);
+  if(i>=0) driveActiveRequests.splice(i,1);
+}
+function driveAbortActiveRequests(){
+  driveActiveRequests.slice().forEach(function(req){
+    try{ req.abort(); }catch(e){}
+  });
+}
+function driveMarkLockLost(){
+  if(driveLockLost) return;
+  driveLockLost=true;
+  driveAbortActiveRequests();
+}
+/* attesa dentro il lucchetto tagliata alla scadenza complessiva:
+   una pausa di verifica non tiene il lucchetto oltre il massimo */
+function driveSleep(ms){
+  var wait=ms;
+  if(driveLockDeadlineMs)
+    wait=Math.min(wait, Math.max(0, driveLockDeadlineMs-Date.now()));
+  return new Promise(function(resolve){ setTimeout(resolve, wait); });
+}
 function driveFetch(url, opts, timeoutMs){
-  if(driveLockLost){
-    var errL=new Error("drive_lock_lost");
-    errL.driveLockLost=true;
-    return Promise.reject(errL);
-  }
+  if(driveLockLost) return Promise.reject(driveLockLostError());
   opts=opts||{};
   var ms=timeoutMs||30000;
   if(driveLockDeadlineMs){
@@ -6140,22 +6307,32 @@ function driveFetch(url, opts, timeoutMs){
   /* il tempo massimo vale anche per il corpo della risposta
      (r.json/r.text), non solo fino alle intestazioni: una
      risposta appesa a metà non tiene il lucchetto per sempre */
-  var wrapBody=function(r, controller){
+  var wrapBody=function(r, req){
     ["json","text"].forEach(function(method){
-      if(!r || typeof r[method]!=="function") return;
+      if(!r || typeof r[method]!== "function") return;
       var original=r[method].bind(r);
       try{
         r[method]=function(){
           var left=Math.max(1, deadline-Date.now());
+          var bodyTimer=null;
           return Promise.race([
             original(),
             new Promise(function(resolve,reject){
-              setTimeout(function(){
-                if(controller){ try{ controller.abort(); }catch(e){} }
-                reject(driveTimeoutError());
+              bodyTimer=setTimeout(function(){
+                if(req){ try{ req.abort(); }catch(e){} }
+                reject(driveLockLost ? driveLockLostError() : driveTimeoutError());
               }, left);
             })
-          ]);
+          ]).then(function(v){
+            if(bodyTimer) clearTimeout(bodyTimer);
+            if(req) driveUnregisterRequest(req);
+            return v;
+          }, function(e){
+            if(bodyTimer) clearTimeout(bodyTimer);
+            if(req) driveUnregisterRequest(req);
+            if(driveLockLost) throw driveLockLostError();
+            throw e;
+          });
         };
       }catch(e){}
     });
@@ -6163,23 +6340,65 @@ function driveFetch(url, opts, timeoutMs){
   };
   if(window.AbortController){
     var controller=new AbortController();
+    var reqA=driveRegisterRequest(controller);
     var timer=setTimeout(function(){ try{ controller.abort(); }catch(e){} }, ms);
     opts.signal=controller.signal;
     return fetch(url, opts).then(function(r){
-      clearTimeout(timer); return wrapBody(r, controller);
+      clearTimeout(timer); return wrapBody(r, reqA);
     }, function(e){
-      clearTimeout(timer);
+      clearTimeout(timer); driveUnregisterRequest(reqA);
+      if(driveLockLost) throw driveLockLostError();
       if(e && (e.name==="AbortError" || controller.signal.aborted))
         throw driveTimeoutError();
       throw e;
     });
   }
-  return Promise.race([
-    fetch(url, opts),
-    new Promise(function(resolve,reject){
-      setTimeout(function(){ reject(driveTimeoutError()); }, ms);
-    })
-  ]).then(function(r){ return wrapBody(r, null); });
+  /* niente AbortController: XMLHttpRequest si abortisce davvero
+     allo scadere o alla perdita del lucchetto, la risposta viene
+     presentata come quella di fetch (ok, status, headers, json,
+     text) così il resto del codice non cambia */
+  return new Promise(function(resolve,reject){
+    var xhr=new XMLHttpRequest();
+    var reqX=driveRegisterRequest(xhr);
+    var settled=false;
+    var timerX=setTimeout(function(){
+      try{ xhr.abort(); }catch(e){}
+    }, ms);
+    var done=function(fn,v){
+      if(settled) return; settled=true;
+      clearTimeout(timerX); driveUnregisterRequest(reqX); fn(v);
+    };
+    xhr.open(opts.method||"GET", url, true);
+    var headers=opts.headers||{};
+    Object.keys(headers).forEach(function(h){
+      try{ xhr.setRequestHeader(h, headers[h]); }catch(e){}
+    });
+    xhr.onload=function(){
+      var textBody=String(xhr.responseText||"");
+      var resp={
+        ok: xhr.status>=200 && xhr.status<300,
+        status: xhr.status,
+        headers:{ get:function(name){
+          try{ return xhr.getResponseHeader(name); }catch(e){ return null; }
+        }},
+        text:function(){ return Promise.resolve(textBody); },
+        json:function(){
+          try{ return Promise.resolve(JSON.parse(textBody)); }
+          catch(e){ return Promise.reject(e); }
+        }
+      };
+      done(resolve, wrapBody(resp, null));
+    };
+    xhr.onerror=function(){
+      if(driveLockLost) done(reject, driveLockLostError());
+      else done(reject, new Error("drive_network"));
+    };
+    xhr.onabort=function(){
+      done(reject, driveLockLost ? driveLockLostError() : driveTimeoutError());
+    };
+    try{ xhr.send(opts.body||null); }
+    catch(e){ done(reject, e); }
+  });
 }
 var gisLoadPromise=null;
 function loadGoogleIdentity(){
@@ -6199,6 +6418,23 @@ function loadGoogleIdentity(){
   return gisLoadPromise;
 }
 function driveAccessToken(s, interactive, silentNone){
+  /* scadenza complessiva anche per caricamento Google e finestra
+     del permesso: insieme alle conferme non si tiene il lucchetto
+     oltre il massimo stabilito */
+  var tokenPromise=driveAccessTokenInner(s, interactive, silentNone);
+  if(!driveLockDeadlineMs) return tokenPromise;
+  var tokenLeftMs=driveLockDeadlineMs-Date.now();
+  if(tokenLeftMs<=0) return Promise.reject(driveTimeoutError());
+  return Promise.race([
+    tokenPromise,
+    new Promise(function(resolve,reject){
+      setTimeout(function(){
+        reject(driveLockLost ? driveLockLostError() : driveTimeoutError());
+      }, tokenLeftMs);
+    })
+  ]);
+}
+function driveAccessTokenInner(s, interactive, silentNone){
   return loadGoogleIdentity().then(function(){
     return new Promise(function(resolve,reject){
       var settled=false;
@@ -6270,6 +6506,14 @@ function driveAccessToken(s, interactive, silentNone){
    recente: è quello che aggiorneranno tutti gli apparecchi.
    Se la ricerca non riesce si ferma tutto, senza creare un file
    nuovo: meglio riprovare che fare un doppione. */
+/* Permesso scaduto (401), lucchetto perso e scadenza non si
+   ingoiano mai nei ripieghi (copia vecchia, doppione, identità):
+   risalgono fino a chi riprova una volta col permesso nuovo o si
+   ferma, invece di diventare un falso conflitto o una domanda
+   inutile con il permesso già scaduto. */
+function driveMustRethrow(err){
+  return !!(err && (err.status===401 || err.driveLockLost || err.driveTimeout));
+}
 function driveFindExisting(token, name){
   var q="name = '"+String(name).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+
     "' and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
@@ -6280,7 +6524,11 @@ function driveFindExisting(token, name){
       "&orderBy="+encodeURIComponent("modifiedTime desc")+"&pageSize=100&spaces=drive"+
       (pageToken ? "&pageToken="+encodeURIComponent(pageToken) : "");
     return driveFetch(url,{headers:{Authorization:"Bearer "+token}}).then(function(r){ noteServerTime(r);
-      if(!r.ok) throw new Error("drive_search_"+r.status);
+      if(!r.ok){
+        var errS=new Error("drive_search_"+r.status);
+        errS.status=r.status;
+        throw errS;
+      }
       return r.json();
     }).then(function(data){
       ((data && data.files) || []).forEach(function(f){
@@ -6328,7 +6576,11 @@ function driveFindRestoreCandidates(token){
       "&orderBy="+encodeURIComponent("modifiedTime desc")+"&pageSize=100&spaces=drive"+
       (pageToken ? "&pageToken="+encodeURIComponent(pageToken) : "");
     return driveFetch(url,{headers:{Authorization:"Bearer "+token}}).then(function(r){ noteServerTime(r);
-      if(!r.ok) throw new Error("drive_search_"+r.status);
+      if(!r.ok){
+        var errS2=new Error("drive_search_"+r.status);
+        errS2.status=r.status;
+        throw errS2;
+      }
       return r.json();
     }).then(function(data){
       ((data && data.files) || []).forEach(function(f){
@@ -6350,8 +6602,7 @@ function driveFindRestoreCandidates(token){
      vecchia senza matricola): anche se ci fossero migliaia di
      copie altrui più recenti, la propria si trova lo stesso.
      Poi l'elenco completo delle copie, pagina per pagina. */
-  var exactNames=[driveFileName()];
-  if(driveLegacyFileName()!==exactNames[0]) exactNames.push(driveLegacyFileName());
+  var exactNames=[driveFileName()].concat(driveOldFileNames());
   var addExact=function(i){
     if(i>=exactNames.length) return page("", 50);
     return driveFindExisting(token, exactNames[i]).then(function(found){
@@ -6361,7 +6612,12 @@ function driveFindRestoreCandidates(token){
         });
       }
       return addExact(i+1);
-    }, function(){ return addExact(i+1); });
+    }, function(errExact){
+      /* permesso scaduto nella ricerca: risale e si riprova col
+         permesso nuovo, non si procede con un elenco parziale */
+      if(driveMustRethrow(errExact)) throw errExact;
+      return addExact(i+1);
+    });
   };
   var rememberedId=driveState().fileId;
   var addRemembered=function(){
@@ -6375,6 +6631,19 @@ function driveFindRestoreCandidates(token){
         return String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
       });
       return all;
+    }, function(errRem){
+      /* file ricordato non più accessibile (403, come il 404):
+         non blocca tutto il ripristino se esiste la copia esatta
+         leggibile trovata dalla ricerca; si procede con quella,
+         con i controlli di identità soliti. Il 401 invece risale
+         e si riprova col permesso nuovo. */
+      if(errRem && errRem.status===403){
+        all.sort(function(a,b){
+          return String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
+        });
+        return all;
+      }
+      throw errRem;
     });
   };
   /* ricerca completa fallita o tagliata: non si procede con la
@@ -6396,7 +6665,8 @@ function drivePickRestore(token, candidates){
        prime: con tante copie altrui più recenti non deve restare
        fuori dal limite di copie scaricate */
     var rank=function(c){ return (String(c.id||"")===rememberedId ||
-      c.name===driveFileName() || c.name===driveLegacyFileName()) ? 0 : 1; };
+      c.name===driveFileName() ||
+      driveOldFileNames().indexOf(c.name)>=0) ? 0 : 1; };
     return rank(a)-rank(b) || String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
   });
   function finishOwn(cand, csv, parsed, idx){
@@ -6411,7 +6681,7 @@ function drivePickRestore(token, candidates){
       var cc=candidates[j];
       if(seenDup[String(cc.id||"")]) continue;
       if(cc.name===cand.name || cc.name===driveFileName() ||
-         cc.name===driveLegacyFileName() ||
+         driveOldFileNames().indexOf(cc.name)>=0 ||
          String(cc.id||"")===String(rememberedId||"")){
         seenDup[String(cc.id||"")]=1; dups.push(cc);
       }
@@ -6433,10 +6703,11 @@ function drivePickRestore(token, candidates){
           identityAmbiguous:identityAmbiguous,
           other:firstOther, empty:firstEmpty};
       }
-      var dupMatrInName=/^Media_Mensile_Pro_2027_.+_MATR_([A-Z0-9]+)_copia_Drive\.csv$/
+      var dupMatrInName=/^Media_Mensile_Pro_2027_.+_MATR_([A-Z0-9-]+)_copia_Drive\.csv$/
         .exec(String(dups[n].name||""));
       if(curMatricola && dupMatrInName &&
-         dupMatrInName[1]!==String(curMatricola).toUpperCase().replace(/[^A-Z0-9]/g,"") &&
+         dupMatrInName[1]!==driveMatrFileKey(curMatricola) &&
+         dups[n].name!==driveOldMatrFileName() &&
          String(dups[n].id||"")!==String(rememberedId||""))
         return next(n+1);
       return driveDownloadCsv(token, dups[n].id).then(function(dcsv){
@@ -6463,7 +6734,14 @@ function drivePickRestore(token, candidates){
           parts.push({csv:dcsv, modifiedTime:dups[n].modifiedTime});
         }
         return next(n+1);
-      }, function(){
+      }, function(errDup){
+        if(driveMustRethrow(errDup)) throw errDup;
+        /* file ricordato non più accessibile (403 come 404) accanto
+           alla copia esatta leggibile: non blocca il ripristino */
+        if(errDup && errDup.status===403 &&
+           String(dups[n].id||"")===String(rememberedId||"") &&
+           cand.name===driveFileName())
+          return next(n+1);
         /* doppione che non si scarica (rete o permesso): la copia
            principale buona resta ripristinabile, ma non in
            silenzio: a mano si chiede in chiaro, in automatico ci
@@ -6487,20 +6765,21 @@ function drivePickRestore(token, candidates){
        copia di un'altra persona, senza scaricarla. Si scarica solo
        la propria (o quella ricordata da questo apparecchio). */
     if(!curOperator && String(cand.id||"")!==rememberedId){
-      var mid0=String(cand.name||"").replace(/^Media_Mensile_Pro_2027_/,"").replace(/_copia_Drive\.csv$/,"").replace(/_MATR_[A-Z0-9]+$/,"");
+      var mid0=String(cand.name||"").replace(/^Media_Mensile_Pro_2027_/,"").replace(/_copia_Drive\.csv$/,"").replace(/_MATR_[A-Z0-9-]+$/,"");
       if(mid0 && mid0!=="SENZA_NOME" && driveDeletedNameKnown(mid0.replace(/_/g," "))){
         if(!firstOther) firstOther={candidate:cand, name:mid0.replace(/_/g," ")};
         return step(i+1);
       }
     }
-    var matrInName=/^Media_Mensile_Pro_2027_.+_MATR_([A-Z0-9]+)_copia_Drive\.csv$/
+    var matrInName=/^Media_Mensile_Pro_2027_.+_MATR_([A-Z0-9-]+)_copia_Drive\.csv$/
       .exec(String(cand.name||""));
     if(curMatricola && matrInName &&
-       matrInName[1]!==String(curMatricola).toUpperCase().replace(/[^A-Z0-9]/g,"") &&
+       matrInName[1]!==driveMatrFileKey(curMatricola) &&
+       cand.name!==driveOldMatrFileName() &&
        String(cand.id||"")!==rememberedId){
       if(!firstOther) firstOther={candidate:cand,
         name:String(cand.name||"").replace(/^Media_Mensile_Pro_2027_/,"")
-          .replace(/_copia_Drive\.csv$/,"").replace(/_MATR_[A-Z0-9]+$/,"")
+          .replace(/_copia_Drive\.csv$/,"").replace(/_MATR_[A-Z0-9-]+$/,"")
           .replace(/_/g," ")};
       return step(i+1);
     }
@@ -6509,7 +6788,7 @@ function drivePickRestore(token, candidates){
       var middle=String(cand.name||"")
         .replace(/^Media_Mensile_Pro_2027_/,"")
         .replace(/_copia_Drive\.csv$/,"")
-        .replace(/_MATR_[A-Z0-9]+$/,"");
+        .replace(/_MATR_[A-Z0-9-]+$/,"");
       if(driveNameWords(middle.replace(/_/g," "))!==driveNameWords(curOperator)){
         if(!firstOther) firstOther={candidate:cand, name:middle.replace(/_/g," ")};
         return step(i+1);
@@ -6552,11 +6831,30 @@ function drivePickRestore(token, candidates){
       }
       return finishOwn(cand, csv, parsed, i);
     }, function(err){
+      if(driveMustRethrow(err)) throw err;
+      /* file ricordato non più accessibile (403 come 404): si
+         guarda la copia esatta leggibile, non si blocca tutto.
+         Se invece è proprio la copia esatta a non scaricarsi e
+         non c'è un altro doppione esatto da guardare, ci si
+         ferma: niente copia più vecchia in silenzio. */
+      if(err && err.status===403){
+        var anotherExact=candidates.slice(i+1).some(function(c){
+          return c.name===driveFileName() &&
+            String(c.id||"")!==String(cand.id||"");
+        });
+        if(anotherExact) return step(i+1);
+        if(String(cand.id||"")===String(rememberedId||"") &&
+           cand.name!==driveFileName() &&
+           candidates.slice(i+1).some(function(c){
+             return c.name===driveFileName();
+           })) return step(i+1);
+      }
       /* una copia che non si scarica non deve bloccare la propria,
          ma se è la copia di questa persona (nome esatto, vecchia
          senza matricola o file ricordato) non si prende una copia
          più vecchia al suo posto in silenzio */
-      if(cand.name===driveFileName() || cand.name===driveLegacyFileName() ||
+      if(cand.name===driveFileName() ||
+         driveOldFileNames().indexOf(cand.name)>=0 ||
          String(cand.id||"")===String(rememberedId||"")) throw err;
       return step(i+1);
     });
@@ -6636,11 +6934,25 @@ function driveGetEtag(token, fileId){
     {headers:{Authorization:"Bearer "+token}}).then(function(r){
     noteServerTime(r);
     var headerEtag=r.headers && r.headers.get ? r.headers.get("ETag") : "";
+    /* permesso scaduto anche in lettura ETag: risale e si riprova
+       una volta col permesso nuovo, non diventa un falso
+       «versione non controllabile» */
+    if(r.status===401){
+      var errE=new Error("drive_etag_401");
+      errE.status=401;
+      throw errE;
+    }
     if(!r.ok) return headerEtag || "";
     return r.json().then(function(data){
       return String((data && data.etag) || headerEtag || "");
-    }, function(){ return headerEtag || ""; });
-  }, function(){ return ""; });
+    }, function(errBody){
+      if(driveMustRethrow(errBody)) throw errBody;
+      return headerEtag || "";
+    });
+  }, function(errFetch){
+    if(driveMustRethrow(errFetch)) throw errFetch;
+    return "";
+  });
 }
 function driveWriteConditional(token, fileId, name, csv, etag){
   return driveFetch("https://www.googleapis.com/upload/drive/v2/files/"+
@@ -6686,7 +6998,10 @@ function driveTrashFile(token, fileId, expected){
       if(expected.headRevisionId && cur.headRevisionId &&
          String(cur.headRevisionId)!==String(expected.headRevisionId)) return false;
       return true;
-    }, function(){ return false; });
+    }, function(errChk){
+      if(driveMustRethrow(errChk)) throw errChk;
+      return false;
+    });
   };
   return checkExpected().then(function(ok){
     if(!ok) return false;
@@ -6705,9 +7020,22 @@ function driveTrashFile(token, fileId, expected){
       headers:{Authorization:"Bearer "+token,
         "Content-Type":"application/json", "If-Match":etag},
       body:JSON.stringify({labels:{trashed:true}})
-    }).then(function(r){ noteServerTime(r); return r.ok; },
-      function(){ return false; });
-  }, function(){ return false; });
+    }).then(function(r){
+      noteServerTime(r);
+      if(r.status===401){
+        var errT=new Error("drive_trash_401");
+        errT.status=401;
+        throw errT;
+      }
+      return r.ok;
+    }, function(errTrash){
+      if(driveMustRethrow(errTrash)) throw errTrash;
+      return false;
+    });
+  }, function(errTrash2){
+    if(driveMustRethrow(errTrash2)) throw errTrash2;
+    return false;
+  });
 }
 /* Solo rinomina, senza toccare il contenuto: serve dopo la
    scrittura condizionata sulla copia vecchia col nome da cambiare,
@@ -6724,7 +7052,10 @@ function driveRenameFile(token, fileId, name, expectedCsv){
       /* contenuto cambiato dopo la nostra scrittura: la rinomina
          non deve segnare come conosciuto un contenuto mai visto */
       return !driveCsvDiffers(nowCsv, expectedCsv, null);
-    }, function(){ return false; });
+    }, function(errRen){
+      if(driveMustRethrow(errRen)) throw errRen;
+      return false;
+    });
   };
   return checkContent().then(function(ok){
     if(!ok){
@@ -7422,7 +7753,8 @@ function driveCheckOverwrite(token, s, csv, interactive, target){
       }
       return driveCheckOverwriteInner(token, s, csv, interactive, target);
     });
-  }, function(){
+  }, function(errParts){
+    if(driveMustRethrow(errParts)) throw errParts;
     /* copia non scaricabile: l'identità non si è potuta controllare,
        quindi non si passa oltre come se fosse tutto a posto.
        In automatico ci si ferma; a mano si chiede in chiaro, e
@@ -7476,6 +7808,7 @@ function driveCheckOverwriteInner(token, s, csv, interactive, target){
       if(merged) return merged;
       return guardDup(true, true);
     }, function(err){
+      if(driveMustRethrow(err)) throw err;
       return guardDup(true, !!(err && err.driveDupConflict),
         !(err && err.driveDupConflict));
     });
@@ -7546,14 +7879,20 @@ function driveCheckOverwriteInner(token, s, csv, interactive, target){
       }
       var mergedKnown=driveMergeDisjoint(remoteCsv, csv, remoteModifiedMs);
       return mergedKnown || guard(true);
-    }, function(){ return guard(true); });
+    }, function(errKnown){
+      if(driveMustRethrow(errKnown)) throw errKnown;
+      return guard(true);
+    });
   }
   return driveDownloadCsv(token, target.id).then(function(remoteCsv){
     if(!driveCsvDiffers(remoteCsv, csv, remoteModifiedMs)) return null;
     var merged=driveMergeDisjoint(remoteCsv, csv, remoteModifiedMs);
     if(merged) return merged;
     return guard(true);
-  }, function(){ return guard(true); });
+  }, function(errUnk){
+    if(driveMustRethrow(errUnk)) throw errUnk;
+    return guard(true);
+  });
 }
 /* Fotografia dei dati da salvare: persona, mail, nome del file e
    versione dei giorni al momento in cui la copia è stata preparata.
@@ -7611,7 +7950,7 @@ function askDriveRecreate(){
    silenzio. Resta l'avviso e la copia più recente va ripristinata
    o confermata a mano, come negli altri conflitti. */
 function driveVerifyWritten(token, name, written, csv, dupReplaceOk, createdNew){
-  return new Promise(function(resolve){ setTimeout(resolve, 1000); }).then(function(){
+  return driveSleep(1000).then(function(){
     return driveFindExisting(token, name);
   }).then(function(existing){
     /* copia appena creata: Drive può indicizzare in ritardo un
@@ -7619,7 +7958,7 @@ function driveVerifyWritten(token, name, written, csv, dupReplaceOk, createdNew)
        ricontrolla una seconda volta dopo un attimo */
     if(createdNew && (!existing || !existing.duplicates ||
        existing.duplicates.length<2))
-      return new Promise(function(resolve){ setTimeout(resolve, 2500); })
+      return driveSleep(2500)
         .then(function(){ return driveFindExisting(token, name); })
         .then(function(second){ return second || existing; });
     return existing;
@@ -7668,7 +8007,8 @@ function driveVerifyWritten(token, name, written, csv, dupReplaceOk, createdNew)
           throw driveConflictError(existing);
         }
         return written;
-      }, function(){
+      }, function(errVer){
+        if(driveMustRethrow(errVer)) throw errVer;
         rememberDriveConflict(existing);
         throw driveConflictError(existing);
       });
@@ -7740,7 +8080,6 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
   var collectExtras=function(target){
     if(!target) return Promise.resolve(target);
     var extraFiles=[];
-    var legacyName=driveLegacyFileName();
     /* errore di rete o permesso sulla copia vecchia/ricordata: non
        blocca per sempre il salvataggio della copia principale buona.
        Entra tra le copie da controllare a mano (salva e cestina se
@@ -7757,13 +8096,25 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
         target._badExtras.push(fileLike);
     };
     var stepLegacy=function(){
-      if(legacyName===name || legacyName===target.name)
-        return Promise.resolve();
-      return driveFindExisting(token, legacyName).then(function(oldFile){
-        if(oldFile) extraFiles.push(oldFile);
-      }, function(){
-        markBadExtra({id:"", name:legacyName, modifiedTime:""});
+      /* copie vecchie: senza matricola e con matricola senza
+         segni (12-3 come 123). Entrano tra gli extra solo dopo
+         il controllo dentro il file qui sotto: se dentro c'è la
+         matricola dell'omonimo, vengono ignorate e non toccate */
+      var oldNames=driveOldFileNames().filter(function(n){
+        return n!==name && n!==target.name;
       });
+      var nextOld=function(i){
+        if(i>=oldNames.length) return Promise.resolve();
+        return driveFindExisting(token, oldNames[i]).then(function(oldFile){
+          if(oldFile) extraFiles.push(oldFile);
+          return nextOld(i+1);
+        }, function(errLeg){
+          if(driveMustRethrow(errLeg)) throw errLeg;
+          markBadExtra({id:"", name:oldNames[i], modifiedTime:""});
+          return nextOld(i+1);
+        });
+      };
+      return nextOld(0);
     };
     var stepRemembered=function(){
       if(!s.fileId || String(s.fileId)===String(target.id||""))
@@ -7772,7 +8123,11 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
         if(f && f.id && !f.trashed &&
            /^Media_Mensile_Pro_2027_.+_copia_Drive\.csv$/.test(String(f.name||"")))
           extraFiles.push(f);
-      }, function(){
+      }, function(errRem2){
+        if(driveMustRethrow(errRem2)) throw errRem2;
+        /* file ricordato non più accessibile (403 come 404) accanto
+           alla copia esatta: non blocca il salvataggio */
+        if(errRem2 && errRem2.status===403) return;
         markBadExtra({id:String(s.fileId||""), name:"",
           modifiedTime:String(s.seenModified||"")});
       });
@@ -7818,7 +8173,8 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
           });
           target._dupParts=null;
           return nextExtra(n+1);
-        }, function(){
+        }, function(errExtra){
+          if(driveMustRethrow(errExtra)) throw errExtra;
           if(!target._badExtras) target._badExtras=[];
           fresh.forEach(function(d){ target._badExtras.push(d); });
           return nextExtra(n+1);
@@ -7829,11 +8185,29 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
   };
   return driveFindExisting(token, name).then(function(existing){
     if(existing) return existing;
-    var legacy=driveLegacyFileName();
-    if(legacy!==name)
-      return driveFindExisting(token, legacy).then(function(oldFile){
-        if(!oldFile)
-          return s.fileId ? driveGetFile(token, s.fileId) : null;
+    /* copie vecchie da ritrovare: senza matricola e con matricola
+       senza segni (12-3 come 123). Si guardano una alla volta e
+       dentro il file: matricola dell'omonimo = non si tocca, si
+       passa oltre e si crea la propria copia col nome distinto */
+    var oldNamesUp=driveOldFileNames().filter(function(n){ return n!==name; });
+    var rejectedOldIds={};
+    var rememberedFallback=function(){
+      /* file ricordato già guardato e respinto come copia
+         dell'omonimo: non rientra come bersaglio, si crea la
+         propria copia col nome distinto */
+      if(!s.fileId || rejectedOldIds[String(s.fileId)]) return null;
+      return driveGetFile(token, s.fileId).then(function(f){ return f; },
+        function(errRem3){
+          /* file ricordato non più accessibile (403 come 404):
+             si crea la copia nuova, come se non ci fosse */
+          if(errRem3 && errRem3.status===403) return null;
+          throw errRem3;
+        });
+    };
+    var tryOldName=function(idx){
+      if(idx>=oldNamesUp.length) return rememberedFallback();
+      return driveFindExisting(token, oldNamesUp[idx]).then(function(oldFile){
+        if(!oldFile) return tryOldName(idx+1);
         /* Copia vecchia senza matricola nel nome: prima di assorbirla
            e rinominarla si guarda dentro. Matricola diversa = omonimo:
            non si tocca, si crea la propria. Matricola vuota dentro e
@@ -7846,13 +8220,15 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
           var oldParsed=driveCsvDays(oldCsv);
           var matrNorm=matrKey;
           if(oldParsed && oldParsed.meta.matricola &&
-             matrNorm(oldParsed.meta.matricola)!==matrNorm(curMatricola))
-            return s.fileId && String(s.fileId)!==String(oldFile.id||"")
-              ? driveGetFile(token, s.fileId) : null;
+             matrNorm(oldParsed.meta.matricola)!==matrNorm(curMatricola)){
+            rejectedOldIds[String(oldFile.id||"")]=1;
+            return tryOldName(idx+1);
+          }
           if(oldParsed && oldParsed.meta.operatore &&
-             driveNameWords(oldParsed.meta.operatore)!==driveNameWords(curOperator))
-            return s.fileId && String(s.fileId)!==String(oldFile.id||"")
-              ? driveGetFile(token, s.fileId) : null;
+             driveNameWords(oldParsed.meta.operatore)!==driveNameWords(curOperator)){
+            rejectedOldIds[String(oldFile.id||"")]=1;
+            return tryOldName(idx+1);
+          }
           var knownHere=String(s.fileId||"")===String(oldFile.id||"") ||
             (s.seenModified &&
              String(s.seenModified)===String(oldFile.modifiedTime||""));
@@ -7882,6 +8258,7 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
           }
           return oldFile;
         }, function(errOld){
+          if(driveMustRethrow(errOld)) throw errOld;
           /* doppioni vecchi in conflitto senza copia attuale: a mano
              c'è l'uscita (salva con i giorni giusti e sostituisci),
              in automatico ci si ferma. Mai un vicolo cieco. */
@@ -7904,13 +8281,14 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
           throw driveConflictError(oldFile);
         });
       });
-    if(!s.fileId) return null;
+    };
     /* Nessun file con quel nome: si riusa quello ricordato da questo
        apparecchio (per esempio se il nome della persona è cambiato,
        lo stesso file prende il nome nuovo), ma prima si guarda
        quando è stato salvato l'ultima volta: anche lui va protetto.
-       Se non c'è più si crea un file nuovo. */
-    return driveGetFile(token, s.fileId);
+       Se non c'è più (o non è più accessibile, 403 come 404) si
+       crea un file nuovo. */
+    return tryOldName(0);
   }).then(function(foundTarget){
     return collectExtras(foundTarget);
   }).then(function(target){
@@ -7988,7 +8366,10 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
           if(written && written.id && !written.modifiedTime)
             return driveGetFile(token, written.id).then(function(f){
               return f || written;
-            }, function(){ return written; });
+            }, function(errWv){
+              if(driveMustRethrow(errWv)) throw errWv;
+              return written;
+            });
           return written;
         }).then(function(written){
           return driveVerifyWritten(token, name, written, csvToWrite, !!target._dupReplaceOk);
@@ -8069,7 +8450,7 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
           if(etag) return etag;
           /* un secondo tentativo dopo un attimo: un intoppo di rete
              non deve fermare la copia, ma senza ETag non si scrive */
-          return new Promise(function(resolve){ setTimeout(resolve, 800); })
+          return driveSleep(800)
             .then(function(){ return driveGetEtag(token, target.id); });
         }).then(function(etag){
           if(!etag){
@@ -8088,7 +8469,8 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
               if(target.name===name) return written;
               return driveRenameFile(token, target.id, name, csvToWrite).then(function(renamed){
                 return renamed && renamed.id ? renamed : written;
-              }, function(){
+              }, function(errRen2){
+                if(driveMustRethrow(errRen2)) throw errRen2;
                 /* rinomina non riuscita: il contenuto è già salvato
                    nel file col nome vecchio e verrà ritrovato e
                    rinominato al prossimo salvataggio */
@@ -8129,7 +8511,7 @@ window.addEventListener("storage",function(ev){
   if(ev.key!==DRIVE_LOCK_KEY) return;
   var v=null;
   try{ v=JSON.parse(ev.newValue||"null"); }catch(e){}
-  if(!v || v.token!==driveLocalLockToken) driveLockLost=true;
+  if(!v || v.token!==driveLocalLockToken) driveMarkLockLost();
 });
 function driveLocalLockRead(){
   try{
@@ -8195,13 +8577,15 @@ function driveWithLocalLock(wait, fn){
             JSON.stringify({tabId:tabId, token:driveLocalLockToken, at:Date.now()})); }catch(e){}
         } else {
           /* scheda sospesa troppo a lungo e lucchetto preso
-             dall'altra: da qui non si scrive più su Drive, la
-             prossima chiamata si ferma e si riprova da capo */
-          driveLockLost=true;
+             dall'altra: da qui non si scrive più su Drive, le
+             richieste in volo si abortiscono davvero e si
+             riprova da capo, senza creazioni tardive */
+          driveMarkLockLost();
         }
       }, 2000);
       var release=function(){
         clearInterval(renew);
+        driveActiveRequests=[];
         driveLockHeld=false; driveLockLost=false; driveLockDeadlineMs=0;
         var cur=driveLocalLockRead();
         if(cur && cur.token===driveLocalLockToken){
@@ -8245,8 +8629,12 @@ function driveWithLock(wait, fn){
       started=true; driveLockHeld=true;
       driveLockDeadlineMs=Date.now()+(wait ? 9*60*1000 : 4*60*1000);
       return Promise.resolve().then(fn).then(function(v){
-        driveLockHeld=false; driveLockDeadlineMs=0; return v;
-      }, function(e){ driveLockHeld=false; driveLockDeadlineMs=0; throw e; });
+        driveActiveRequests=[];
+        driveLockHeld=false; driveLockLost=false; driveLockDeadlineMs=0; return v;
+      }, function(e){
+        driveActiveRequests=[];
+        driveLockHeld=false; driveLockLost=false; driveLockDeadlineMs=0; throw e;
+      });
     }).catch(function(err){
       if(lockTimer){ clearTimeout(lockTimer); lockTimer=null; }
       if(started) throw err;
@@ -8408,7 +8796,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
     return driveUpload(token, state, csvNow, interactive, snapNow).then(function(file){
       var stale=driveSnapshotStale(snapNow);
       if(stale==="giorni" && tries<5){
-        return new Promise(function(resolve){ setTimeout(resolve, 800); }).then(function(){
+        return driveSleep(800).then(function(){
           var freshCsv=buildExportCsv();
           if(freshCsv===null) throw driveStaleError("giorni");
           var state2={};
@@ -8467,7 +8855,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
       return true;
     }, function(err){
       if(err && err.driveStale==="giorni" && tries<5){
-        return new Promise(function(resolve){ setTimeout(resolve, 800); }).then(function(){
+        return driveSleep(800).then(function(){
           var freshCsv=buildExportCsv();
           if(freshCsv===null) throw err;
           return attemptSave(token, state, freshCsv, driveSnapshot(email, interactive), tries+1);
@@ -8710,6 +9098,16 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
     toast("Persona cambiata mentre aspettavi: ripristino non fatto. Tocca di nuovo Ripristina per questa persona.");
     return Promise.resolve(false);
   }
+  /* mail cambiata nel campo mentre si aspettava il lucchetto: il
+     ripristino toccato per la mail vecchia non parte sulla nuova
+     e non usa la mail fotografata al tocco, come nel salvataggio */
+  if(touchSnap && touchSnap.email){
+    var emailElWait=document.getElementById("driveEmail");
+    if(emailElWait && driveNormEmail(emailElWait.value)!==driveNormEmail(touchSnap.email)){
+      toast("Mail cambiata mentre aspettavi: ripristino non fatto. Tocca di nuovo Ripristina per questa mail.");
+      return Promise.resolve(false);
+    }
+  }
   if(importConfirmOpen()){
     toast("Prima finisci l'importazione qui sotto");
     return Promise.resolve(false);
@@ -8807,6 +9205,11 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
              String(curOperator||"")!==restoreSnap.operator ||
              String(curMatricola||"")!==restoreSnap.matricola){
             toast("Persona cambiata mentre decidevi: ripristino annullato. Tocca di nuovo Ripristina.");
+            return;
+          }
+          var emailElNowR=document.getElementById("driveEmail");
+          if(emailElNowR && driveNormEmail(emailElNowR.value)!==driveNormEmail(email)){
+            toast("Mail cambiata mentre decidevi: ripristino annullato. Tocca di nuovo Ripristina per questa mail.");
             return;
           }
           pendingDriveRestore={fileId:String(candidate.id||""),
@@ -8989,7 +9392,7 @@ function driveCheckOnOpen(){
     if(v===false) driveCheckRetrySoon(30*1000);
   }, function(){ driveChecking=false; });
 }
-function driveCheckOnOpenLocked(ap, s, now){
+function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
   lastDriveCheckByProfile[ap.id]=now;
   var profileId=ap.id, gen=driveGen;
   var stillMine=function(){
@@ -9203,6 +9606,10 @@ function driveCheckOnOpenLocked(ap, s, now){
       });
     });
   }).catch(function(err){
+    /* permesso scaduto nella ricerca o nella lettura della copia:
+       una riprova da capo col permesso nuovo, in silenzio */
+    if(err && err.status===401 && !tokenRetried && stillMine())
+      return driveCheckOnOpenLocked(ap, s, now, true);
     if(err && err.driveAccountUnverified)
       saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita: account Google con mail non verificata. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e controlla l'account scelto in Google."});
     else if(err && err.driveAccountMismatch)
@@ -9418,11 +9825,11 @@ function finishImport(includeConflicts){
        copia e toglierli li farebbe perdere. Solo le cancellazioni
        vere registrate nella copia (qui sopra) tolgono giorni. */
   }
-  /* le cancellazioni arrivate col file restano registrate anche per i
-     giorni qui assenti: una copia ancora più vecchia non li rimette.
-     Se invece un giorno è stato tenuto (solo giorni nuovi), saveEntries
-     qui sotto toglie la sua cancellazione, perché il giorno c'è. */
-  Object.keys(p.deleted||{}).forEach(function(k){ applyDeletedTombstone(k, p.deleted[k]); });
+  /* le cancellazioni arrivate col file si registrano sotto, dopo
+     aver salvato i giorni: prima, la copia vecchia ancora salvata
+     faceva potare la registrazione e il giorno cancellato nel
+     file restava senza cancellazione (una copia ancora più
+     vecchia poteva rimetterlo senza avviso) */
   /* gli autobus arrivati con i giorni importati restano nei giorni,
      ma un numero sconosciuto non entra nell'elenco in silenzio:
      quasi sempre è scritto male. Una matricola vera nuova la
@@ -9437,7 +9844,16 @@ function finishImport(includeConflicts){
     if(nameFilled){ syncFromActive(); saveProfiles(); fillOpFields(); renderOperator(); }
   }
   periodBeforeAltriPrune();
-  saveEntries(); renderAll();
+  saveEntries();
+  /* cancellazioni del file registrate solo per i giorni davvero
+     assenti dopo l'importazione e l'unione tra schede: un giorno
+     tenuto (solo giorni nuovi) o rimesso dall'altra scheda non
+     ha la sua cancellazione insieme, e una copia ancora più
+     vecchia non rimette i giorni cancellati senza avviso */
+  Object.keys(p.deleted||{}).forEach(function(k){
+    if(!entries[k]) applyDeletedTombstone(k, p.deleted[k]);
+  });
+  renderAll();
   /* ripristino da Drive arrivato fino in fondo: se qui ora ci sono
      tutti i giorni di quella copia, uguali, la copia diventa quella
      conosciuta da questo apparecchio e l'avviso sparisce. Se invece

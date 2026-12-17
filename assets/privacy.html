@@ -31,7 +31,19 @@
   <p>All'apertura l'app legge il file delle tabelle dei turni pubblicato insieme all'app (pesi, periodi, autobus, calendario). In quel file non ci sono dati delle persone. Contiene anche l'impronta protetta del PIN dell'amministratore, che serve a sbloccare la sezione Modifica: il PIN in chiaro non è nel file e non viene inviato da nessuna parte.</p>
   <h2>Caratteri e accesso Google</h2>
   <p>Per mostrare i testi con i suoi caratteri, all'apertura l'app li scarica dai server Google Fonts (fonts.googleapis.com e fonts.gstatic.com): Google riceve la richiesta con l'indirizzo IP e il tipo di apparecchio/browser, come per qualunque sito che usa quei caratteri. Nessun tuo giorno, nome o nota viene mandato in quella richiesta. Se usi la copia su Drive, l'accesso e il permesso passano dalle pagine Google (accounts.google.com) e l'app legge solo la mail dell'account scelto, per controllare che sia quella scritta da te.</p>
-  <p><a href="../">Torna a Media Mensile Pro</a></p>
+  <p><a id="backLink" href="../">Torna a Media Mensile Pro</a></p>
+<script>
+/* Questa pagina è identica in assets/ e accanto a index.html alla
+   pubblicazione: da assets/ si torna indietro di una cartella,
+   dalla radice l'app è qui. Il collegamento si adatta da solo,
+   così non finisce mai in una pagina non trovata. */
+(function(){
+  var link=document.getElementById("backLink");
+  if(!link) return;
+  link.href=/\/assets\/privacy\.html$/.test(window.location.pathname)
+    ? "../" : "./";
+})();
+</script>
 </main>
 </body>
 </html>

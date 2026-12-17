@@ -14,16 +14,16 @@
 /* nome cache legato alla versione: a ogni pubblicazione con
    cambiamenti dell'app va alzato, così le cache vecchie
    vengono cancellate all'attivazione */
-var CACHE = "media-mensile-pro-v6-20261217";
+var CACHE = "media-mensile-pro-v7-20261217";
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = IN_ASSETS ? "../" : "./";
 var PRECACHE = [
   BASE,
   BASE + "index.html",
   BASE + "assets/manifest.json",
-  BASE + "assets/icon-192.svg",
-  BASE + "assets/icon-512.svg",
-  BASE + "assets/apple-touch-icon.svg",
+  BASE + "assets/icon-192.png",
+  BASE + "assets/icon-512.png",
+  BASE + "assets/apple-touch-icon.png",
   BASE + "assets/privacy.html"
 ];
 
