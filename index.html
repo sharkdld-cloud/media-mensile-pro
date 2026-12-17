@@ -7409,10 +7409,21 @@ function drivePickRestore(token, candidates){
         if(dp && !dp.bad && (isRemembered ||
              driveRestoreNameOk(dp.meta.operatore, dups[n].name, dp.meta.matricola)) &&
            !(!curOperator && dp.meta.operatore && driveDeletedNameKnown(dp.meta.operatore))){
-          if((!dp.meta.matricola && curMatricola) ||
+          /* doppione vecchio identico alla copia certa con
+             matricola: non porta giorni suoi e non rende ambigua
+             l'identità. Stessa matricola anche con nome scritto
+             in un altro modo è la stessa persona, non un omonimo */
+          var dupSameMatr=!!(dp.meta.matricola && curMatricola &&
+            matrKey(dp.meta.matricola)===matrKey(curMatricola));
+          var dupIdentical=driveIdentityValidated(parsed) &&
+            (!dp.meta.operatore || !curOperator ||
+             driveNameWords(dp.meta.operatore)===driveNameWords(curOperator)) &&
+            driveParsedIdenticalDays(dp, parsed);
+          if(!dupIdentical && !dupSameMatr &&
+             ((!dp.meta.matricola && curMatricola) ||
              (dp.meta.matricola && !curMatricola && curOperator) ||
              (dp.meta.operatore && curOperator &&
-              driveNameWords(dp.meta.operatore)!==driveNameWords(curOperator)))
+              driveNameWords(dp.meta.operatore)!==driveNameWords(curOperator))))
             identityAmbiguous=true;
           parts.push({csv:dcsv, modifiedTime:dups[n].modifiedTime,
             id:String(dups[n].id||""), name:String(dups[n].name||""),
@@ -8224,6 +8235,79 @@ function driveCsvDiffers(remoteCsv, localCsv, remoteModifiedMs){
     return local.days[k]!==undefined;
   });
 }
+/* Identità certa della copia: matricola presente qui e nella copia
+   e uguale. Senza, un omonimo sulla stessa mail non si distingue
+   e la cancellazione arrivata dalla copia non si adotta in
+   silenzio: resta la domanda solita, poi decide la persona. */
+function driveIdentityValidated(parsed){
+  if(!parsed || parsed.bad) return false;
+  if(!String(curOperator||"").trim() ||
+     !String(curMatricola||"").trim()) return false;
+  return !!(parsed.meta.matricola &&
+    matrKey(parsed.meta.matricola)===matrKey(curMatricola));
+}
+/* Due copie con gli stessi giorni, la stessa nota personale (o
+   vuota nella vecchia) e cancellazioni solo per giorni già
+   cancellati anche nella copia certa: la vecchia senza matricola
+   non porta niente di suo e non deve bloccare il riconoscimento
+   della copia certa. Giorni in più o diversi, nota diversa o una
+   cancellazione in più restano da chiedere, come prima. */
+function driveParsedIdenticalDays(a, b){
+  if(!a || !b || a.bad || b.bad) return false;
+  if(a.meta.nota && b.meta.nota && a.meta.nota!==b.meta.nota) return false;
+  var aKeys=Object.keys(a.days), bKeys=Object.keys(b.days);
+  if(aKeys.length!==bKeys.length) return false;
+  for(var i=0;i<aKeys.length;i++)
+    if(!driveDayFpEq(a.days[aKeys[i]], b.days[aKeys[i]])) return false;
+  return !Object.keys(a.deleted||{}).some(function(k){
+    return !(b.deleted && b.deleted[k]) || b.days[k]!==undefined;
+  });
+}
+/* Giorni qui già tutti uguali a quelli della copia, in un senso e
+   nell'altro, ma nella copia una cancellazione è registrata con
+   una data più recente di quella qui (stesso giorno cancellato su
+   entrambi gli apparecchi, in momenti diversi): quella data più
+   recente si adotta qui, col massimo conservato, e la copia non
+   è più «diversa» solo per questo. Se anche un solo giorno è
+   diverso o in più da una parte, se un giorno cancellato nella
+   copia è ancora presente qui, o se nome, matricola o nota
+   personale non coincidono, non si adotta niente e vale la
+   protezione solita. La data adottata non supera quella della
+   copia, come nell'unione e in Importa: un orologio sfasato in
+   avanti sull'altro apparecchio non vince su un giorno rimesso
+   dopo quella copia. */
+function driveAdoptTombstonesIfDaysEqual(remoteCsv, localCsv,
+    remoteModifiedMs, identityOk){
+  if(!identityOk) return false;
+  if(driveActiveProfileId && activeProfile() &&
+     activeProfile().id!==driveActiveProfileId) return false;
+  var remote=driveCsvDays(remoteCsv), local=driveCsvDays(localCsv);
+  if(!remote || !local || remote.bad || local.bad) return false;
+  var sameMatr=!!(remote.meta.matricola && local.meta.matricola &&
+    matrKey(remote.meta.matricola)===matrKey(local.meta.matricola));
+  if(remote.meta.operatore && !sameMatr &&
+     driveNameWords(remote.meta.operatore)!==
+       driveNameWords(local.meta.operatore)) return false;
+  if(remote.meta.matricola &&
+     matrKey(remote.meta.matricola)!==matrKey(local.meta.matricola))
+    return false;
+  if(remote.meta.nota && remote.meta.nota!==local.meta.nota) return false;
+  var remoteKeys=Object.keys(remote.days);
+  if(remoteKeys.length!==Object.keys(local.days).length) return false;
+  for(var i=0;i<remoteKeys.length;i++)
+    if(!driveDayFpEq(local.days[remoteKeys[i]], remote.days[remoteKeys[i]]))
+      return false;
+  if(Object.keys(remote.deleted||{}).some(function(k){
+    return local.days[k]!==undefined;
+  })) return false;
+  Object.keys(remote.deleted||{}).forEach(function(k){
+    var ts=remote.deleted[k];
+    if(remoteModifiedMs!==null && remoteModifiedMs!==undefined &&
+       ts>remoteModifiedMs) ts=remoteModifiedMs;
+    applyDeletedTombstone(k, ts);
+  });
+  return true;
+}
 function driveGetFile(token, fileId){
   var url="https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+
     "?fields="+encodeURIComponent("id,name,modifiedTime,trashed,headRevisionId");
@@ -8354,8 +8438,18 @@ function driveIdentityProblem(s, target, parts){
   var knownHere=parts.length===1 && String(s.fileId||"")===String(target.id||"") &&
     s.seenModified && String(s.seenModified)===String(target.modifiedTime||"");
   if(target._identityOk || driveConfirmKnown(target, "identity")) return "";
+  /* copia certa con matricola tra le parti: un doppione vecchio
+     senza matricola ma con gli stessi giorni di quella copia non
+     porta niente di suo e non fa chiedere l'identità a ogni
+     salvataggio. Se i suoi giorni sono diversi o in più, la
+     domanda resta, perché potrebbe essere di un omonimo */
+  var parsedParts=parts.map(function(p){ return driveCsvDays(p.csv); });
+  var validatedPart=null;
+  parsedParts.forEach(function(pp){
+    if(!validatedPart && driveIdentityValidated(pp)) validatedPart=pp;
+  });
   for(var i=0;i<parts.length;i++){
-    var parsed=driveCsvDays(parts[i].csv);
+    var parsed=parsedParts[i];
     /* copia illeggibile o con righe scritte male: nome e matricola
        dentro si controllano lo stesso, un omonimo non si salta solo
        perché la sua copia è anche rovinata. Se non si legge proprio
@@ -8372,6 +8466,11 @@ function driveIdentityProblem(s, target, parts){
        la stessa persona rinominata; matricola diversa è un
        omonimo anche se la data conosciuta coincide */
     if(knownHere && !(meta.matricola && curMatricola && !sameMatr))
+      continue;
+    if(validatedPart && parsed!==validatedPart && !meta.matricola &&
+       (!meta.operatore || !curOperator ||
+        driveNameWords(meta.operatore)===driveNameWords(curOperator)) &&
+       driveParsedIdenticalDays(parsed, validatedPart))
       continue;
     if(meta.operatore && curOperator && !sameMatr &&
        driveNameWords(meta.operatore)!==driveNameWords(curOperator))
@@ -10319,8 +10418,18 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
           return false;
         }
         var candidate=pick.candidate, csv=pick.csv;
-        if(!driveCsvDiffers(csv, buildExportCsv() || "",
-             driveTimeMs(candidate.modifiedTime))){
+        var localCsvRestore=buildExportCsv() || "";
+        /* giorni già tutti uguali e sola differenza la data di
+           una cancellazione più recente nella copia: si adotta
+           quella data e la copia diventa conosciuta, avviso via
+           subito. Con un doppione non scaricabile non si decide
+           in silenzio: sotto si chiede in chiaro */
+        if(!pick.dupDownloadError &&
+           (!driveCsvDiffers(csv, localCsvRestore,
+             driveTimeMs(candidate.modifiedTime)) ||
+            driveAdoptTombstonesIfDaysEqual(csv, localCsvRestore,
+              driveTimeMs(candidate.modifiedTime),
+              driveIdentityValidated(pick.parsed)))){
           driveMarkKnown(candidate, profileId, email);
           toast("Qui ci sono già tutti i giorni della copia Drive");
           return true;
@@ -10705,11 +10814,16 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
         var st2=driveState();
         var localCsv=buildExportCsv() || "";
         var remoteModifiedMs=driveTimeMs(candidate.modifiedTime);
-        if(!driveCsvDiffers(csv, localCsv, remoteModifiedMs)){
+        if(!driveCsvDiffers(csv, localCsv, remoteModifiedMs) ||
+           (!emailDraftBlocksImport() &&
+            driveAdoptTombstonesIfDaysEqual(csv, localCsv,
+              remoteModifiedMs, driveIdentityValidated(parsed)))){
           /* qui ci sono già tutti i suoi giorni, anche se prima era
              stato detto «Non ora» e poi i giorni sono arrivati in
              un altro modo: la copia diventa conosciuta e l'avviso
-             sparisce, senza riproporre niente */
+             sparisce, senza riproporre niente. Vale anche quando
+             l'unica differenza è la data più recente di una
+             cancellazione nella copia, adottata qui sopra */
           if(driveRemoteIsUnknown(st2, candidate) ||
              st2.fileId!==String(candidate.id||"") ||
              st2.conflictModified || st2.declinedModified)
@@ -11230,9 +11344,17 @@ function applyImportNow(includeConflicts, p, dr){
      qualche giorno diverso non è stato sostituito, non si segna
      niente: la protezione continua a impedire di sostituirla. */
   var driveRestored=false;
+  var localCsvAfterImport=dr ? (buildExportCsv() || "") : "";
+  /* identità già confermata per arrivare fin qui: se restano solo
+     date di cancellazione più recenti nella copia, si adottano
+     col massimo e la copia diventa conosciuta. Giorni diversi
+     rimasti o un giorno presente qui e cancellato nella copia
+     non si segnano come a posto */
   if(dr && activeProfile() && activeProfile().id===dr.profileId &&
-     !driveCsvDiffers(dr.csv, buildExportCsv() || "",
-       driveTimeMs(dr.modifiedTime))){
+     (!driveCsvDiffers(dr.csv, localCsvAfterImport,
+       driveTimeMs(dr.modifiedTime)) ||
+      driveAdoptTombstonesIfDaysEqual(dr.csv, localCsvAfterImport,
+        driveTimeMs(dr.modifiedTime), true))){
     driveMarkKnown({id:dr.fileId, modifiedTime:dr.modifiedTime}, dr.profileId, dr.email);
     driveRestored=true;
   } else if(dr && activeProfile() && activeProfile().id===dr.profileId){
