@@ -49,7 +49,7 @@
   /* sticky counters bar */
   /* Barra contatori SEMPRE visibile scorrendo in alto e in basso,
      come stabilito: non spostarla, non nasconderla, non toglierla. */
-  .stickybar{position:sticky;top:8px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:1fr 1.15fr 1fr .72fr}
+  .stickybar{position:-webkit-sticky;position:sticky;top:8px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:1fr 1.15fr 1fr .72fr}
   .stickybar .cell{padding:2px 6px;text-align:center;min-width:0}
   .stickybar .cell + .cell{border-left:1px solid var(--line)}
   .stickybar .lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -622,7 +622,7 @@
         <li><strong>Da WhatsApp apri in Chrome:</strong> tocca il link, poi i tre puntini in alto e «Apri in Chrome» (se non c'è, copia il link e incollalo in Chrome). Dentro WhatsApp l'app non si installa bene e i giorni restano in un posto separato. In Chrome: tre puntini → «Installa app» oppure «Aggiungi a schermata Home». Su iPhone copia il link e aprilo in Safari, poi Condividi → «Aggiungi a Home».</li>
         <li><strong>Finisci di scrivere:</strong> per l'Eccedenza finisci il valore e tocca fuori dal campo prima di cambiare giorno o persona o chiudere l'app: un valore a metà (il 3 di 30) non si salva e alla riapertura torna quello di prima. 6 o 600 = 06:00, 06 = 00:06, 30 = 00:30, 60 = 01:00, 180 = 03:00, 123 = 01:23. «30.00» non si accetta perché può essere 30 minuti di un foglio di calcolo o 30 ore: scrivi 30 per 30 minuti, 30:00 per 30 ore (03.00 invece sono tre ore). La Nota del giorno invece si salva mentre scrivi. Tieni aperta <strong>una sola scheda</strong> dell'app: se sono due, chiudi quella vecchia e ricarica quella rimasta prima di scrivere.</li>
         <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo; il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
-        <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno è scritto in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
+        <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria.</li>
         <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
         <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi, per esempio un incidente o un cambio: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
@@ -826,7 +826,13 @@ var dataVersion = 0;
    perdono in silenzio, Periodo prima di Altri Turni ricordato
    anche chiudendo l'app, Invio sceglie solo il codice esatto,
    nome simile anche con solo cognome, iniziale o solo nome,
-   file centrale evidentemente ridotto rifiutato. Barra contatori
+   file centrale evidentemente ridotto rifiutato. Ricontrollo
+   finale insieme, stessi punti in tutta l'app: identità Drive
+   controllata anche su copia illeggibile o non scaricabile
+   (automatico fermo, a mano domanda chiara, mai scrittura alla
+   cieca), doppioni con nota personale diversa in conflitto come
+   lo stesso giorno diverso, autobus con virgole scritti male
+   segnalati interi senza importarne una parte. Barra contatori
    sempre visibile scorrendo in alto e in basso, invariata. Conti, 644
    pesi, PIN unico e festività comandata invariati. */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
@@ -989,15 +995,20 @@ function parseBusTokens(text){
     var parts=[tok];
     if(tok.indexOf(",")>=0 && !/^\d{1,3},\d{3}$/.test(tok))
       parts=tok.split(",");
-    parts.forEach(function(part){
-      if(!part) return;
+    /* virgola tra due numeri col punto (34.121,7.919) separa due
+       autobus; una scrittura con virgole che non si legge tutta
+       (34,121,7,919) si segnala intera, senza spezzarla in numeri
+       inventati e senza importarne una parte in silenzio */
+    var readParts=parts.map(function(part){
       var c=canonicalBus(part);
       var validForm=/^\d{4,6}$/.test(part) || /^\d{1,3}[.,]\d{3}$/.test(part) ||
         (typeof busList!=="undefined" && busList && busList.indexOf(part)>=0) ||
         DEFAULT_BUSES.indexOf(part)>=0;
-      if(validForm && c && BUS_RE.test(c)){
-        if(!seen[c]){ seen[c]=1; buses.push(c); }
-      } else invalid.push(part);
+      return (validForm && c && BUS_RE.test(c)) ? c : "";
+    });
+    if(readParts.indexOf("")>=0){ invalid.push(tok); return; }
+    readParts.forEach(function(c){
+      if(!seen[c]){ seen[c]=1; buses.push(c); }
     });
   });
   return {buses:buses, invalid:invalid};
@@ -6057,13 +6068,18 @@ function drivePartsConflict(parts){
     if(!parsed || parsed.bad) return true;
     parsedList.push(parsed);
   }
-  var names={}, matrs={}, allMatr=true;
+  var names={}, matrs={}, notes={}, allMatr=true;
   parsedList.forEach(function(parsed){
     if(parsed.meta.operatore) names[driveNameWords(parsed.meta.operatore)]=1;
     if(parsed.meta.matricola) matrs[matrKey(parsed.meta.matricola)]=1;
     else allMatr=false;
+    if(parsed.meta.nota) notes[parsed.meta.nota]=1;
   });
   if(Object.keys(matrs).length>1) return true;
+  /* nota personale diversa nelle copie: unirle sceglierebbe una
+     nota e butterebbe l'altra in silenzio, quindi è un conflitto
+     come lo stesso giorno scritto in modo diverso */
+  if(Object.keys(notes).length>1) return true;
   if(Object.keys(names).length>1 &&
      !(allMatr && Object.keys(matrs).length===1)) return true;
   var dayFp={};
@@ -6290,7 +6306,13 @@ function driveIdentityProblem(s, target, parts){
   if(knownHere || target._identityOk) return "";
   for(var i=0;i<parts.length;i++){
     var parsed=driveCsvDays(parts[i].csv);
-    if(!parsed || parsed.bad) continue;
+    /* copia illeggibile o con righe scritte male: nome e matricola
+       dentro si controllano lo stesso, un omonimo non si salta solo
+       perché la sua copia è anche rovinata. Se non si legge proprio
+       niente, l'identità è sconosciuta e va chiesta, non indovinata */
+    if(!parsed)
+      return "Su Drive c'è una copia che non si legge bene e non si "+
+        "capisce di chi è.";
     var meta=parsed.meta;
     var sameMatr=!!(meta.matricola && curMatricola &&
       matrKey(meta.matricola)===matrKey(curMatricola));
@@ -6388,7 +6410,23 @@ function driveCheckOverwrite(token, s, csv, interactive, target){
       return driveCheckOverwriteInner(token, s, csv, interactive, target);
     });
   }, function(){
-    return driveCheckOverwriteInner(token, s, csv, interactive, target);
+    /* copia non scaricabile: l'identità non si è potuta controllare,
+       quindi non si passa oltre come se fosse tutto a posto.
+       In automatico ci si ferma; a mano si chiede in chiaro, e
+       anche dicendo sì resta la protezione sui giorni qui sotto */
+    if(!interactive){
+      rememberDriveConflict(target);
+      throw driveConflictError(target);
+    }
+    return askDriveIdentity(target,
+      "Su Drive c'è una copia che non riesco a leggere, quindi non "+
+      "posso controllare di chi è.").then(function(yes){
+      if(!yes){
+        rememberDriveConflict(target);
+        throw driveConflictError(target);
+      }
+      return driveCheckOverwriteInner(token, s, csv, interactive, target);
+    });
   });
 }
 function driveCheckOverwriteInner(token, s, csv, interactive, target){
@@ -7237,7 +7275,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet){
     setDriveBusy(false);
     renderDrive();
     if(err && err.driveDupConflict){
-      if(interactive) toast("Copia non salvata: su Drive ci sono copie doppie in conflitto, con lo stesso giorno scritto in modo diverso, e non ho deciso in silenzio. Ripristina o conferma la sostituzione da un apparecchio con i giorni giusti.");
+      if(interactive) toast("Copia non salvata: su Drive ci sono copie doppie in conflitto (stesso giorno, nome, matricola o nota personale scritti in modo diverso) e non ho deciso in silenzio. Ripristina o conferma la sostituzione da un apparecchio con i giorni giusti.");
     } else if(err && err.driveConflict){
       /* copia più recente su Drive: non è un errore, è la protezione
          che ha fermato il salvataggio. La data dell'ultima copia da
@@ -7459,7 +7497,7 @@ function restoreFromDriveLocked(){
           return false;
         }
         if(pick.dupConflict){
-          toast("Su Drive ci sono copie doppie in conflitto, con lo stesso giorno scritto in modo diverso: non ho toccato niente e non ho deciso in silenzio. Salva la copia da un apparecchio con i giorni giusti e conferma la sostituzione, così resta una copia sola.");
+          toast("Su Drive ci sono copie doppie in conflitto (stesso giorno, nome, matricola o nota personale scritti in modo diverso): non ho toccato niente e non ho deciso in silenzio. Salva la copia da un apparecchio con i giorni giusti e conferma la sostituzione, così resta una copia sola.");
           return false;
         }
         if(pick.emptyCopy){
