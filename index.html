@@ -2686,34 +2686,67 @@ document.addEventListener("touchstart",notePointerDown,true);
    campo non conta come gesto di uscita. */
 var lastOutsideGestureAt=-1000000000;
 var outsideGesturePending=false;
+/* Uscita dal campo legata a quel campo e a quel valore: dopo altre
+   azioni, un ridisegno o un change arrivato tardi non devono far
+   perdere un valore finito toccando fuori. Scrivere un valore
+   diverso o rientrare nel campo annulla questa uscita. */
+var strdOutsideExit=null;
+function strdExitMatches(el){
+  return !!(el && strdOutsideExit && strdOutsideExit.id===el.id &&
+    strdOutsideExit.raw===String(el.value||""));
+}
 function noteOutsideGesture(ev){
+  var ae=document.activeElement;
+  var aeIsStrd=!!(ae && ae.getAttribute && ae.getAttribute("data-f")==="strd");
+  var targetInAe=!!(ev && ev.target && aeIsStrd &&
+    (ev.target===ae || (ae.contains && ae.contains(ev.target))));
   /* fine del gesto ovunque finisca il dito: se si preme fuori ma si
      rilascia dentro il campo, non resta un'uscita in sospeso che
      potrebbe salvare un intermedio a una chiusura successiva */
   if(ev && (ev.type==="pointerup" || ev.type==="touchend" ||
      ev.type==="pointercancel" || ev.type==="touchcancel") &&
      outsideGesturePending){
-    var ae0=document.activeElement;
-    if(!ae0 || ev.target===ae0 ||
-       (ae0.contains && ae0.contains(ev.target)))
+    if(!ae || targetInAe){
       outsideGesturePending=false;
+      if(targetInAe) strdOutsideExit=null;
+    }
+  }
+  /* rientrare nel campo prima che il change arrivi annulla
+     l'uscita registrata dal tocco fuori precedente */
+  if(ev && (ev.type==="pointerdown" || ev.type==="touchstart") && targetInAe){
+    outsideGesturePending=false;
+    strdOutsideExit=null;
+    return;
+  }
+  /* il campo può aver già perso il fuoco mentre il dito si alza:
+     il rilascio fuori conferma comunque l'uscita di quel valore */
+  if(ev && (ev.type==="pointerup" || ev.type==="touchend" ||
+     ev.type==="pointercancel" || ev.type==="touchcancel") &&
+     strdOutsideExit && ev.target){
+    var exitEl=document.getElementById(strdOutsideExit.id);
+    if(!exitEl || (ev.target!==exitEl &&
+       !(exitEl.contains && exitEl.contains(ev.target)))){
+      strdOutsideExit.confirmed=true;
+      outsideGesturePending=false;
+      lastOutsideGestureAt=monoNow();
+    }
   }
   /* conta solo mentre un campo Eccedenza è attivo e il gesto è
      fuori da lui: toccare il campo per entrarci non è un'uscita */
-  var ae=document.activeElement;
-  if(ev && ev.target && ae && ae.getAttribute &&
-     ae.getAttribute("data-f")==="strd" && ev.target!==ae &&
-     !(ae.contains && ae.contains(ev.target))){
+  if(ev && ev.target && aeIsStrd && !targetInAe){
     lastOutsideGestureAt=monoNow();
     /* dito premuto fuori dal campo: anche tenendolo premuto a
        lungo prima di rilasciare, è un'uscita dal campo e il
        valore finito si salva, non torna quello di partenza */
-    if(ev.type==="pointerdown" || ev.type==="touchstart")
+    if(ev.type==="pointerdown" || ev.type==="touchstart"){
       outsideGesturePending=true;
+      strdOutsideExit={id:ae.id, raw:String(ae.value||""), confirmed:false};
+    }
     if(ev.type==="pointerup" || ev.type==="touchend" ||
        ev.type==="pointercancel" || ev.type==="touchcancel"){
       outsideGesturePending=false;
       lastOutsideGestureAt=monoNow();
+      strdOutsideExit={id:ae.id, raw:String(ae.value||""), confirmed:true};
     }
   }
 }
@@ -2726,8 +2759,57 @@ document.addEventListener("touchcancel",noteOutsideGesture,true);
 document.addEventListener("keydown",function(ev){
   var ae=document.activeElement;
   if((ev.key==="Tab" || isDoneKey(ev)) && ae && ae.getAttribute &&
-     ae.getAttribute("data-f")==="strd")
+     ae.getAttribute("data-f")==="strd"){
     lastOutsideGestureAt=monoNow();
+    strdOutsideExit={id:ae.id, raw:String(ae.value||""), confirmed:true};
+  }
+},true);
+/* Un tocco su un altro elemento può ridisegnare subito la giornata
+   (altro giorno, mese, tasto rapido): se il browser o la sequenza
+   dei gesti non ha ancora mandato blur/change, il valore finito si
+   chiude qui, prima del click che cambia giorno o ridisegna. Nel
+   percorso normale il change è già arrivato e qui non c'è più
+   nessuna scrittura in sospeso. */
+document.addEventListener("click",function(ev){
+  if(!pendingStrdEdit || !ev.target) return;
+  var el=document.getElementById("strd-"+pendingStrdEdit.key);
+  if(!el || pendingStrdEdit.profileId!==activeProfileId) return;
+  if(ev.target===el || (el.contains && el.contains(ev.target))) return;
+  var wrap=el.closest ? el.closest(".strd") : null;
+  if(wrap && wrap.contains && wrap.contains(ev.target)) return;
+  if(document.activeElement!==el && !strdExitMatches(el)) return;
+  strdOutsideExit={id:el.id, raw:String(el.value||""), confirmed:true};
+  lastOutsideGestureAt=monoNow();
+  outsideGesturePending=false;
+  try{ el.dispatchEvent(new Event("change",{bubbles:true})); }catch(e){}
+},true);
+/* Cambio giorno/campo senza tocco sullo schermo (Tab già sopra,
+   fuoco spostato da tastiera, assistenza o sequenza UI): se il
+   fuoco va davvero su un altro elemento è un'uscita dal campo,
+   non un'interruzione. Blur senza destinazione resta invece
+   interruzione e il valore a metà torna quello di partenza. */
+document.addEventListener("focusout",function(ev){
+  var el=ev.target;
+  if(!el || !el.getAttribute || el.getAttribute("data-f")!=="strd") return;
+  var next=ev.relatedTarget;
+  if(!next || next===el) return;
+  var wrap=el.closest ? el.closest(".strd") : null;
+  if(wrap && wrap.contains && wrap.contains(next)) return;
+  strdOutsideExit={id:el.id, raw:String(el.value||""), confirmed:true};
+  lastOutsideGestureAt=monoNow();
+  outsideGesturePending=false;
+},true);
+document.addEventListener("focusin",function(ev){
+  if(!pendingStrdEdit || !ev.target) return;
+  var el=document.getElementById("strd-"+pendingStrdEdit.key);
+  if(!el || pendingStrdEdit.profileId!==activeProfileId) return;
+  if(ev.target===el || (el.contains && el.contains(ev.target))) return;
+  var wrap=el.closest ? el.closest(".strd") : null;
+  if(wrap && wrap.contains && wrap.contains(ev.target)) return;
+  strdOutsideExit={id:el.id, raw:String(el.value||""), confirmed:true};
+  lastOutsideGestureAt=monoNow();
+  outsideGesturePending=false;
+  try{ el.dispatchEvent(new Event("change",{bubbles:true})); }catch(e){}
 },true);
 /* Nota del giorno: se il giorno era già vero prima di scrivere la
    nota, ricordato per persona+giorno fuori dalla riga disegnata:
@@ -4255,6 +4337,10 @@ function renderDays(){
         strdUpdateDiff(mins);
       }
       sInp.addEventListener("focus",function(){
+        if(sInp._strdChangeTimer){
+          clearTimeout(sInp._strdChangeTimer);
+          sInp._strdChangeTimer=null; sInp._strdChangeDeferred=false;
+        }
         if(focusSelectSuppressed()){
           /* fuoco tornato dopo un ridisegno mentre scrivevi: la
              scrittura continua, niente selezione totale e il valore
@@ -4263,6 +4349,8 @@ function renderDays(){
           return;
         }
         strdEditStart=null; strdRememberStart();
+        if(strdOutsideExit && strdOutsideExit.id===sInp.id)
+          strdOutsideExit=null;
         /* toccando il campo si seleziona tutto: scrivendo si ricomincia
            da capo, senza dover cancellare il vecchio valore a mano.
            Se la prima cifra e' gia' stata scritta, niente selezione:
@@ -4271,8 +4359,19 @@ function renderDays(){
         setTimeout(function(){ if(document.activeElement===sInp && !focusSelectSuppressed() && sInp.value===sfv){ try{ sInp.select(); }catch(e){} } },0);
       });
       sInp.addEventListener("input",function(){
-        lastOutsideGestureAt=-1000000000;
-        outsideGesturePending=false;
+        /* un ridisegno può rimandare input con lo stesso valore dopo
+           il tocco fuori: non è una nuova scrittura e non cancella
+           l'uscita. Una cifra diversa invece la annulla. */
+        if(!strdExitMatches(sInp)){
+          lastOutsideGestureAt=-1000000000;
+          outsideGesturePending=false;
+          if(strdOutsideExit && strdOutsideExit.id===sInp.id)
+            strdOutsideExit=null;
+          if(sInp._strdChangeTimer){
+            clearTimeout(sInp._strdChangeTimer);
+            sInp._strdChangeTimer=null; sInp._strdChangeDeferred=false;
+          }
+        }
         if(rowStale()) return;
         /* Quello che si scrive resta com'è, col cursore dove sta:
            niente riformattazione e niente caratteri tolti in silenzio
@@ -4287,6 +4386,7 @@ function renderDays(){
         if(isDoneInput(ev)){
           ev.preventDefault();
           lastOutsideGestureAt=monoNow(); outsideGesturePending=false;
+          strdOutsideExit={id:sInp.id, raw:String(sInp.value||""), confirmed:true};
           sInp.blur();
         }
       });
@@ -4294,6 +4394,7 @@ function renderDays(){
         if(isDoneKey(ev)){
           ev.preventDefault();
           lastOutsideGestureAt=monoNow(); outsideGesturePending=false;
+          strdOutsideExit={id:sInp.id, raw:String(sInp.value||""), confirmed:true};
           sInp.blur();
         }
       });
@@ -4305,12 +4406,49 @@ function renderDays(){
            non si tocca la bozza: la scrittura continua nel campo
            nuovo, col valore di partenza vero. */
         if(!document.contains(sInp)) return;
+        var exitForThisValue=strdExitMatches(sInp);
+        var exitConfirmed=!!(exitForThisValue && strdOutsideExit.confirmed);
+        if(strdOutsideExit && strdOutsideExit.id===sInp.id)
+          strdOutsideExit=null;
+        /* alcuni browser/sequenze UI mandano change prima che il
+           fuoco arrivi davvero sull'altro giorno/campo, o con un
+           breve passaggio senza fuoco: decidere subito farebbe
+           sembrare interrotto un valore finito. Si aspetta solo
+           un attimo la destinazione: se il fuoco va su un altro
+           elemento o arriva il gesto di uscita, si salva; se non
+           arriva niente, vale l'interruzione come prima. Rientrare
+           in questo campo annulla l'attesa. */
+        var focusMoved=!!(document.activeElement &&
+          document.activeElement!==sInp &&
+          document.activeElement!==document.body);
+        if(focusMoved){ exitForThisValue=true; exitConfirmed=true; }
+        if(!exitForThisValue && !outsideGesturePending &&
+           monoNow()-lastOutsideGestureAt>10000 &&
+           !document.hidden && !strdPageHiding &&
+           pendingStrdEdit && pendingStrdEdit.key===key &&
+           pendingStrdEdit.profileId===activeProfileId &&
+           !sInp._strdChangeDeferred){
+          sInp._strdChangeDeferred=true;
+          sInp._strdChangeTimer=setTimeout(function(){
+            sInp._strdChangeTimer=null;
+            if(document.contains(sInp) && pendingStrdEdit &&
+               pendingStrdEdit.key===key &&
+               pendingStrdEdit.profileId===activeProfileId &&
+               document.activeElement!==sInp){
+              try{ sInp.dispatchEvent(new Event("change",{bubbles:true})); }catch(e){}
+            }
+            sInp._strdChangeDeferred=false;
+          },350);
+          return;
+        }
         /* Uscita dal campo perché l'app si sta chiudendo o va in
            secondo piano, non perché hai toccato fuori: il valore a
            metà (il 3 di 30) non si salva, torna quello di partenza.
-           Il valore finito si salva toccando fuori, come sempre. */
-        if(document.hidden || strdPageHiding ||
-           (!outsideGesturePending &&
+           Il valore finito si salva toccando fuori, come sempre.
+           Un tocco fuori già confermato resta valido anche se il
+           change arriva dopo altre azioni o un ridisegno. */
+        if(((document.hidden || strdPageHiding) && !exitConfirmed) ||
+           (!exitForThisValue && !outsideGesturePending &&
             monoNow()-lastOutsideGestureAt>10000)){
           pendingStrdEdit=null;
           strdRememberStart();
@@ -4739,7 +4877,16 @@ function renderAll(preserveTyped){
       else if(ae.closest && ae.closest("#opChips") && ae.getAttribute("data-op-idx")!==null)
         focusSel='#opChips button[data-op-idx="'+ae.getAttribute("data-op-idx")+'"]';
     }
-    if(preserveTyped && focusSel && (ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")){
+    /* Eccedenza in scrittura della stessa persona: anche un
+       ridisegno interno dopo altre azioni conserva il valore
+       finito non ancora uscito dal campo. Persona diversa no:
+       quel testo non deve finire sui giorni dell'altra. */
+    var preservePendingStrd=!!(ae.getAttribute &&
+      ae.getAttribute("data-f")==="strd" && pendingStrdEdit &&
+      pendingStrdEdit.profileId===activeProfileId &&
+      ae.id==="strd-"+pendingStrdEdit.key);
+    if((preserveTyped || preservePendingStrd) && focusSel &&
+       (ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")){
       typedVal=ae.value;
       /* ricerca turno in corso: svuotare i numeri scritti per
          cercare non deve diventare una deselezione del turno
@@ -4775,7 +4922,10 @@ function renderAll(preserveTyped){
          lo stato in scrittura torna subito, senza dover digitare
          un'altra cifra. Solo in scrittura vera: un campo solo
          toccato non diventa una ricerca né una bozza. */
-      if(typedVal!==null && typedVal!==""){
+      if(typedVal!==null && (typedVal!=="" ||
+          (nf.getAttribute && nf.getAttribute("data-f")==="strd" &&
+           pendingStrdEdit && nf.id==="strd-"+pendingStrdEdit.key &&
+           pendingStrdEdit.profileId===activeProfileId))){
         var nfF=nf.getAttribute ? nf.getAttribute("data-f") : "";
         var redispatch=false;
         if((nfF==="turno" || nfF==="strdTurno") && typedSearchFlag) redispatch=true;
@@ -6047,6 +6197,39 @@ function driveOldFileNames(){
   });
   return out;
 }
+/* Copia vecchia con due o più zeri davanti alla matricola nel nome
+   (MATR_00123 per 123, MATR_000 per 0): è la stessa matricola solo
+   se è tutta numeri. Una matricola con segni come 12-3 non viene
+   mai confusa con 123 o 00123. Prima di assorbirla si guarda
+   sempre nome e matricola dentro il file, come le altre vecchie. */
+function driveMatrTokenInName(name){
+  var m=/^Media_Mensile_Pro_2027_.+_MATR_([A-Z0-9-]+)_copia_Drive\.csv$/
+    .exec(String(name||""));
+  return m ? m[1] : "";
+}
+function driveOldZeroMatrName(name){
+  var curKey=matrKey(curMatricola);
+  if(!/^\d+$/.test(curKey)) return false;
+  var m=/^Media_Mensile_Pro_2027_(.+)_MATR_(\d+)_copia_Drive\.csv$/
+    .exec(String(name||""));
+  if(!m || m[2]===driveMatrFileKey(curMatricola)) return false;
+  var words=driveLegacyFileName().replace(/^Media_Mensile_Pro_2027_/,"")
+    .replace(/_copia_Drive\.csv$/,"");
+  return m[1]===words && matrKey(m[2])===curKey;
+}
+function driveIsOldFileName(name){
+  if(driveOldFileNames().indexOf(name)>=0) return true;
+  if(driveOldZeroMatrName(name)) return true;
+  /* apparecchio nuovo con la sola matricola scritta: il nome nel
+     file vecchio non si può ancora confrontare, quindi la copia
+     con zeri equivalenti si scarica e si controlla dentro prima
+     di decidere; non viene saltata come copia di un altro solo
+     per gli zeri nel nome */
+  var token=driveMatrTokenInName(name);
+  return !!(!curOperator && /^\d+$/.test(matrKey(curMatricola)) &&
+    /^\d+$/.test(token) && token!==driveMatrFileKey(curMatricola) &&
+    matrKey(token)===matrKey(curMatricola));
+}
 function csvField(v){
   var s=String(v===null||v===undefined?"":v);
   /* una nota che comincia con = + - @ non deve diventare una
@@ -6522,10 +6705,29 @@ function driveFetch(url, opts, timeoutMs){
       var original=r[method].bind(r);
       try{
         r[method]=function(){
+          /* scadenza già passata prima di leggere il corpo: non si
+             avvia nemmeno la lettura, così non resta una rejection
+             del corpo appesa e chi chiama riceve subito lo stesso
+             driveTimeout delle intestazioni */
+          if(Date.now()>=deadline){
+            if(req){
+              try{ req.abort(); }catch(e){}
+              driveUnregisterRequest(req);
+            }
+            return Promise.reject(driveLockLost
+              ? driveLockLostError() : driveTimeoutError());
+          }
           var left=Math.max(1, deadline-Date.now());
           var bodyTimer=null;
+          var bodyPromise;
+          try{ bodyPromise=original(); }
+          catch(eSync){ bodyPromise=Promise.reject(eSync); }
+          /* se il timeout vince, il rifiuto tardivo del corpo è già
+             gestito: niente rejection non gestita in console */
+          if(bodyPromise && bodyPromise.catch)
+            bodyPromise.catch(function(){});
           return Promise.race([
-            original(),
+            bodyPromise,
             new Promise(function(resolve,reject){
               bodyTimer=setTimeout(function(){
                 if(req){ try{ req.abort(); }catch(e){} }
@@ -6535,11 +6737,17 @@ function driveFetch(url, opts, timeoutMs){
           ]).then(function(v){
             if(bodyTimer) clearTimeout(bodyTimer);
             if(req) driveUnregisterRequest(req);
+            /* corpo arrivato dopo la scadenza: non vale per
+               segnare permesso, copia o stato come riusciti */
+            if(Date.now()>=deadline)
+              throw driveLockLost ? driveLockLostError() : driveTimeoutError();
             return v;
           }, function(e){
             if(bodyTimer) clearTimeout(bodyTimer);
             if(req) driveUnregisterRequest(req);
             if(driveLockLost) throw driveLockLostError();
+            if(Date.now()>=deadline || (e && e.name==="AbortError"))
+              throw driveTimeoutError();
             throw e;
           });
         };
@@ -6553,7 +6761,13 @@ function driveFetch(url, opts, timeoutMs){
     var timer=setTimeout(function(){ try{ controller.abort(); }catch(e){} }, ms);
     opts.signal=controller.signal;
     return fetch(url, opts).then(function(r){
-      clearTimeout(timer); return wrapBody(r, reqA);
+      clearTimeout(timer);
+      if(Date.now()>=deadline){
+        try{ controller.abort(); }catch(e){}
+        driveUnregisterRequest(reqA);
+        throw driveLockLost ? driveLockLostError() : driveTimeoutError();
+      }
+      return wrapBody(r, reqA);
     }, function(e){
       clearTimeout(timer); driveUnregisterRequest(reqA);
       if(driveLockLost) throw driveLockLostError();
@@ -6583,6 +6797,10 @@ function driveFetch(url, opts, timeoutMs){
       try{ xhr.setRequestHeader(h, headers[h]); }catch(e){}
     });
     xhr.onload=function(){
+      if(Date.now()>=deadline){
+        done(reject, driveLockLost ? driveLockLostError() : driveTimeoutError());
+        return;
+      }
       var textBody=String(xhr.responseText||"");
       var resp={
         ok: xhr.status>=200 && xhr.status<300,
@@ -6639,7 +6857,7 @@ function driveAccessToken(s, interactive, silentNone){
          si riprova qui: valgono le strade già previste */
       if(!err || err.status || err.driveTimeout || err.driveLockLost ||
          err.driveAccountMismatch || err.driveAccountUnverified ||
-         err.driveScopeMissing ||
+         err.driveScopeMissing || err.driveStale ||
          driveLockLost ||
          (driveLockDeadlineMs && Date.now()>=driveLockDeadlineMs))
         throw err;
@@ -6667,10 +6885,17 @@ function driveAccessTokenInner(s, interactive, silentNone){
   var tokenGen=driveGen;
   var tokenDeadline=driveLockDeadlineMs;
   var tokenStillMine=function(){
-    return tokenProfileId && driveActiveProfileId===tokenProfileId &&
-      driveGen===tokenGen &&
-      (!tokenDeadline || driveLockDeadlineMs===tokenDeadline) &&
-      (!tokenEmail || driveMailMatchesState(tokenProfileId, tokenEmail));
+    if(!tokenProfileId || driveActiveProfileId!==tokenProfileId ||
+       driveGen!==tokenGen ||
+       (tokenDeadline && driveLockDeadlineMs!==tokenDeadline)) return false;
+    if(!tokenEmail) return true;
+    var cur=driveStateFor(tokenProfileId);
+    /* bozza mail nuova scritta mentre Google/userinfo risponde:
+       l'operazione sulla mail precedente si ferma, senza segnare
+       permesso o stato e senza cancellare la bozza nuova */
+    if(cur.emailDraft &&
+       driveNormEmail(cur.emailDraft)!==driveNormEmail(tokenEmail)) return false;
+    return driveMailMatchesState(tokenProfileId, tokenEmail);
   };
   return loadGoogleIdentity().then(function(){
     return new Promise(function(resolve,reject){
@@ -6818,6 +7043,48 @@ function driveFindExisting(token, name){
   };
   return page("", 50);
 }
+/* Tutte le copie vecchie con zeri davanti alla matricola, anche
+   più di uno: la ricerca per nome esatto non può indovinare quanti
+   zeri c'erano, quindi si cercano le copie di questa persona e si
+   tengono solo quelle con matricola numerica equivalente. */
+function driveFindOldZeroMatrFiles(token){
+  if(!/^\d+$/.test(matrKey(curMatricola))) return Promise.resolve([]);
+  var words=driveLegacyFileName().replace(/^Media_Mensile_Pro_2027_/,"")
+    .replace(/_copia_Drive\.csv$/,"");
+  var prefix="Media_Mensile_Pro_2027_"+words+"_MATR_";
+  var q="name contains '"+prefix.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+
+    "' and name contains '_copia_Drive.csv' and trashed = false and "+
+    "mimeType != 'application/vnd.google-apps.folder'";
+  var all=[], seenIds={};
+  var page=function(pageToken, pagesLeft){
+    var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
+      "&fields="+encodeURIComponent("nextPageToken,files(id,name,modifiedTime,trashed,headRevisionId)")+
+      "&orderBy="+encodeURIComponent("modifiedTime desc")+"&pageSize=100&spaces=drive"+
+      (pageToken ? "&pageToken="+encodeURIComponent(pageToken) : "");
+    return driveFetch(url,{headers:{Authorization:"Bearer "+token}}).then(function(r){ noteServerTime(r);
+      if(!r.ok){
+        var errS=new Error("drive_search_"+r.status);
+        errS.status=r.status;
+        throw errS;
+      }
+      return r.json();
+    }).then(function(data){
+      ((data && data.files) || []).forEach(function(f){
+        if(f && f.id && !seenIds[f.id] && driveOldZeroMatrName(f.name)){
+          seenIds[f.id]=1; all.push(f);
+        }
+      });
+      if(data && data.nextPageToken && pagesLeft>1)
+        return page(data.nextPageToken, pagesLeft-1);
+      if(data && data.nextPageToken) throw new Error("drive_search_truncated");
+      all.sort(function(a,b){
+        return String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
+      });
+      return all;
+    });
+  };
+  return page("", 50);
+}
 /* Cerca la copia da ripristinare tra i file creati dall'app su
    questo Drive (il permesso drive.file vede solo quelli, anche se
    creati dall'altro apparecchio con la stessa mail Google).
@@ -6929,17 +7196,37 @@ function drivePickRestore(token, candidates){
      si ferma con avviso pulito e riprova da capo */
   var verifyOwn=function(result){
     if(!result || !result.candidate) return result;
-    return driveGetFile(token, result.candidate.id).then(function(now){
-      if(!now || now.trashed ||
-         String(now.name||"")!==String(result.candidate.name||"") ||
-         String(now.modifiedTime||"")!==String(result.candidate.modifiedTime||""))
-        result.renamedDuringDownload=true;
-      return result;
-    }, function(errVer){
-      if(driveMustRethrow(errVer)) throw errVer;
-      result.renamedDuringDownload=true;
-      return result;
+    /* non solo la copia principale: anche ogni doppione davvero
+       unito (o scaricato per l'unione) deve essere ancora lo
+       stesso file, con stesso nome e stessa data, a download
+       finito. Se uno è stato rinominato, cestinato o salvato di
+       nuovo nel frattempo, non si importa in silenzio. */
+    var toVerify=(result.verifyCandidates && result.verifyCandidates.length)
+      ? result.verifyCandidates : [result.candidate];
+    var seenVerify={}, list=[];
+    toVerify.forEach(function(c){
+      if(c && c.id && !seenVerify[String(c.id)]){
+        seenVerify[String(c.id)]=1; list.push(c);
+      }
     });
+    var nextVerify=function(n){
+      if(n>=list.length) return result;
+      var cand=list[n];
+      return driveGetFile(token, cand.id).then(function(now){
+        if(!now || now.trashed ||
+           String(now.name||"")!==String(cand.name||"") ||
+           String(now.modifiedTime||"")!==String(cand.modifiedTime||"") ||
+           (cand.headRevisionId && now.headRevisionId &&
+            String(now.headRevisionId)!==String(cand.headRevisionId)))
+          result.renamedDuringDownload=true;
+        return nextVerify(n+1);
+      }, function(errVer){
+        if(driveMustRethrow(errVer)) throw errVer;
+        result.renamedDuringDownload=true;
+        return nextVerify(n+1);
+      });
+    };
+    return nextVerify(0);
   };
   var rememberedId=driveState().fileId;
   /* la propria copia (nome esatto o file ricordato) si guarda per
@@ -6950,7 +7237,7 @@ function drivePickRestore(token, candidates){
        fuori dal limite di copie scaricate */
     var rank=function(c){ return (String(c.id||"")===rememberedId ||
       c.name===driveFileName() ||
-      driveOldFileNames().indexOf(c.name)>=0) ? 0 : 1; };
+      driveIsOldFileName(c.name)) ? 0 : 1; };
     return rank(a)-rank(b) || String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
   });
   function finishOwn(cand, csv, parsed, idx){
@@ -6965,33 +7252,44 @@ function drivePickRestore(token, candidates){
       var cc=candidates[j];
       if(seenDup[String(cc.id||"")]) continue;
       if(cc.name===cand.name || cc.name===driveFileName() ||
-         driveOldFileNames().indexOf(cc.name)>=0 ||
+         driveIsOldFileName(cc.name) ||
          String(cc.id||"")===String(rememberedId||"")){
         seenDup[String(cc.id||"")]=1; dups.push(cc);
       }
     }
     if(!dups.length)
       return Promise.resolve({candidate:cand, csv:csv, parsed:parsed, other:firstOther, empty:firstEmpty});
-    var parts=[{csv:csv, modifiedTime:cand.modifiedTime}];
+    var parts=[{csv:csv, modifiedTime:cand.modifiedTime,
+      id:String(cand.id||""), name:String(cand.name||""),
+      headRevisionId:String(cand.headRevisionId||"")}];
     var identityAmbiguous=false;
+    var verifyCandidates=function(){
+      return parts.map(function(p){
+        return {id:p.id, name:p.name, modifiedTime:p.modifiedTime,
+          headRevisionId:p.headRevisionId};
+      });
+    };
     var next=function(n){
       if(n>=dups.length){
         if(parts.length===1)
           return {candidate:cand, csv:csv, parsed:parsed,
+            verifyCandidates:verifyCandidates(),
             other:firstOther, empty:firstEmpty};
         var merged=mergeDriveCsvsChecked(parts);
         if(!merged)
           return {candidate:cand, csv:csv, parsed:parsed, dupConflict:true,
+            verifyCandidates:verifyCandidates(),
             other:firstOther, empty:firstEmpty};
         return {candidate:cand, csv:merged, parsed:driveCsvDays(merged),
           identityAmbiguous:identityAmbiguous,
+          verifyCandidates:verifyCandidates(),
           other:firstOther, empty:firstEmpty};
       }
       var dupMatrInName=/^Media_Mensile_Pro_2027_.+_MATR_([A-Z0-9-]+)_copia_Drive\.csv$/
         .exec(String(dups[n].name||""));
       if(curMatricola && dupMatrInName &&
          dupMatrInName[1]!==driveMatrFileKey(curMatricola) &&
-         driveOldFileNames().indexOf(dups[n].name)<0 &&
+         !driveIsOldFileName(dups[n].name) &&
          String(dups[n].id||"")!==String(rememberedId||""))
         return next(n+1);
       return driveDownloadCsv(token, dups[n].id).then(function(dcsv){
@@ -7011,11 +7309,15 @@ function drivePickRestore(token, candidates){
              (dp.meta.operatore && curOperator &&
               driveNameWords(dp.meta.operatore)!==driveNameWords(curOperator)))
             identityAmbiguous=true;
-          parts.push({csv:dcsv, modifiedTime:dups[n].modifiedTime});
+          parts.push({csv:dcsv, modifiedTime:dups[n].modifiedTime,
+            id:String(dups[n].id||""), name:String(dups[n].name||""),
+            headRevisionId:String(dups[n].headRevisionId||"")});
         } else if(dp && dp.bad){
           /* copia doppia o vecchia illeggibile: non si ripristina
              l'altra in silenzio, potrebbe contenere giorni unici */
-          parts.push({csv:dcsv, modifiedTime:dups[n].modifiedTime});
+          parts.push({csv:dcsv, modifiedTime:dups[n].modifiedTime,
+            id:String(dups[n].id||""), name:String(dups[n].name||""),
+            headRevisionId:String(dups[n].headRevisionId||"")});
         }
         return next(n+1);
       }, function(errDup){
@@ -7032,7 +7334,8 @@ function drivePickRestore(token, candidates){
            si ferma con l'avviso, perché lì potrebbero esserci
            giorni unici */
         return {candidate:cand, csv:csv, parsed:parsed,
-          dupDownloadError:true, other:firstOther, empty:firstEmpty};
+          dupDownloadError:true, verifyCandidates:verifyCandidates(),
+          other:firstOther, empty:firstEmpty};
       });
     };
     return next(0);
@@ -7059,7 +7362,7 @@ function drivePickRestore(token, candidates){
       .exec(String(cand.name||""));
     if(curMatricola && matrInName &&
        matrInName[1]!==driveMatrFileKey(curMatricola) &&
-       driveOldFileNames().indexOf(cand.name)<0 &&
+       !driveIsOldFileName(cand.name) &&
        String(cand.id||"")!==rememberedId){
       if(!firstOther) firstOther={candidate:cand,
         name:String(cand.name||"").replace(/^Media_Mensile_Pro_2027_/,"")
@@ -7138,7 +7441,7 @@ function drivePickRestore(token, candidates){
          senza matricola o file ricordato) non si prende una copia
          più vecchia al suo posto in silenzio */
       if(cand.name===driveFileName() ||
-         driveOldFileNames().indexOf(cand.name)>=0 ||
+         driveIsOldFileName(cand.name) ||
          String(cand.id||"")===String(rememberedId||"")) throw err;
       return step(i+1);
     });
@@ -8217,7 +8520,11 @@ function driveSnapshotStale(snap){
   var norm=function(v){ return String(v||"").trim().toLowerCase(); };
   var ds=driveState();
   if(norm(ds.email)!==norm(snap.email)) return "mail";
-  if(snap.interactive && ds.emailDraft && norm(ds.emailDraft)!==norm(snap.email)) return "mail";
+  /* anche in automatico: una bozza mail nuova comparsa durante
+     userinfo o upload ferma la scrittura sulla mail precedente,
+     preservando bozza e stato della mail nuova */
+  if(ds.emailDraft &&
+     driveNormEmail(ds.emailDraft)!==driveNormEmail(snap.email)) return "mail";
   if(dataVersion!==snap.version) return "giorni";
   return "";
 }
@@ -8398,7 +8705,28 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
         return n!==name && n!==target.name;
       });
       var nextOld=function(i){
-        if(i>=oldNames.length) return Promise.resolve();
+        if(i>=oldNames.length){
+          /* anche due o più zeri davanti alla matricola: entrano
+             tra gli extra e vengono controllate dentro, unite e
+             poi cestinate solo se invariati, senza perderle */
+          return driveFindOldZeroMatrFiles(token).then(function(files){
+            files.forEach(function(f){
+              if(String(f.id||"")!==String(target.id||"") &&
+                 !extraFiles.some(function(x){
+                   return String(x.id||"")===String(f.id||"") ||
+                     (x.duplicates||[]).some(function(d){
+                       return String(d.id||"")===String(f.id||"");
+                     });
+                 })) extraFiles.push(f);
+            });
+          }, function(errZero){
+            if(driveMustRethrow(errZero)) throw errZero;
+            markBadExtra({id:"", name:driveLegacyFileName()
+              .replace(/_copia_Drive\.csv$/,
+                "_MATR_0"+driveMatrFileKey(curMatricola)+"_copia_Drive.csv"),
+              modifiedTime:""});
+          });
+        }
         return driveFindExisting(token, oldNames[i]).then(function(oldFile){
           if(oldFile) extraFiles.push(oldFile);
           return nextOld(i+1);
@@ -8484,6 +8812,9 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
        dentro il file: matricola dell'omonimo = non si tocca, si
        passa oltre e si crea la propria copia col nome distinto */
     var oldNamesUp=driveOldFileNames().filter(function(n){ return n!==name; });
+    var oldCandidatesUp=oldNamesUp.map(function(n){
+      return {name:n, file:null};
+    });
     var rejectedOldIds={};
     var rememberedFallback=function(){
       /* file ricordato già guardato e respinto come copia
@@ -8499,8 +8830,10 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
         });
     };
     var tryOldName=function(idx){
-      if(idx>=oldNamesUp.length) return rememberedFallback();
-      return driveFindExisting(token, oldNamesUp[idx]).then(function(oldFile){
+      if(idx>=oldCandidatesUp.length) return rememberedFallback();
+      var oldCandidate=oldCandidatesUp[idx];
+      return (oldCandidate.file ? Promise.resolve(oldCandidate.file)
+        : driveFindExisting(token, oldCandidate.name)).then(function(oldFile){
         if(!oldFile) return tryOldName(idx+1);
         /* Copia vecchia senza matricola nel nome: prima di assorbirla
            e rinominarla si guarda dentro. Matricola diversa = omonimo:
@@ -8582,7 +8915,14 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
        quando è stato salvato l'ultima volta: anche lui va protetto.
        Se non c'è più (o non è più accessibile, 403 come 404) si
        crea un file nuovo. */
-    return tryOldName(0);
+    return driveFindOldZeroMatrFiles(token).then(function(files){
+      files.forEach(function(f){
+        if(!oldCandidatesUp.some(function(c){
+          return c.file && String(c.file.id||"")===String(f.id||"");
+        })) oldCandidatesUp.push({name:f.name, file:f});
+      });
+      return tryOldName(0);
+    });
   }).then(function(foundTarget){
     return collectExtras(foundTarget);
   }).then(function(target){
@@ -9223,6 +9563,14 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
   }
   var tokenRetried=false;
   var runSave=function(token){
+    /* bozza mail nuova comparsa durante userinfo: non confermare
+       la mail precedente e non scrivere, bozza e stato restano */
+    var stateBeforeCommit=driveStateFor(profileId);
+    if(!activeProfile() || activeProfile().id!==profileId)
+      throw driveStaleError("persona");
+    if(stateBeforeCommit.emailDraft &&
+       driveNormEmail(stateBeforeCommit.emailDraft)!==driveNormEmail(email))
+      throw driveStaleError("mail");
     commitDriveEmail(profileId, email);
     return attemptSave(token, s, csv, snap, 0).catch(function(err){
       /* permesso scaduto mentre una conferma restava aperta:
@@ -9252,6 +9600,10 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
       var real=driveNormEmail(info && info.email);
       var verified=!!info && (info.email_verified===true ||
         info.email_verified==="true");
+      var stateAfterUserinfo=driveStateFor(profileId);
+      if(stateAfterUserinfo.emailDraft &&
+         driveNormEmail(stateAfterUserinfo.emailDraft)!==driveNormEmail(email))
+        throw driveStaleError("mail");
       if(!verified){
         var errV=new Error("drive_account_unverified");
         errV.driveAccountUnverified=true;
@@ -9270,8 +9622,21 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
       return token;
     });
   };
-  return (presetToken ? presetVerified(presetToken)
-    : driveAccessToken(s, interactive, silentToken)).then(runSave).then(function(saved){
+  var presetTokenPromise=presetToken ? presetVerified(presetToken).catch(function(err){
+    /* permesso fotografato scaduto proprio in userinfo: una sola
+       riprova immediata con permesso nuovo, verificato a sua volta
+       in driveAccessToken. In automatico resta in silenzio; se la
+       bozza mail è cambiata, tokenStillMine/runSave fermano tutto
+       senza scrivere sulla mail vecchia o nuova sbagliata. */
+    if(!err || err.status!==401 || tokenRetried) throw err;
+    tokenRetried=true;
+    var stateBeforeRetry=driveStateFor(profileId);
+    if(stateBeforeRetry.emailDraft &&
+       driveNormEmail(stateBeforeRetry.emailDraft)!==driveNormEmail(email))
+      throw driveStaleError("mail");
+    return driveAccessToken(s, interactive, !interactive);
+  }) : driveAccessToken(s, interactive, silentToken);
+  return presetTokenPromise.then(runSave).then(function(saved){
     setDriveBusy(false);
     if(saved && typeof driveAutoRetries!=="undefined"){
       driveAutoRetries[profileId]=0;
@@ -9289,12 +9654,15 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
     renderDrive();
     /* errori automatici segnati solo se la mail è ancora quella
        dell'operazione: lo stato della mail nuova resta pulito */
+    var draftChangedDuringSave=!!(driveStateFor(profileId).emailDraft &&
+      driveNormEmail(driveStateFor(profileId).emailDraft)!==driveNormEmail(email));
     var markAutoError=function(msg){
-      if(!interactive && driveMailMatchesState(profileId, email))
+      if(!interactive && !draftChangedDuringSave &&
+         driveMailMatchesState(profileId, email))
         saveDriveStateFor(profileId,{autoError:msg});
     };
     if(err && (err.driveScopeMissing || err.status===403)){
-      if(driveMailMatchesState(profileId, email))
+      if(!draftChangedDuringSave && driveMailMatchesState(profileId, email))
         saveDriveStateFor(profileId,{scopeOk:false, scopeMissing:true,
           autoError:DRIVE_SCOPE_MSG});
       if(interactive) toast(DRIVE_SCOPE_MSG);
@@ -9478,8 +9846,13 @@ function scheduleDriveSyncAfterDelete(tries){
 function driveMarkKnown(candidate, profileId, expectedEmail){
   if(!activeProfile() || activeProfile().id!==profileId) return;
   /* mail cambiata in un'altra scheda: la copia della mail vecchia
-     non si segna come conosciuta sullo stato della mail nuova */
-  if(expectedEmail && !driveMailMatchesState(profileId, expectedEmail)) return;
+     non si segna come conosciuta sullo stato della mail nuova.
+     Non basta che la mail vecchia sia stata ritipata come bozza e
+     poi abbandonata: file e data conosciuta si segnano solo se la
+     mail collegata è davvero quella della copia. */
+  if(expectedEmail &&
+     driveNormEmail(driveStateFor(profileId).email)!==
+       driveNormEmail(expectedEmail)) return;
   saveDriveStateFor(profileId,{fileId:String(candidate.id||""),
     seenModified:String(candidate.modifiedTime||""),
     conflictModified:"", declinedModified:"", connected:true});
