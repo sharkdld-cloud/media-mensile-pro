@@ -625,7 +625,7 @@
         <li><strong>Finisci di scrivere:</strong> per l'Eccedenza finisci il valore e tocca fuori dal campo prima di cambiare giorno o persona o chiudere l'app: un valore a metà (il 3 di 30) non si salva e alla riapertura torna quello di prima. 6 o 600 = 06:00, 06 = 00:06, 30 = 00:30, 60 = 01:00, 180 = 03:00, 123 = 01:23. «30.00» non si accetta perché può essere 30 minuti di un foglio di calcolo o 30 ore: scrivi 30 per 30 minuti, 30:00 per 30 ore (03.00 invece sono tre ore). La Nota del giorno invece si salva mentre scrivi. Tieni aperta <strong>una sola scheda</strong> dell'app: se sono due, chiudi quella vecchia e ricarica quella rimasta prima di scrivere.</li>
         <li><strong>Mettere un turno:</strong> scrivi il numero nel campo Turno o Turno di straordinario (1 = PA001, 12 = PA012, 129 = PA129), poi tocca il suggerimento oppure premi «Fatto» sulla tastiera: il turno si seleziona e la tastiera si chiude. Se restano più suggerimenti, tocca quello giusto.</li>
         <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo insieme al turno o all'assenza del giorno: da sola, senza turno, resta segnata ma non fa saldo, media né giorni, e comincia a contare quando compili il giorno. Il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
-        <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
+        <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Su un apparecchio già con i tuoi giorni l'app non chiede il ripristino all'apertura: usa «Ripristina copia da Drive» solo a mano quando vuoi. Su un apparecchio nuovo senza giorni, dopo mail e permesso Google, propone una volta la copia della stessa persona. Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria. Nelle festività comandate lavorate Ticket e Diaria contano in base al turno principale, mentre turno ed Eccedenza non fanno saldo né media.</li>
         <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
         <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi, per esempio un incidente o un cambio: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
@@ -6579,6 +6579,16 @@ function fmtDriveDate(d){
   return d.getDate()+" "+MONTHS[d.getMonth()].n.toLowerCase()+" "+d.getFullYear()+
     " alle "+pad(d.getHours())+":"+pad(d.getMinutes());
 }
+/* Giorni o dati significativi già presenti per la persona attiva:
+   su questo apparecchio il ripristino automatico non si propone
+   e non resta l'avviso di ripristinare. Nome, matricola e mail da
+   soli non contano: apparecchio nuovo senza giorni. */
+function driveLocalHasData(){
+  return Object.keys(entries||{}).some(function(k){
+      return entryHasSomething(k, entries[k]); }) ||
+    Object.keys(deletedDays()).length>0 ||
+    !!String(curNote||"").trim();
+}
 function renderDrive(){
   var emailEl=document.getElementById("driveEmail");
   var statusEl=document.getElementById("driveStatus");
@@ -6604,7 +6614,7 @@ function renderDrive(){
      un giorno che qui manca, per esempio rimesso sull'altro
      apparecchio dopo una cancellazione fatta qui */
   var conflict=s.conflictModified ? new Date(s.conflictModified) : null;
-  if(conflict && !isNaN(conflict.getTime())){
+  if(conflict && !isNaN(conflict.getTime()) && !driveLocalHasData()){
     statusEl.className="drivestatus warn";
     statusEl.textContent="Attenzione: su Drive c'è una copia salvata il "+
       fmtDriveDate(conflict)+", forse da un altro apparecchio. Da qui non è stata sostituita: "+
@@ -10076,7 +10086,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
     }
     renderDrive();
     if(saved && mergedExtraSaved)
-      toast("Copia salvata unendo i giorni dell'altro apparecchio: tocca «Ripristina copia da Drive» per portarli qui");
+      toast("Copia salvata unendo i giorni dell'altro apparecchio");
     else if(saved && !quiet) toast("Copia salvata sul tuo Drive");
     return !!saved;
   }).catch(function(err){
@@ -10644,12 +10654,15 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
     return false;
   });
 }
-/* Controllo all'apertura e alla ripresa, come WhatsApp: se il
-   permesso Google è già stato dato, l'app guarda in silenzio
-   (senza finestre Google) se su Drive c'è una copia più recente
-   salvata dall'altro apparecchio. Se qui non c'è nessun giorno la
-   ripristina da sola; se qui ci sono già giorni chiede prima, e
-   chi dice «Non ora» non viene richiesto per la stessa copia.
+/* Controllo all'apertura e alla ripresa: se il permesso Google è
+   già stato dato, l'app guarda in silenzio (senza finestre Google)
+   se su Drive c'è una copia più recente salvata dall'altro
+   apparecchio. La proposta di ripristino esce solo su apparecchio
+   nuovo senza giorni per la persona attiva, una volta per copia:
+   chi dice «Non ora» o chiude senza rispondere non viene
+   richiesto per la stessa copia. Con giorni già presenti qui
+   nessuna domanda e nessun avviso automatico: resta il tasto
+   Ripristina a mano e la protezione sul salvataggio.
    Se invece la copia su Drive è quella conosciuta, o qui ci sono
    già tutti i suoi giorni, si passa alla copia automatica scaduta
    come prima. Al massimo un controllo ogni cinque minuti per
@@ -10906,6 +10919,23 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
             return safeAutoDrive(token);
           }
         }
+        if(driveLocalHasData()){
+          /* apparecchio già usato dalla persona attiva: copia
+             diversa o più recente non fa uscire domanda né avviso
+             automatico, oggi o domani. La copia viene segnata
+             come già vista, così la protezione sul salvataggio
+             resta senza avviso permanente: la copia automatica
+             non sostituisce questa copia diversa e sconosciuta.
+             Ripristina e Salva restano a mano coi loro tasti e
+             con le conferme solite. */
+          if(st2.declinedModified!==String(candidate.modifiedTime||"") ||
+             st2.conflictModified)
+            saveCheckState({fileId:String(candidate.id||""),
+              conflictModified:"",
+              declinedModified:String(candidate.modifiedTime||"")});
+          renderDrive();
+          return;
+        }
         if(st2.declinedModified &&
            st2.declinedModified===String(candidate.modifiedTime||"")){
           /* stessa copia già proposta/rifiutata: niente domanda e
@@ -10936,33 +10966,20 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           driveCheckRetrySoon();
           return;
         }
-        var matrOk=!pick.identityAmbiguous &&
-          ((!parsed.meta.matricola && !curMatricola) ||
-          (!!parsed.meta.matricola && !!curMatricola &&
-           matrKey(parsed.meta.matricola)===matrKey(curMatricola)));
-        /* ripristino da solo solo se qui il nome c'è già (o nella copia
-           manca) e non ci sono cancellazioni locali da rispettare:
-           altrimenti si chiede prima, così la copia di un'altra persona
-           sullo stesso Drive non entra in silenzio su un nome vuoto e
-           un giorno cancellato qui non ricompare da solo */
+        /* proposta solo senza giorni locali (cancello sopra):
+           la domanda dice anche nome/matricola da controllare,
+           così la copia di un'altra persona sullo stesso Drive
+           non entra in silenzio su un nome vuoto */
         if(emailDraftBlocksImport()){
           saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
           return;
         }
-        if(!localCsv && matrOk &&
-           ((curOperator && parsed.meta.operatore) ||
-            String(candidate.id||"")===String(st2.fileId||"")) &&
-           !Object.keys(deletedDays()).length){
-          pendingDriveRestore={fileId:String(candidate.id||""),
-            modifiedTime:String(candidate.modifiedTime||""), csv:csv,
-            profileId:profileId, email:checkEmail, token:token,
-            verifyCandidates:(pick.verifyCandidates && pick.verifyCandidates.length)
-              ? pick.verifyCandidates : [candidate]};
-          startImport(csv);
-          return;
-        }
+        /* apparecchio nuovo senza giorni: anche con nome e
+           matricola già giusti la copia si propone con la domanda
+           qui sotto, una volta sola per quella copia; niente
+           ripristino in silenzio all'apertura */
         if(drivePromptOtherTab(profileId)){
           /* stessa conferma già aperta nell'altra scheda: qui
              resta solo l'avviso, si ricontrolla tra poco */
