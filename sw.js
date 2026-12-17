@@ -14,7 +14,7 @@
 /* nome cache legato alla versione: a ogni pubblicazione con
    cambiamenti dell'app va alzato, così le cache vecchie
    vengono cancellate all'attivazione */
-var CACHE = "media-mensile-pro-v7-20261217";
+var CACHE = "media-mensile-pro-v8-20261217";
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = IN_ASSETS ? "../" : "./";
 var PRECACHE = [

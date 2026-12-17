@@ -145,10 +145,10 @@
   /* etichette alte uguali: Eccedenza e campo Turno di straordinario
      restano allineati */
   .strdwrap .strdlab{min-height:36px;display:flex;align-items:flex-end;line-height:1.2}
-  /* Etichette chiare: sotto Eccedenza e Turno di straordinario una
-     parolina dice subito la differenza (l'Eccedenza a mano fa saldo,
-     il turno di straordinario sta a parte). Solo parole: conti
-     invariati. */
+  /* Etichette chiare: sotto Eccedenza e Turno di straordinario solo
+     la dicitura essenziale (fa saldo / codice PA a parte); gli esempi
+     di scrittura stanno nelle Istruzioni rapide, non sotto i campi.
+     Solo parole: conti invariati. */
   .strdwrap .strdlab{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0}
   .strdsub{display:block;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);line-height:1.25}
   #opSimilarConfirm{border-color:var(--accent)}
@@ -3496,7 +3496,7 @@ function renderDays(){
         '<span class="cell"><span class="lab">Peso del turno</span><span class="num" data-r="peso">'+(peso===null?"—":fmtClock(peso))+'</span></span>'+
         '<span class="cell"><span class="lab">Differenza</span><span class="num '+(diff===null?"":(diff>0?"pos":(diff<0?"neg":"")))+'" data-r="diff">'+(diff===null?"—":fmtDur(diff))+'</span></span>'+
         '<div class="strdwrap">'+
-          '<span class="strd"><label class="strdlab" for="strd-'+key+'">Eccedenza<span class="strdsub">6 = 06:00 · 30 = 00:30 · fa saldo</span></label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9:.-]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Eccedenza del '+d+" "+M.n+': scrivi ore e minuti, es. 6 oppure 600 per 06:00, 30 per 00:30; fa saldo" /></span>'+
+          '<span class="strd"><label class="strdlab" for="strd-'+key+'">Eccedenza<span class="strdsub">fa saldo</span></label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9:.-]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Eccedenza del '+d+" "+M.n+': ore e minuti, fa saldo" /></span>'+
           '<span class="strdturno turnowrap"><label class="strdlab" for="strdturno-'+key+'">Turno di straordinario<span class="strdsub">codice PA · a parte</span></label><span class="turnofield">'+
           '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno di straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
           '<button type="button" class="turnoarrow" data-f="strdTurnoArrow" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Apri elenco turno di straordinario del '+d+" "+M.n+'">'+turnoChevron+'</button></span>'+
