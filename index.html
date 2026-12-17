@@ -621,6 +621,7 @@
       <ul>
         <li><strong>Da WhatsApp apri in Chrome:</strong> tocca il link, poi i tre puntini in alto e «Apri in Chrome» (se non c'è, copia il link e incollalo in Chrome). Dentro WhatsApp l'app non si installa bene e i giorni restano in un posto separato. In Chrome: tre puntini → «Installa app» oppure «Aggiungi a schermata Home». Su iPhone copia il link e aprilo in Safari, poi Condividi → «Aggiungi a Home».</li>
         <li><strong>Finisci di scrivere:</strong> per l'Eccedenza finisci il valore e tocca fuori dal campo prima di cambiare giorno o persona o chiudere l'app: un valore a metà (il 3 di 30) non si salva e alla riapertura torna quello di prima. 6 o 600 = 06:00, 06 = 00:06, 30 = 00:30, 60 = 01:00, 180 = 03:00, 123 = 01:23. «30.00» non si accetta perché può essere 30 minuti di un foglio di calcolo o 30 ore: scrivi 30 per 30 minuti, 30:00 per 30 ore (03.00 invece sono tre ore). La Nota del giorno invece si salva mentre scrivi. Tieni aperta <strong>una sola scheda</strong> dell'app: se sono due, chiudi quella vecchia e ricarica quella rimasta prima di scrivere.</li>
+        <li><strong>Mettere un turno:</strong> scrivi il numero nel campo Turno o Turno di straordinario (1 = PA001, 12 = PA012, 129 = PA129), poi tocca il suggerimento oppure premi «Fatto» sulla tastiera: il turno si seleziona e la tastiera si chiude. Se restano più suggerimenti, tocca quello giusto.</li>
         <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo; il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
         <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria.</li>
@@ -921,10 +922,34 @@ var dataVersion = 0;
    pagina/manifest obbligatoria, caratteri rete-prima; privacy
    completa su hosting, cache, cancellazione dati e impronta
    PIN. Barra sempre visibile, conti, 644 pesi, PIN unico,
-   Eccedenza 6/600 invariati. Restano fuori dal codice: prova
+   Eccedenza 6/600 invariati. Ricontrollo v97, tutti i punti
+   rimasti insieme e senza spostare niente di consolidato: barra
+   contatori sempre visibile scorrendo verificata in pagina,
+   Eccedenza 6/600/06/30/60/180/0300 e 30.00 ambiguo verificati
+   in campo, Importa e Drive, intermedio dopo pausa non salvato
+   senza gesto di uscita (anche rilasciando il dito dentro il
+   campo), autobus scritti male segnalati interi, omonimi con
+   matricola vuota con conferma o fermo in automatico, doppioni
+   Drive uniti solo senza conflitti, ogni scrittura su file Drive
+   già presente condizionata all'ETag (la scrittura senza
+   condizione resta solo per creare una copia nuova e rifiuta un
+   file esistente), 644 pesi, PIN unico e istruzioni rapide
+   allineate su Azzera giorno/mese ed etichette. Restano fuori dal codice: prova
    Drive reale due apparecchi/account tester, icone iPhone sul
    pubblicato, Diaria/Ticket No Scolastico da decidere sulle
-   fonti con Domenico, istruzioni PDF solo a prodotto 100%. */
+   fonti con Domenico, istruzioni PDF solo a prodotto 100%.
+   Correzione «Fatto» turno, segnalata da Domenico in prova prima
+   di pubblicare: premendo Fatto/Invio sulla tastiera numerica, in
+   Turno e in Turno di straordinario il codice scritto per intero
+   si seleziona anche senza zeri davanti (1 = PA001, 12 = PA012,
+   129 = PA129, anche suggerimento unico rimasto) e la tastiera si
+   chiude; con più suggerimenti e nessun codice esatto la tastiera
+   si chiude e i suggerimenti restano da toccare, numero
+   inesistente torna il turno salvato, tocco fuori annulla la
+   ricerca come sempre. Stesso Fatto riconosciuto su Eccedenza,
+   Nota e Autobus (anche keyCode 13 e insertLineBreak delle
+   tastiere Android). Barra contatori sempre visibile, conti, 644
+   pesi, PIN unico e Eccedenza 6/600 invariati. */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
 var lsSaveWarned=false;
@@ -2387,6 +2412,27 @@ function countDiariaTicket(acc, period, turno){
    3 di 30), anche dopo una pausa, resta il valore di partenza,
    non l'intermedio 03:00. */
 var pendingStrdEdit=null;
+/* Tasto «Fatto»/Invio della tastiera del telefono: non tutte le
+   tastiere lo mandano come Enter (alcune come keyCode 13 senza nome,
+   altre come insertLineBreak prima di scrivere). Vale in tutta
+   l'app: Turno, Turno di straordinario, Eccedenza, Nota, Autobus. */
+function isDoneKey(ev){
+  return !!ev && (ev.key==="Enter" || ev.keyCode===13 || ev.which===13);
+}
+function isDoneInput(ev){
+  return !!ev && (ev.inputType==="insertLineBreak" ||
+    ev.inputType==="insertParagraph");
+}
+/* Ultimo tocco sullo schermo: serve a distinguere «Fatto» sulla
+   tastiera (nessun tocco in pagina, il campo perde il fuoco da
+   solo) dal tocco fuori dal campo, che annulla la ricerca turno
+   come sempre. */
+var lastPointerDownAt=-1000000000, lastPointerDownTarget=null;
+function notePointerDown(ev){
+  lastPointerDownAt=monoNow(); lastPointerDownTarget=ev.target||null;
+}
+document.addEventListener("pointerdown",notePointerDown,true);
+document.addEventListener("touchstart",notePointerDown,true);
 /* Ultimo gesto fuori dal campo in scrittura (tocco su un altro
    elemento, Tab, Invio): l'Eccedenza si salva solo uscendo dal
    campo con un gesto così. Se il campo perde il fuoco senza gesto
@@ -2398,6 +2444,17 @@ var pendingStrdEdit=null;
 var lastOutsideGestureAt=-1000000000;
 var outsideGesturePending=false;
 function noteOutsideGesture(ev){
+  /* fine del gesto ovunque finisca il dito: se si preme fuori ma si
+     rilascia dentro il campo, non resta un'uscita in sospeso che
+     potrebbe salvare un intermedio a una chiusura successiva */
+  if(ev && (ev.type==="pointerup" || ev.type==="touchend" ||
+     ev.type==="pointercancel" || ev.type==="touchcancel") &&
+     outsideGesturePending){
+    var ae0=document.activeElement;
+    if(!ae0 || ev.target===ae0 ||
+       (ae0.contains && ae0.contains(ev.target)))
+      outsideGesturePending=false;
+  }
   /* conta solo mentre un campo Eccedenza è attivo e il gesto è
      fuori da lui: toccare il campo per entrarci non è un'uscita */
   var ae=document.activeElement;
@@ -2425,7 +2482,7 @@ document.addEventListener("pointercancel",noteOutsideGesture,true);
 document.addEventListener("touchcancel",noteOutsideGesture,true);
 document.addEventListener("keydown",function(ev){
   var ae=document.activeElement;
-  if((ev.key==="Tab" || ev.key==="Enter") && ae && ae.getAttribute &&
+  if((ev.key==="Tab" || isDoneKey(ev)) && ae && ae.getAttribute &&
      ae.getAttribute("data-f")==="strd")
     lastOutsideGestureAt=monoNow();
 },true);
@@ -3155,7 +3212,8 @@ function strdTurnoListItems(period, key, savedPeriod){
    Periodo, con il peso di quel Periodo: nessuna assenza, nessun
    doppione, massimo 8 suggerimenti grandi. Un numero che in quel
    Periodo non c'è non propone niente e non tocca il turno già salvato:
-   si salva solo toccando un suggerimento. L'elenco completo resta
+   si salva toccando un suggerimento o premendo «Fatto» sul codice
+   scritto per intero (1 = PA001, 12 = PA012, 129 = PA129). L'elenco completo resta
    raggiungibile dalla freccia dello stesso campo, da PA001 in poi. */
 function turnoSuggestions(period, typed){
   var digits=String(typed||"").replace(/\D/g,"");
@@ -3545,8 +3603,10 @@ function renderDays(){
          (PA129, 06:16; nel campo chiuso selezionato resta solo PA129),
          o si tocca la freccia dentro lo stesso campo e si
          trova l'elenco completo di quel Periodo. Scrivere non salva
-         niente, nemmeno 12 da solo: si salva toccando il suggerimento
-         o la voce dell'elenco. Un numero che in quel Periodo non c'è
+         niente da solo: si salva toccando il suggerimento, la voce
+         dell'elenco, o premendo «Fatto»/Invio sul codice scritto per
+         intero anche senza zeri davanti (1 = PA001, 12 = PA012,
+         129 = PA129), e la tastiera si chiude. Un numero che in quel Periodo non c'è
          non cambia il turno già salvato: uscendo dal campo torna lui.
          Entrambi i campi (onClear) si deselezionano anche
          cancellando tutto il codice a mano: campo vuoto = nessun
@@ -3554,6 +3614,8 @@ function renderDays(){
       function wireTurnoField(inp, arrow, sug, periodOf, listItemsOf, validatePick, applyChoice, onClear){
         var mode=""; /* "", "suggest" oppure "list" */
         var typedSearch=false; /* numeri scritti per cercare: svuotarli corregge la ricerca, non toglie il turno salvato */
+        var donePick=false; /* scelta fatta con «Fatto»: la tastiera si chiude, il fuoco non torna nel campo */
+        var keepPanelOnBlur=false; /* «Fatto» con più suggerimenti: tastiera chiusa, suggerimenti restano da toccare */
         /* lo stato sta anche sul campo: se un ridisegno (altra scheda,
            tabelle centrali) sostituisce il campo mentre cerchi, la
            ricerca resta ricerca e svuotarla non deseleziona il turno */
@@ -3576,10 +3638,63 @@ function renderDays(){
           setExpanded(false);
           if(restore) inp.value=savedLabel();
         }
+        /* Il suggerimento che «Fatto» seleziona: il codice scritto
+           per intero, anche senza gli zeri davanti (1 = PA001,
+           12 = PA012, 129 = PA129), oppure l'unico suggerimento
+           rimasto. Con più suggerimenti e nessun codice esatto
+           (12 dove PA012 non c'è ma ci sono PA121, PA122…) «Fatto»
+           non inventa la scelta: chiude la tastiera e lascia i
+           suggerimenti da toccare. */
+        function donePickButton(){
+          if(mode!=="suggest" || sug.classList.contains("hidden")) return null;
+          var digits=String(inp.value||"").replace(/\D/g,"");
+          if(!digits) return null;
+          var picks=sug.querySelectorAll("[data-turno-pick]");
+          var sole=null, count=0;
+          for(var i=0;i<picks.length;i++){
+            var code=picks[i].getAttribute("data-turno-pick")||"";
+            if(!code) continue;
+            count++; sole=picks[i];
+            if(parseInt(code.slice(2),10)===parseInt(digits,10))
+              return picks[i];
+          }
+          return count===1 ? sole : null;
+        }
+        /* «Fatto»/Invio sulla tastiera numerica: seleziona il turno
+           scritto e chiude la tastiera. Numero inesistente in quel
+           Periodo: torna il turno già salvato, come uscendo dal
+           campo. Elenco completo aperto: la tastiera si chiude e
+           l'elenco resta da toccare, senza cancellare niente. */
+        function confirmDone(){
+          var btn=donePickButton();
+          if(btn){ donePick=true; btn.click(); return; }
+          if(mode==="list" ||
+             (mode==="suggest" && sug.querySelector("[data-turno-pick]"))){
+            keepPanelOnBlur=true; inp.blur(); return;
+          }
+          setTypedSearch(false); hide(true); inp.blur();
+        }
+        /* toccando fuori dal campo la ricerca si annulla come
+           sempre (il riquadro lo chiude il gestore generale):
+           qui si azzera solo lo stato di ricerca di questo campo,
+           anche se «Fatto» aveva lasciato i suggerimenti aperti */
+        function outsideClickReset(ev){
+          if(!document.contains(inp)){
+            document.removeEventListener("click",outsideClickReset);
+            return;
+          }
+          var wrap=(inp.closest)? inp.closest(".turnowrap") : null;
+          if(wrap && ev.target && wrap.contains(ev.target)) return;
+          keepPanelOnBlur=false;
+          if(mode!=="suggest") setTypedSearch(false);
+          else { mode=""; setTypedSearch(false); }
+        }
+        document.addEventListener("click",outsideClickReset);
         function wirePicks(fromList){
           sug.querySelectorAll("[data-turno-pick]").forEach(function(btn){
             btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
             btn.addEventListener("click",function(){
+              var viaDone=donePick; donePick=false;
               /* elenco sostituito da un ridisegno mentre era aperto:
                  la scelta vecchia non si applica sul giorno nuovo */
               if(!document.contains(inp)) return;
@@ -3588,7 +3703,11 @@ function renderDays(){
                  nel Periodo di questo campo, con il suo peso. Se non
                  c'è più, il turno già salvato non viene toccato. */
               if(!validatePick(code, fromList)){ hide(true); return; }
-              var wasFocused=document.activeElement===inp;
+              /* con «Fatto» il fuoco esce prima del ridisegno, così
+                 non torna nel campo nuovo e la tastiera si chiude;
+                 toccando il suggerimento resta com'era */
+              if(viaDone && document.activeElement===inp) inp.blur();
+              var wasFocused=!viaDone && document.activeElement===inp;
               applyChoice(code);
               /* il ridisegno sostituisce il campo: se si stava scrivendo,
                  il fuoco torna nel campo nuovo dello stesso giorno, così
@@ -3690,34 +3809,51 @@ function renderDays(){
         });
         inp.addEventListener("blur",function(){
           setTimeout(function(){
+            /* campo sostituito da un ridisegno mentre si scriveva:
+               questo blur è del campo vecchio, non un'uscita */
+            if(!document.contains(inp)) return;
             if(document.activeElement===inp) return;
+            /* «Fatto» con più suggerimenti: tastiera chiusa,
+               suggerimenti ancora aperti da toccare */
+            if(keepPanelOnBlur){ keepPanelOnBlur=false; return; }
             /* uscito dal campo vuoto senza passare da input (per
                esempio tagliando il testo): stessa deselezione, il
                turno tolto non deve ricomparire */
             if(onClear && !String(inp.value||"").trim() && inp.getAttribute("data-code") && !isTypedSearch()){
               onClear(); hide(false); return;
             }
+            /* Alcune tastiere, con «Fatto», tolgono solo il fuoco
+               senza mandare Invio: se il numero scritto è un codice
+               intero (o l'unico suggerimento) si seleziona lo
+               stesso. Toccando fuori dal campo invece la ricerca
+               si annulla come sempre e torna il turno salvato. */
+            var btn=donePickButton();
+            if(btn){
+              var wrap=(inp.closest)? inp.closest(".turnowrap") : null;
+              var tappedOutside=lastPointerDownTarget &&
+                document.contains(lastPointerDownTarget) &&
+                monoNow()-lastPointerDownAt<700 &&
+                !(wrap && wrap.contains(lastPointerDownTarget));
+              if(!tappedOutside){ donePick=true; btn.click(); return; }
+            }
             setTypedSearch(false);
             hide(true);
           },200);
         });
+        inp.addEventListener("beforeinput",function(ev){
+          if(isDoneInput(ev)){ ev.preventDefault(); confirmDone(); }
+        });
         inp.addEventListener("keydown",function(ev){
-          if(ev.key==="Enter"){
+          if(isDoneKey(ev)){
             ev.preventDefault();
-            /* Invio sceglie solo il codice scritto per intero
-               (129 -> PA129): con una ricerca parziale (12) non
-               sceglie il primo, e con l'elenco aperto non
-               cancella il turno con la voce — Turno — */
-            if(sug.classList.contains("hidden")) return;
-            var digitsEnter=String(inp.value||"").replace(/\D/g,"");
-            var picksEnter=sug.querySelectorAll("[data-turno-pick]");
-            for(var pe=0;pe<picksEnter.length;pe++){
-              var codeEnter=picksEnter[pe].getAttribute("data-turno-pick")||"";
-              if(codeEnter && digitsEnter &&
-                 codeEnter.slice(2)===digitsEnter){
-                picksEnter[pe].click(); return;
-              }
-            }
+            /* «Fatto»/Invio seleziona il codice scritto per intero
+               anche senza zeri davanti (1 -> PA001, 12 -> PA012,
+               129 -> PA129) e chiude la tastiera; con più
+               suggerimenti e nessun codice esatto non sceglie il
+               primo, e con l'elenco aperto non cancella il turno
+               con la voce — Turno — */
+            confirmDone();
+            return;
           }
           if(ev.key==="Escape"){ hide(true); inp.blur(); }
           if(ev.key==="ArrowDown" || ev.key==="ArrowUp"){
@@ -3905,8 +4041,19 @@ function renderDays(){
         strdSaveDraft();
         strdApply();
       });
+      sInp.addEventListener("beforeinput",function(ev){
+        if(isDoneInput(ev)){
+          ev.preventDefault();
+          lastOutsideGestureAt=monoNow(); outsideGesturePending=false;
+          sInp.blur();
+        }
+      });
       sInp.addEventListener("keydown",function(ev){
-        if(ev.key==="Enter"){ ev.preventDefault(); sInp.blur(); }
+        if(isDoneKey(ev)){
+          ev.preventDefault();
+          lastOutsideGestureAt=monoNow(); outsideGesturePending=false;
+          sInp.blur();
+        }
       });
       sInp.addEventListener("change",function(){
         if(rowStale()){ pendingStrdEdit=null; return; }
@@ -4037,8 +4184,11 @@ function renderDays(){
         dayRow.classList.toggle("filled", !!(entries[key] && (entries[key].turno || parseStrd(entries[key].strd) || normalizeStrdTurno(entries[key].strdTurno) || (entries[key].buses && entries[key].buses.length) || String(entries[key].note||"").trim())));
         renderKpis(); renderSummary();
       });
+      nInp.addEventListener("beforeinput",function(ev){
+        if(isDoneInput(ev)){ ev.preventDefault(); nInp.blur(); }
+      });
       nInp.addEventListener("keydown",function(ev){
-        if(ev.key==="Enter"){ ev.preventDefault(); nInp.blur(); }
+        if(isDoneKey(ev)){ ev.preventDefault(); nInp.blur(); }
       });
       function addBusValue(raw){
         if(rowStale()) return;
@@ -4090,8 +4240,11 @@ function renderDays(){
       bInp.addEventListener("focus",showSuggest);
       bInp.addEventListener("blur",function(){ setTimeout(hideSuggest,200); });
       row.querySelector('[data-f="busAdd"]').addEventListener("click",function(){ addBusValue(bInp.value); });
+      bInp.addEventListener("beforeinput",function(ev){
+        if(isDoneInput(ev)){ ev.preventDefault(); addBusValue(bInp.value); }
+      });
       bInp.addEventListener("keydown",function(ev){
-        if(ev.key==="Enter"){ ev.preventDefault(); addBusValue(bInp.value); }
+        if(isDoneKey(ev)){ ev.preventDefault(); addBusValue(bInp.value); }
         if(ev.key==="Escape"){ hideSuggest(); }
       });
       row.querySelectorAll("[data-bus-del]").forEach(function(btn){
@@ -6618,6 +6771,15 @@ function driveRenameFile(token, fileId, name, expectedCsv){
   });
 }
 function driveWriteFile(token, fileId, name, csv){
+  /* solo creazione di una copia nuova: su un file già presente si
+     scrive esclusivamente con driveWriteConditional (ETag,
+     If-Match), mai con una PATCH senza condizione che potrebbe
+     sovrascrivere in silenzio il salvataggio dell'altro apparecchio */
+  if(fileId){
+    var errBlind=new Error("drive_unconditional_write_refused");
+    errBlind.driveEtagUnavailable=true;
+    return Promise.reject(errBlind);
+  }
   var boundary="mmpub"+Date.now().toString(36)+Math.floor(Math.random()*999999).toString(36);
   var meta={name:name, mimeType:"text/csv",
     description:"Copia di sicurezza di Media Mensile Pro (2027). Si ripristina nell'app con «Ripristina copia da Drive»."};
