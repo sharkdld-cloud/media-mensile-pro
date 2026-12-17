@@ -35,13 +35,19 @@
 <script>
 /* Questa pagina è identica in assets/ e accanto a index.html alla
    pubblicazione: da assets/ si torna indietro di una cartella,
-   dalla radice l'app è qui. Il collegamento si adatta da solo,
-   così non finisce mai in una pagina non trovata. */
+   dalla radice l'app è qui. Il collegamento si adatta da solo in
+   entrambe le copie, così non finisce mai in una pagina non
+   trovata: vale anche senza estensione, con barra finale o con
+   parametri nell'indirizzo, e si ricontrolla al tocco. */
 (function(){
   var link=document.getElementById("backLink");
   if(!link) return;
-  link.href=/\/assets\/privacy\.html$/.test(window.location.pathname)
-    ? "../" : "./";
+  function backHref(){
+    return /(^|\/)assets\/privacy(\.html)?\/?$/.test(window.location.pathname)
+      ? "../" : "./";
+  }
+  link.href=backHref();
+  link.addEventListener("click",function(){ link.href=backHref(); });
 })();
 </script>
 </main>

@@ -977,7 +977,37 @@ var dataVersion = 0;
    Barra, conti, 644 pesi, PIN unico, Eccedenza e Fatto invariati.
    Restano fuori dal codice: prova reale telefono+PC+account
    tester, ETag Drive reale, icone iPhone sul pubblicato,
-   decisioni di Domenico sulle tabelle, istruzioni PDF finali. */
+   decisioni di Domenico sulle tabelle, istruzioni PDF finali.
+   Ricontrollo completo v8, tutti i residui insieme: fotografie
+   di conferma Azzera giorno/mese ed Elimina persona confrontate
+   nella stessa forma normalizzata in memoria e sul telefono
+   (primo Azzera dopo la riapertura non più rifiutato come altra
+   scheda per il solo periodManual aggiunto dalla sanitizzazione;
+   modifica vera dell'altra scheda continua a fermare), basi di
+   unione tra schede dallo stato normalizzato appena letto, stato
+   normalizzato rimesso sul telefono al caricamento e confronti
+   normalizzati anche nell'unione tra schede (giorno o persona
+   cancellati qui non risorgono per la sola forma grezza salvata);
+   Drive: a tentativi esauriti la copia appena creata dall'altro
+   apparecchio ferma la creazione invece di farne un doppione,
+   attesa Web Lock con scadenza anche senza AbortController,
+   token completato dopo la scadenza non segna il permesso fuori
+   dal lucchetto, bozza mail cambiata in un'altra scheda ferma
+   l'importazione automatica della copia della mail precedente,
+   errore GIS/OAuth senza status riprovato una volta in silenzio
+   senza finestra a sorpresa, lucchetto di riserva con terza
+   conferma e controllo finale; privacy identica in radice e in
+   assets/ col ritorno adattivo verificato da entrambe; service
+   worker con precache solo dei file del pacchetto pubblicato
+   (niente icone PNG 404) e cache alzata. Alla pubblicazione:
+   privacy.html in radice identica a assets/privacy.html,
+   assets/sw.js copiato anche in radice. Barra sempre visibile,
+   conti, 644 pesi, PIN unico, Eccedenza 6/600, Fatto tastiera,
+   sotto Eccedenza solo «fa saldo» e cancellazioni invariate.
+   Non è una dichiarazione di prodotto finale al 100%: restano
+   fuori dal codice prova reale telefono+PC+account tester,
+   ETag Drive reale, decisioni di Domenico sulle tabelle e
+   istruzioni PDF finali. */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
 var lsSaveWarned=false;
@@ -1271,6 +1301,87 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
     });
   });
 })();
+/* Fotografie di conferma (Azzera giorno/mese, Elimina persona):
+   memoria e telefono si confrontano nella stessa forma
+   normalizzata. Al caricamento la sanitizzazione aggiunge in
+   memoria i valori di partenza che sul telefono possono mancare
+   (per esempio periodManual:false, campi vuoti, autobus in forma
+   completa, turno già normalizzato): confrontare la memoria così
+   com'è con lo stato grezzo salvato faceva sembrare cambiato
+   nell'altra scheda anche un giorno mai toccato, e il primo
+   Azzera dopo la riapertura veniva rifiutato. Qui entrambe le
+   parti passano dalla stessa normalizzazione, con ordine dei
+   campi fisso: una differenza vera dell'altra scheda resta una
+   differenza, una differenza solo di forma no. */
+function canonicalEntrySnap(e, key){
+  if(!isPlainObj(e)) return null;
+  var period=String(e.period||"");
+  var turno=normalizeTurnoCode(e.turno);
+  var strdTurno=normalizeTurnoCode(e.strdTurno);
+  /* stessa normalizzazione dei giorni già salvati: assenza su
+     festivo comandato rimasta in Altri turni torna a Festivo, il
+     Periodo del Turno straordinario diventa esplicito */
+  if(key && FIXED_CODES.indexOf(turno)>=0 && period==="Altri_Turni" &&
+     suggestedPeriodForKey(key)==="Festivo") period="Festivo";
+  var strdPeriodo=String(e.strdTurnoPeriodo||"");
+  if(strdPeriodo==="Altri_Turni") strdPeriodo="";
+  else if(strdTurno && !strdPeriodo && period && period!=="Altri_Turni")
+    strdPeriodo=period;
+  var strdRaw=String(e.strd||"");
+  var strdMins=parseStrd(strdRaw);
+  var seenBus={}, buses=[];
+  (Array.isArray(e.buses)?e.buses:[]).forEach(function(b){
+    var c=canonicalBus(b) || String(b||"").trim();
+    if(c && !seenBus[c]){ seenBus[c]=1; buses.push(c); }
+  });
+  var out={
+    period:period,
+    turno:turno,
+    strd:strdMins ? fmtStrd(strdMins)
+      : (/^[+-]?0+([:.]0+)?$/.test(strdRaw.trim()) ? "" : strdRaw),
+    strdTurno:strdTurno,
+    strdTurnoPeriodo:strdPeriodo,
+    buses:sortBuses(buses),
+    note:String(e.note||""),
+    periodManual:!!e.periodManual
+  };
+  /* campi in più già presenti nel giorno: restano nella fotografia,
+     in ordine fisso, così un cambiamento vero non si nasconde */
+  Object.keys(e).sort().forEach(function(f){
+    if(!(f in out)) out[f]=cloneJson(e[f]);
+  });
+  /* giorno rimasto vuoto solo perché toccato: al caricamento viene
+     tolto dalla memoria, quindi nella fotografia vale come assente
+     anche se sul telefono c'è ancora la sua forma vuota */
+  if(key && !entryHasSomething(key, out)) return null;
+  return out;
+}
+function entrySnapString(e, key){
+  var c=canonicalEntrySnap(e, key);
+  return c ? JSON.stringify(c) : "";
+}
+function canonicalProfileSnap(p){
+  if(!isPlainObj(p)) return null;
+  return {id:String(p.id||""), name:String(p.name||""),
+    matricola:String(p.matricola||""), note:String(p.note||"")};
+}
+function entriesSnapString(byDay){
+  var out={};
+  if(isPlainObj(byDay)) Object.keys(byDay).sort().forEach(function(k){
+    if(!isValidDateKey(k) || k<"2027-01-01" || k>"2027-12-31") return;
+    var c=canonicalEntrySnap(byDay[k], k);
+    if(c) out[k]=c;
+  });
+  return JSON.stringify(out);
+}
+function profileSnapString(p){
+  var c=canonicalProfileSnap(p);
+  return c ? JSON.stringify(c) : "";
+}
+function deleteSnapString(profile, byDay){
+  return JSON.stringify({p:canonicalProfileSnap(profile),
+    e:JSON.parse(entriesSnapString(byDay))});
+}
 function activeProfile(){
   for(var i=0;i<profiles.length;i++){ if(profiles[i].id===activeProfileId) return profiles[i]; }
   return profiles[0] || null;
@@ -1352,11 +1463,29 @@ Object.keys(deletedByProfile).forEach(function(pid){
    dallo stato appena letto. Se un'altra scheda cambia i dati prima
    del primo salvataggio di questa, la modifica si vede e si unisce,
    non viene scambiata per la base e sovrascritta */
-baseEntriesBy=cloneJson(lsGet(LS.entriesBy) || entriesByProfile);
-baseProfiles=cloneJson(lsGet(LS.profiles) || profiles);
-baseActiveProfileId=lsGet(LS.activeProfile) || activeProfileId;
-baseDeletedBy=cloneJson(lsGet(LS.deleted) || deletedByProfile);
-baseBuses=(lsGet(LS.buses) || busList).slice();
+/* le basi sono lo stato normalizzato appena letto in memoria, non
+   una seconda lettura grezza dal telefono: altrimenti la forma
+   grezza (per esempio senza periodManual) risultava diversa dalla
+   memoria già al primo salvataggio o alla prima conferma */
+baseEntriesBy=cloneJson(entriesByProfile);
+baseProfiles=cloneJson(profiles);
+baseActiveProfileId=activeProfileId;
+baseDeletedBy=cloneJson(deletedByProfile);
+baseBuses=busList.slice();
+/* lo stato normalizzato si rimette anche sul telefono, così memoria,
+   basi e stato salvato hanno la stessa forma già alla riapertura:
+   il primo Azzera non deve sembrare una modifica dell'altra scheda
+   solo perché la sanitizzazione ha aggiunto i valori di partenza */
+if(JSON.stringify(lsGet(LS.entriesBy))!==JSON.stringify(entriesByProfile))
+  lsSet(LS.entriesBy, entriesByProfile);
+if(JSON.stringify(lsGet(LS.profiles))!==JSON.stringify(profiles))
+  lsSet(LS.profiles, profiles);
+if(lsGet(LS.activeProfile)!==activeProfileId)
+  lsSet(LS.activeProfile, activeProfileId);
+if(JSON.stringify(lsGet(LS.deleted))!==JSON.stringify(deletedByProfile))
+  lsSet(LS.deleted, deletedByProfile);
+if(JSON.stringify(lsGet(LS.buses))!==JSON.stringify(busList))
+  lsSet(LS.buses, busList);
 baseTablesJson=JSON.stringify(lsGet(LS.tables) || null);
 baseDriveMap=cloneJson(lsGet(LS.drive) || {});
 baseOpDraft=cloneJson(lsGet(LS.opDraft) || {});
@@ -1382,8 +1511,10 @@ function saveProfiles(){
     var baseMapP=toMap(baseProfiles||[]), localMapP=toMap(profiles), storedMapP=toMap(stored);
     var profileConflict=Object.keys(baseMapP).some(function(id){
       var bP=baseMapP[id], lP=localMapP[id], sP=storedMapP[id];
-      if((!lP && sP && !jsonEq(sP,bP)) || (!sP && lP && !jsonEq(lP,bP))) return true;
-      if(lP && sP && !jsonEq(lP,bP) && !jsonEq(sP,bP) && !jsonEq(lP,sP)) return true;
+      var bS=profileSnapString(bP), lS=profileSnapString(lP),
+          sS=profileSnapString(sP);
+      if((!lP && sP && sS!==bS) || (!sP && lP && lS!==bS)) return true;
+      if(lP && sP && lS!==bS && sS!==bS && lS!==sS) return true;
       return false;
     });
     if(profileConflict && monoNow()-lastTabConflictToast>10000){
@@ -1395,8 +1526,9 @@ function saveProfiles(){
        si può eliminare di nuovo volendo */
     Object.keys(baseMapP).forEach(function(id){
       var bP=baseMapP[id], lP=localMapP[id], sP=storedMapP[id];
-      if(!lP && sP && !jsonEq(sP,bP)){
-        profiles.push(cloneJson(sP)); localMapP[id]=profiles[profiles.length-1];
+      if(!lP && sP && profileSnapString(sP)!==profileSnapString(bP)){
+        profiles.push(canonicalProfileSnap(sP));
+        localMapP[id]=profiles[profiles.length-1];
       }
     });
     var mergedMap=merge3(baseMapP, localMapP, storedMapP);
@@ -1531,38 +1663,46 @@ function saveEntries(){
       Object.keys(o||{}).forEach(function(k){ allDayKeys[k]=1; });
     });
     var tabConflict=Object.keys(allDayKeys).some(function(k){
+      /* confronti nella stessa forma normalizzata delle fotografie
+         di conferma: una differenza solo di forma (periodManual
+         aggiunto dalla sanitizzazione, autobus 34121/34.121) non
+         è una modifica dell'altra scheda */
+      var baseC=canonicalEntrySnap(baseDays[k], k);
+      var localC=canonicalEntrySnap(entries[k], k);
+      var storedC=canonicalEntrySnap(storedDays[k], k);
+      var baseS=baseC?JSON.stringify(baseC):"",
+          localS=localC?JSON.stringify(localC):"",
+          storedS=storedC?JSON.stringify(storedC):"";
       /* giorno nuovo creato diverso in entrambe le schede (prima
          era vuoto): autobus e nota si uniscono qui sotto, gli
          altri campi diversi non spariscono in silenzio */
-      if(!baseDays[k] && entries[k] && storedDays[k] &&
-         !jsonEq(entries[k], storedDays[k])){
+      if(!baseC && localC && storedC && localS!==storedS){
         var mergeable={buses:1, note:1};
-        return Object.keys(entries[k]).concat(Object.keys(storedDays[k]))
+        return Object.keys(localC).concat(Object.keys(storedC))
           .some(function(f){
             if(mergeable[f]) return false;
-            var lv=entries[k][f], sv=storedDays[k][f];
+            var lv=localC[f], sv=storedC[f];
             var empty=function(v){ return v===undefined || v===null ||
               v==="" || v===false || v==="00:00"; };
             return !jsonEq(lv,sv) && !empty(lv) && !empty(sv);
           });
       }
       /* giorno nuovo solo qui: non è un conflitto con l'altra scheda */
-      if(!baseDays[k]) return false;
-      var localDay=entries[k], storedDay=storedDays[k];
-      if((!localDay && storedDay && !jsonEq(storedDay, baseDays[k])) ||
-         (!storedDay && localDay && !jsonEq(localDay, baseDays[k]))) return true;
+      if(!baseC) return false;
+      if((!localC && storedC && storedS!==baseS) ||
+         (!storedC && localC && localS!==baseS)) return true;
       /* stesso campo dello stesso giorno cambiato in entrambe le
          schede con valori diversi: qui vince questa scheda, ma
          l'altra versione non sparisce in silenzio */
-      if(localDay && storedDay && isPlainObj(baseDays[k])){
+      if(localC && storedC){
         var fields={};
-        [baseDays[k],localDay,storedDay].forEach(function(o){
+        [baseC,localC,storedC].forEach(function(o){
           Object.keys(o).forEach(function(f){ fields[f]=1; });
         });
         return Object.keys(fields).some(function(f){
-          return !jsonEq(localDay[f], baseDays[k][f]) &&
-                 !jsonEq(storedDay[f], baseDays[k][f]) &&
-                 !jsonEq(localDay[f], storedDay[f]);
+          return !jsonEq(localC[f], baseC[f]) &&
+                 !jsonEq(storedC[f], baseC[f]) &&
+                 !jsonEq(localC[f], storedC[f]);
         });
       }
       return false;
@@ -1587,8 +1727,8 @@ function saveEntries(){
       var baseDays2=baseEntriesBy[pid]||{};
       var storedDays2=storedEntries[pid]||{};
       if(!isPlainObj(entriesByProfile[pid])){
-        if(!jsonEq(storedDays2, baseDays2))
-          entriesByProfile[pid]=cloneJson(storedDays2);
+        if(entriesSnapString(storedDays2)!==entriesSnapString(baseDays2))
+          entriesByProfile[pid]=JSON.parse(entriesSnapString(storedDays2));
         return;
       }
       var localDays2=entriesByProfile[pid];
@@ -1601,34 +1741,42 @@ function saveEntries(){
            e nota, i campi vuoti prendono il valore dell'altra;
            campi pieni e diversi restano quelli di questa scheda
            con l'avviso sopra, niente sparisce in silenzio */
-        if(!baseDays2[k] && localDays2[k] && storedDays2[k] &&
+        var baseC2=canonicalEntrySnap(baseDays2[k], k);
+        var localC2=canonicalEntrySnap(localDays2[k], k);
+        var storedC2=canonicalEntrySnap(storedDays2[k], k);
+        if(!baseC2 && localC2 && storedC2 &&
            isPlainObj(localDays2[k]) && isPlainObj(storedDays2[k])){
-          var lNew=localDays2[k], sNew=storedDays2[k];
+          var lNew=localDays2[k];
           var busUnion={};
-          (Array.isArray(lNew.buses)?lNew.buses:[]).forEach(function(b){ busUnion[b]=1; });
-          (Array.isArray(sNew.buses)?sNew.buses:[]).forEach(function(b){ busUnion[b]=1; });
+          localC2.buses.forEach(function(b){ busUnion[b]=1; });
+          storedC2.buses.forEach(function(b){ busUnion[b]=1; });
           lNew.buses=sortBuses(Object.keys(busUnion));
-          var lNote2=String(lNew.note||""), sNote2=String(sNew.note||"");
+          var lNote2=String(localC2.note||""), sNote2=String(storedC2.note||"");
           if(lNote2 && sNote2 && lNote2!==sNote2 &&
              lNote2.indexOf(sNote2)<0 && sNote2.indexOf(lNote2)<0)
             lNew.note=lNote2+" / "+sNote2;
           else if(!lNote2 && sNote2) lNew.note=sNote2;
-          Object.keys(sNew).forEach(function(f){
+          Object.keys(storedC2).forEach(function(f){
             if(f==="buses" || f==="note") return;
-            var lv2=lNew[f];
+            var lv2=localC2[f];
             if(lv2===undefined || lv2===null || lv2==="" ||
-               lv2===false || lv2==="00:00") lNew[f]=cloneJson(sNew[f]);
+               lv2===false || lv2==="00:00") lNew[f]=cloneJson(storedC2[f]);
           });
           return;
         }
         var bDay=baseDays2[k], lDay=localDays2[k], sDay=storedDays2[k];
-        if(!lDay && sDay && !jsonEq(sDay,bDay)){
-          localDays2[k]=cloneJson(sDay); return;
+        /* giorno cancellato qui: resta solo se nell'altra scheda è
+           cambiato davvero, non se sul telefono è in forma grezza
+           diversa dalla base normalizzata (primo Azzera dopo la
+           riapertura) */
+        if(!localC2 && storedC2 &&
+           JSON.stringify(storedC2)!==(baseC2?JSON.stringify(baseC2):"")){
+          localDays2[k]=storedC2; return;
         }
-        if(!lDay || !sDay || !isPlainObj(bDay)) return;
-        var bBuses=Array.isArray(bDay.buses)?bDay.buses:[];
-        var lBuses=Array.isArray(lDay.buses)?lDay.buses:[];
-        var sBuses=Array.isArray(sDay.buses)?sDay.buses:[];
+        if(!lDay || !sDay || !baseC2) return;
+        var bBuses=baseC2.buses;
+        var lBuses=localC2 ? localC2.buses : [];
+        var sBuses=storedC2 ? storedC2.buses : [];
         if(!jsonEq(lBuses,bBuses) && !jsonEq(sBuses,bBuses) &&
            !jsonEq(lBuses,sBuses)){
           var keep={};
@@ -3139,8 +3287,7 @@ function requestDeleteOperator(){
   /* fotografia di persona e giorni alla domanda: se l'altra scheda
      aggiunge giorni mentre la conferma è aperta, il «Sì» non li
      cancella in silenzio insieme alla persona */
-  pendingDeleteSnapshot=JSON.stringify({p:ap,
-    e:entriesByProfile[ap.id]||{}});
+  pendingDeleteSnapshot=deleteSnapString(ap, entriesByProfile[ap.id]||{});
   var who=(ap.name||"").trim() ? (ap.name+(ap.matricola? " · matr. "+ap.matricola : "")) : "questa persona senza nome";
   document.getElementById("opDeleteConfirmText").textContent=
     "Eliminare "+who+" e tutti i suoi giorni inseriti?\n\nLa copia su Drive, se c'è, resta sul suo Drive e non viene cancellata: per farla tornare, rimetti lo stesso nome e tocca «Ripristina copia da Drive».";
@@ -3165,8 +3312,8 @@ function deleteOperator(){
     if(Array.isArray(storedP)) storedP.forEach(function(x){
       if(x && x.id===ap.id) storedAp=x;
     });
-    var storedSnapDel=JSON.stringify({p:storedAp||ap,
-      e:(storedE && storedE[ap.id]) || entriesByProfile[ap.id] || {}});
+    var storedSnapDel=deleteSnapString(storedAp||ap,
+      (storedE && storedE[ap.id]) || entriesByProfile[ap.id] || {});
     var snapDel=pendingDeleteSnapshot; pendingDeleteSnapshot="";
     if(storedSnapDel!==snapDel && storedAp){
       toast("Persona o giorni cambiati in un'altra scheda: eliminazione annullata. Controlla e riprova.");
@@ -4336,14 +4483,16 @@ function renderDays(){
             /* fotografia del giorno alla domanda: se l'altra scheda
                lo aggiunge o lo cambia mentre la conferma è aperta,
                il «Sì» non cancella anche la modifica appena arrivata */
-            var clearSnapDay=entries[key] ? JSON.stringify(entries[key]) : "";
+            var clearSnapDay=entrySnapString(entries[key], key);
             askConfirm("Azzerare il giorno "+dayLabel+"?", function(){
               var storedNow=lsGet(LS.entriesBy);
               var storedDayNow=storedNow && storedNow[activeProfileId]
                 ? storedNow[activeProfileId][key] : null;
-              var storedSnapNow=storedDayNow ? JSON.stringify(storedDayNow) : "";
+              var storedSnapNow=entrySnapString(storedDayNow, key);
               if(storedSnapNow!==clearSnapDay){
-                if(storedDayNow) entries[key]=cloneJson(storedDayNow);
+                var keptDay=canonicalEntrySnap(storedDayNow, key);
+                if(keptDay) entries[key]=keptDay;
+                else delete entries[key];
                 saveEntries(); renderAll();
                 toast("Giorno cambiato in un'altra scheda: non l'ho azzerato. Controllalo e riprova.");
                 return;
@@ -5710,7 +5859,7 @@ document.getElementById("btnClearMonth").addEventListener("click",function(){
   var clearSnapMonth={};
   for(var d0=1;d0<=M.days;d0++){
     var k0=keyOf(M.y,M.m,d0);
-    clearSnapMonth[k0]=entries[k0] ? JSON.stringify(entries[k0]) : "";
+    clearSnapMonth[k0]=entrySnapString(entries[k0], k0);
   }
   askConfirm("Cancellare tutti i giorni inseriti in "+M.n+" 2027?", function(){
     var storedNowM=lsGet(LS.entriesBy);
@@ -5718,9 +5867,11 @@ document.getElementById("btnClearMonth").addEventListener("click",function(){
     var gone=[], keptNew=0;
     for(var d=1;d<=M.days;d++){
       var k=keyOf(M.y,M.m,d);
-      var storedSnapM=storedDaysM[k] ? JSON.stringify(storedDaysM[k]) : "";
+      var storedSnapM=entrySnapString(storedDaysM[k], k);
       if(storedSnapM!==clearSnapMonth[k]){
-        if(storedDaysM[k]) entries[k]=cloneJson(storedDaysM[k]);
+        var keptDayM=canonicalEntrySnap(storedDaysM[k], k);
+        if(keptDayM) entries[k]=keptDayM;
+        else delete entries[k];
         keptNew++;
         continue;
       }
@@ -6421,7 +6572,20 @@ function driveAccessToken(s, interactive, silentNone){
   /* scadenza complessiva anche per caricamento Google e finestra
      del permesso: insieme alle conferme non si tiene il lucchetto
      oltre il massimo stabilito */
-  var tokenPromise=driveAccessTokenInner(s, interactive, silentNone);
+  var tokenPromise=driveAccessTokenInner(s, interactive, silentNone)
+    .catch(function(err){
+      /* errore GIS/OAuth senza status (caricamento Google, finestra
+         chiusa, intoppo di rete): una riprova sola e in silenzio,
+         senza aprire una seconda finestra Google a sorpresa. Con
+         status, scadenza, lucchetto perso o account sbagliato non
+         si riprova qui: valgono le strade già previste */
+      if(!err || err.status || err.driveTimeout || err.driveLockLost ||
+         err.driveAccountMismatch || err.driveAccountUnverified ||
+         driveLockLost ||
+         (driveLockDeadlineMs && Date.now()>=driveLockDeadlineMs))
+        throw err;
+      return driveAccessTokenInner(s, false, true);
+    });
   if(!driveLockDeadlineMs) return tokenPromise;
   var tokenLeftMs=driveLockDeadlineMs-Date.now();
   if(tokenLeftMs<=0) return Promise.reject(driveTimeoutError());
@@ -6494,6 +6658,13 @@ function driveAccessTokenInner(s, interactive, silentNone){
         err.expectedEmail=driveNormEmail(s.email);
         throw err;
       }
+      /* token arrivato dopo la scadenza complessiva o a lucchetto
+         perso: l'operazione è già stata fermata e il lucchetto può
+         essere di un'altra scheda, quindi da qui non si segna il
+         permesso come a posto fuori dal lucchetto */
+      if(driveLockLost ||
+         (driveLockDeadlineMs && Date.now()>=driveLockDeadlineMs))
+        throw driveLockLost ? driveLockLostError() : driveTimeoutError();
       if(driveActiveProfileId) saveDriveStateFor(driveActiveProfileId,{scopeOk:true, autoError:""});
       return token;
     });
@@ -8310,6 +8481,13 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
         return driveFindExisting(token, name).then(function(nowExisting){
           if(nowExisting && attempt<3)
             return driveUploadAttempt(token, s, csv, interactive, attempt+1, snap);
+          /* tentativi esauriti ma la copia appena creata dall'altro
+             apparecchio c'è: ci si ferma col conflitto da unire o
+             ripristinare, non si crea comunque un doppione */
+          if(nowExisting){
+            rememberDriveConflict(nowExisting);
+            throw driveConflictError(nowExisting);
+          }
           var staleCreate2=driveSnapshotStale(snap);
           if(staleCreate2) throw driveStaleError(staleCreate2);
           return driveWriteFile(token, "", name, csv).then(function(written){
@@ -8558,7 +8736,21 @@ function driveWithLocalLock(wait, fn){
                 return new Promise(function(resolve){ setTimeout(resolve, 700); })
                   .then(function(){ return attempt(left-1); });
               }
-              return runLocked();
+              /* terza conferma con attesa diversa da scheda a scheda:
+                 riduce ancora la corsa in cui entrambe scrivono il
+                 lucchetto di riserva nello stesso istante (localStorage
+                 non ha una scrittura condizionata vera) */
+              return new Promise(function(resolve){
+                setTimeout(resolve, 50+Math.floor(Math.random()*70));
+              }).then(function(){
+                var cur3=driveLocalLockRead();
+                if(!cur3 || cur3.token!==driveLocalLockToken){
+                  if(!wait || left<=0) return false;
+                  return new Promise(function(resolve){ setTimeout(resolve, 700); })
+                    .then(function(){ return attempt(left-1); });
+                }
+                return runLocked(left);
+              });
             });
         });
     }
@@ -8567,7 +8759,14 @@ function driveWithLocalLock(wait, fn){
     return new Promise(function(resolve){ setTimeout(resolve, 700); })
       .then(function(){ return attempt(left-1); });
   };
-  var runLocked=function(){
+  var runLocked=function(left){
+      /* ultimo controllo sincrono subito prima di partire */
+      var curFinal=driveLocalLockRead();
+      if(!curFinal || curFinal.token!==driveLocalLockToken){
+        if(!wait || !left) return false;
+        return new Promise(function(resolve){ setTimeout(resolve, 700); })
+          .then(function(){ return attempt(left-1); });
+      }
       driveLockHeld=true; driveLockLost=false;
       driveLockDeadlineMs=Date.now()+(wait ? 9*60*1000 : 4*60*1000);
       var renew=setInterval(function(){
@@ -8582,7 +8781,7 @@ function driveWithLocalLock(wait, fn){
              riprova da capo, senza creazioni tardive */
           driveMarkLockLost();
         }
-      }, 2000);
+      }, 1000);
       var release=function(){
         clearInterval(renew);
         driveActiveRequests=[];
@@ -8599,7 +8798,7 @@ function driveWithLocalLock(wait, fn){
   };
   /* a mano si aspetta l'altra scheda, ma non per sempre: dopo
      circa tre minuti si rinuncia e resta l'avviso, niente doppioni.
-     Il lucchetto vale 60 secondi con rinnovo ogni 5: una scheda
+     Il lucchetto vale 60 secondi con rinnovo ogni secondo: una scheda
      sospesa dal telefono per meno di un minuto non lo perde */
   return attempt(wait ? 260 : 0).then(function(v){
     if(wait && v===false) throw driveTimeoutError();
@@ -8610,7 +8809,7 @@ function driveWithLock(wait, fn){
   if(driveLockHeld) return fn();
   if(!(window.navigator && navigator.locks && navigator.locks.request))
     return driveWithLocalLock(wait, fn);
-  var started=false;
+  var started=false, lockWaitTimedOut=false;
   var lockOpts={mode:"exclusive", ifAvailable:!wait};
   var lockTimer=null;
   if(wait && window.AbortController){
@@ -8622,9 +8821,12 @@ function driveWithLock(wait, fn){
       try{ lockController.abort(); }catch(e){}
     }, 180000);
   }
-  return navigator.locks.request("media-mensile-pro-drive",
+  var lockRequest=navigator.locks.request("media-mensile-pro-drive",
     lockOpts, function(lock){
       if(lockTimer){ clearTimeout(lockTimer); lockTimer=null; }
+      /* attesa già scaduta senza AbortController: il lucchetto
+         arrivato tardi si rilascia subito e il lavoro non parte */
+      if(lockWaitTimedOut) return false;
       if(!lock) return false;
       started=true; driveLockHeld=true;
       driveLockDeadlineMs=Date.now()+(wait ? 9*60*1000 : 4*60*1000);
@@ -8635,10 +8837,27 @@ function driveWithLock(wait, fn){
         driveActiveRequests=[];
         driveLockHeld=false; driveLockLost=false; driveLockDeadlineMs=0; throw e;
       });
-    }).catch(function(err){
+    });
+  if(wait && !window.AbortController){
+    /* senza AbortController l'attesa non si può abortire, ma la
+       scadenza vale lo stesso: dopo tre minuti si rinuncia con
+       avviso e, se il lucchetto arriva dopo, non si parte */
+    lockRequest=Promise.race([
+      lockRequest,
+      new Promise(function(resolve,reject){
+        lockTimer=setTimeout(function(){
+          if(started) return;
+          lockWaitTimedOut=true;
+          reject(driveTimeoutError());
+        }, 180000);
+      })
+    ]);
+  }
+  return lockRequest.catch(function(err){
       if(lockTimer){ clearTimeout(lockTimer); lockTimer=null; }
       if(started) throw err;
-      if(wait && err && err.name==="AbortError") throw driveTimeoutError();
+      if(lockWaitTimedOut || (wait && err && err.name==="AbortError"))
+        throw driveTimeoutError();
       /* lucchetto del browser non disponibile qui: si usa quello
          di riserva, mai salvare senza lucchetto tra due schede */
       return driveWithLocalLock(wait, fn);
@@ -9399,6 +9618,18 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
     return gen===driveGen &&
       activeProfile() && activeProfile().id===profileId;
   };
+  /* bozza mail cambiata in un'altra scheda (o mail già cambiata e
+     autorizzata lì) mentre il controllo guarda la copia della mail
+     precedente: quella copia non si importa in automatico e non si
+     propone con la conferma. Resta l'avviso sotto il tasto e il
+     ripristino a mano per la mail che si vuole davvero */
+  var checkEmail=String(s.email||"");
+  var emailDraftBlocksImport=function(){
+    var cur=driveStateFor(profileId);
+    return driveNormEmail(cur.email)!==driveNormEmail(checkEmail) ||
+      !!(cur.emailDraft &&
+         driveNormEmail(cur.emailDraft)!==driveNormEmail(checkEmail));
+  };
   driveActiveProfileId=profileId;
   return driveAccessToken(s, false, true).then(function(token){
     return driveFindRestoreCandidates(token).then(function(candidates){
@@ -9531,6 +9762,12 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
            altrimenti si chiede prima, così la copia di un'altra persona
            sullo stesso Drive non entra in silenzio su un nome vuoto e
            un giorno cancellato qui non ricompare da solo */
+        if(emailDraftBlocksImport()){
+          saveDriveState({fileId:String(candidate.id||""),
+            conflictModified:String(candidate.modifiedTime||"")});
+          renderDrive();
+          return;
+        }
         if(!localCsv && matrOk &&
            ((curOperator && parsed.meta.operatore) ||
             String(candidate.id||"")===String(st2.fileId||"")) &&
@@ -9581,6 +9818,13 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
               toast("Dati cambiati mentre decidevi: ricontrollo la copia su Drive");
               lastDriveCheckByProfile[profileId]=0;
               driveCheckRetrySoon(1000);
+              return;
+            }
+            if(emailDraftBlocksImport()){
+              saveDriveState({fileId:String(candidate.id||""),
+                conflictModified:String(candidate.modifiedTime||"")});
+              renderDrive();
+              toast("Mail Google cambiata in un'altra scheda: copia della mail precedente non importata. Controlla la mail e tocca Ripristina se è quella giusta.");
               return;
             }
             pendingDriveRestore={fileId:String(candidate.id||""),
