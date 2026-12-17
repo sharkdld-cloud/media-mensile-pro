@@ -6122,7 +6122,21 @@ function driveOldFileNames(){
      controllata dentro prima di assorbirla, mai persa */
   var zeroName=/^\d+$/.test(matrNorm)
     ? "Media_Mensile_Pro_2027_"+words+"_MATR_0"+matrNorm+"_copia_Drive.csv" : "";
-  [driveLegacyFileName(), driveOldMatrFileName(), zeroName].forEach(function(n){
+  /* copia vecchia col nome nell'ordine in cui era stato scritto,
+     prima dell'ordine alfabetico delle parole: senza matricola,
+     con matricola, con matricola senza segni e con lo zero
+     davanti. Viene ritrovata e controllata dentro come le altre,
+     poi aggiornata e rinominata col nome attuale invece di
+     crearne una terza accanto alle vecchie */
+  var unsorted=safeExportName();
+  var stripped=String(curMatricola||"").toUpperCase().replace(/[^A-Z0-9]+/g,"");
+  [driveLegacyFileName(), driveOldMatrFileName(), zeroName,
+   "Media_Mensile_Pro_2027_"+unsorted+"_copia_Drive.csv",
+   matrNorm ? "Media_Mensile_Pro_2027_"+unsorted+"_MATR_"+matrNorm+"_copia_Drive.csv" : "",
+   stripped ? "Media_Mensile_Pro_2027_"+unsorted+"_MATR_"+stripped+"_copia_Drive.csv" : "",
+   /^\d+$/.test(matrNorm)
+     ? "Media_Mensile_Pro_2027_"+unsorted+"_MATR_0"+matrNorm+"_copia_Drive.csv" : ""
+  ].forEach(function(n){
     if(n && n!==driveFileName() && !seen[n]){ seen[n]=1; out.push(n); }
   });
   return out;
@@ -6147,9 +6161,44 @@ function driveOldZeroMatrName(name){
     .replace(/_copia_Drive\.csv$/,"");
   return m[1]===words && matrKey(m[2])===curKey;
 }
+/* Parole del nome e matricola scritti nel nome di una copia:
+   le parole si confrontano senza ordine, così una copia vecchia
+   col nome scritto in un altro ordine resta riconoscibile */
+function driveFileNameParts(name){
+  var m=/^Media_Mensile_Pro_2027_(.+)_copia_Drive\.csv$/
+    .exec(String(name||""));
+  if(!m) return null;
+  var middle=m[1], token="";
+  var mm=/_MATR_([A-Z0-9-]+)$/.exec(middle);
+  if(mm){ token=mm[1]; middle=middle.slice(0, mm.index); }
+  return {words:driveNameWords(middle.replace(/_/g," ")), token:token};
+}
 function driveIsOldFileName(name){
   if(driveOldFileNames().indexOf(name)>=0) return true;
   if(driveOldZeroMatrName(name)) return true;
+  /* stessa persona con le parole del nome in un altro ordine nel
+     nome del file (scritto in un altro ordine sull'altro
+     apparecchio, o prima dell'ordine alfabetico): è una copia
+     vecchia da ritrovare, controllare dentro e rinominare, non
+     una copia da lasciare accanto a una nuova. Con matricola nel
+     nome vale solo se è la stessa matricola (anche senza segni
+     o con zeri davanti): quella di un omonimo non si tocca */
+  if(curOperator && name!==driveFileName()){
+    var parts=driveFileNameParts(name);
+    if(parts && parts.words &&
+       parts.words===driveNameWords(curOperator)){
+      if(!parts.token) return true;
+      if(curMatricola){
+        var stripped=String(curMatricola||"").toUpperCase()
+          .replace(/[^A-Z0-9]+/g,"");
+        if(parts.token===driveMatrFileKey(curMatricola) ||
+           parts.token===stripped ||
+           (/^\d+$/.test(parts.token) &&
+            matrKey(parts.token)===matrKey(curMatricola)))
+          return true;
+      }
+    }
+  }
   /* apparecchio nuovo con la sola matricola scritta: il nome nel
      file vecchio non si può ancora confrontare, quindi la copia
      con zeri equivalenti si scarica e si controlla dentro prima
@@ -7083,6 +7132,54 @@ function driveFindOldZeroMatrFiles(token){
     }).then(function(data){
       ((data && data.files) || []).forEach(function(f){
         if(f && f.id && !seenIds[f.id] && driveOldZeroMatrName(f.name)){
+          seenIds[f.id]=1; all.push(f);
+        }
+      });
+      if(data && data.nextPageToken && pagesLeft>1)
+        return page(data.nextPageToken, pagesLeft-1);
+      if(data && data.nextPageToken) throw new Error("drive_search_truncated");
+      all.sort(function(a,b){
+        return String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||""));
+      });
+      return all;
+    });
+  };
+  return page("", 50);
+}
+/* Tutte le copie vecchie con le parole del nome in un altro
+   ordine: la ricerca per nome esatto non può indovinare l'ordine
+   scritto sull'altro apparecchio, quindi si cercano le copie che
+   contengono le parole del nome e si tengono solo quelle di
+   questa persona (driveIsOldFileName). Prima di assorbirle si
+   guarda sempre nome e matricola dentro il file, come le altre
+   vecchie: un omonimo non si tocca. */
+function driveFindOldNameVariantFiles(token){
+  if(!curOperator || safeExportName()==="SENZA_NOME")
+    return Promise.resolve([]);
+  var seenWord={}, words=[];
+  safeExportName().split("_").forEach(function(w){
+    if(w && !seenWord[w]){ seenWord[w]=1; words.push(w); }
+  });
+  if(!words.length) return Promise.resolve([]);
+  var q=words.map(function(w){
+      return "name contains '"+w.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
+    }).join(" and ")+
+    " and name contains '_copia_Drive.csv' and trashed = false and "+
+    "mimeType != 'application/vnd.google-apps.folder'";
+  var exactOld=driveOldFileNames();
+  var all=[], seenIds={};
+  var page=function(pageToken, pagesLeft){
+    var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
+      "&fields="+encodeURIComponent("nextPageToken,files(id,name,modifiedTime,trashed,headRevisionId)")+
+      "&orderBy="+encodeURIComponent("modifiedTime desc")+"&pageSize=100&spaces=drive"+
+      (pageToken ? "&pageToken="+encodeURIComponent(pageToken) : "");
+    return driveFetch(url,{headers:{Authorization:"Bearer "+token}}).then(function(r){ noteServerTime(r);
+      if(!r.ok) return driveHttpError(r, "drive_search_").then(function(errS){ throw errS; });
+      return r.json();
+    }).then(function(data){
+      ((data && data.files) || []).forEach(function(f){
+        if(f && f.id && !seenIds[f.id] && f.name!==driveFileName() &&
+           exactOld.indexOf(f.name)<0 && driveIsOldFileName(f.name)){
           seenIds[f.id]=1; all.push(f);
         }
       });
@@ -8763,27 +8860,38 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
       var oldNames=driveOldFileNames().filter(function(n){
         return n!==name && n!==target.name;
       });
+      var pushExtraFile=function(f){
+        if(String(f.id||"")!==String(target.id||"") &&
+           !extraFiles.some(function(x){
+             return String(x.id||"")===String(f.id||"") ||
+               (x.duplicates||[]).some(function(d){
+                 return String(d.id||"")===String(f.id||"");
+               });
+           })) extraFiles.push(f);
+      };
       var nextOld=function(i){
         if(i>=oldNames.length){
-          /* anche due o più zeri davanti alla matricola: entrano
-             tra gli extra e vengono controllate dentro, unite e
-             poi cestinate solo se invariati, senza perderle */
+          /* anche due o più zeri davanti alla matricola e le
+             parole del nome in un altro ordine: entrano tra gli
+             extra e vengono controllate dentro, unite e poi
+             cestinate solo se invariati, senza perderle */
           return driveFindOldZeroMatrFiles(token).then(function(files){
-            files.forEach(function(f){
-              if(String(f.id||"")!==String(target.id||"") &&
-                 !extraFiles.some(function(x){
-                   return String(x.id||"")===String(f.id||"") ||
-                     (x.duplicates||[]).some(function(d){
-                       return String(d.id||"")===String(f.id||"");
-                     });
-                 })) extraFiles.push(f);
-            });
+            files.forEach(pushExtraFile);
           }, function(errZero){
             if(driveMustRethrow(errZero)) throw errZero;
             markBadExtra({id:"", name:driveLegacyFileName()
               .replace(/_copia_Drive\.csv$/,
                 "_MATR_0"+driveMatrFileKey(curMatricola)+"_copia_Drive.csv"),
               modifiedTime:""});
+          }).then(function(){
+            return driveFindOldNameVariantFiles(token).then(function(files){
+              files.forEach(pushExtraFile);
+            }, function(errVar){
+              if(driveMustRethrow(errVar)) throw errVar;
+              markBadExtra({id:"",
+                name:"Media_Mensile_Pro_2027_"+safeExportName()+"_copia_Drive.csv",
+                modifiedTime:""});
+            });
           });
         }
         return driveFindExisting(token, oldNames[i]).then(function(oldFile){
@@ -9010,12 +9118,21 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
        quando è stato salvato l'ultima volta: anche lui va protetto.
        Se non c'è più (o non è più accessibile, 403 come 404) si
        crea un file nuovo. */
+    var pushOldCandidate=function(f){
+      if(!oldCandidatesUp.some(function(c){
+        return c.file && String(c.file.id||"")===String(f.id||"");
+      })) oldCandidatesUp.push({name:f.name, file:f});
+    };
     return driveFindOldZeroMatrFiles(token).then(function(files){
-      files.forEach(function(f){
-        if(!oldCandidatesUp.some(function(c){
-          return c.file && String(c.file.id||"")===String(f.id||"");
-        })) oldCandidatesUp.push({name:f.name, file:f});
-      });
+      files.forEach(pushOldCandidate);
+      /* anche le copie vecchie con le parole del nome in un altro
+         ordine: apparecchio nuovo senza file ricordato le ritrova,
+         le controlla dentro e adotta la più recente unita a
+         eventuali doppioni, rinominandola col nome attuale invece
+         di creare una terza copia accanto alle vecchie */
+      return driveFindOldNameVariantFiles(token);
+    }).then(function(files){
+      files.forEach(pushOldCandidate);
       return tryOldName(0);
     });
   }).then(function(foundTarget){
