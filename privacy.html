@@ -43,8 +43,14 @@
   var link=document.getElementById("backLink");
   if(!link) return;
   function backHref(){
-    return /(^|\/)assets\/privacy(\.html)?\/?$/.test(window.location.pathname)
-      ? "../" : "./";
+    /* con la barra finale il browser tratta privacy come una
+       cartella: serve un livello in più, altrimenti il ritorno
+       finisce in assets/ o sulla privacy stessa */
+    var path=window.location.pathname;
+    var trailing=/\/$/.test(path);
+    if(/(^|\/)assets\/privacy(\.html)?\/?$/.test(path))
+      return trailing ? "../../" : "../";
+    return trailing ? "../" : "./";
   }
   link.href=backHref();
   link.addEventListener("click",function(){ link.href=backHref(); });

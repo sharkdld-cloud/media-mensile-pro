@@ -9,8 +9,11 @@
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.svg" />
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.svg" />
+<!-- Niente type dichiarato sulle icone: in bozza sono PNG, nel
+     pacchetto pubblicato sono SVG con lo stesso nome; un type
+     fisso sarebbe sbagliato in uno dei due pacchetti. -->
+<link rel="icon" sizes="192x192" href="assets/icon-192.svg" />
+<link rel="icon" sizes="512x512" href="assets/icon-512.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.svg" />
 <meta name="theme-color" content="#0e5e43" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1007,6 +1010,29 @@ var dataVersion = 0;
    Non è una dichiarazione di prodotto finale al 100%: restano
    fuori dal codice prova reale telefono+PC+account tester,
    ETag Drive reale, decisioni di Domenico sulle tabelle e
+   istruzioni PDF finali. Ricontrollo successivo, tutti i residui
+   insieme senza spostare consolidato: controllo automatico Drive
+   con mail cambiata in un'altra scheda ferma prima di ogni copia
+   automatica con permesso fotografato e prima di ogni scrittura
+   di stato del controllo (il permesso fotografato viene riverificato
+   contro la mail corrente prima di scrivere); permesso Google senza
+   la voce Drive riconosciuto dal permesso davvero concesso, con
+   avviso chiaro, nuova richiesta completa al prossimo tentativo a
+   mano e niente riprove automatiche a vuoto; permesso completato
+   tardi non segna niente su altra persona, altra mail o altra
+   operazione; icone senza type dichiarato, coerenti PNG in bozza e
+   SVG nel pubblicato, manifest maskable invariato; matricola con
+   zero davanti uguale senza zero in nome simile, Importa, identità
+   e nome file Drive, copie vecchie ritrovate, 12-3 sempre diversa
+   da 123; commento lucchetto di riserva circa quattro minuti;
+   privacy con barra finale torna davvero all'app da entrambe le
+   copie; copia rinominata o cambiata durante il download del
+   ripristino, o persona rinominata nel frattempo: blocco pulito
+   con avviso, niente importazione in silenzio. Barra, conti, 644
+   pesi, PIN unico, Eccedenza, Fatto, fa saldo, cancellazioni e
+   primo Azzera invariati. Non è una dichiarazione di prodotto
+   finale al 100%: restano prova reale telefono+PC+account tester,
+   icone iPhone sul pubblicato, decisioni sulle tabelle e
    istruzioni PDF finali. */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
 function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
@@ -3172,7 +3198,7 @@ function autosaveOperatorFromFields(){
     opDraftClear(ap.id); updateOpDraftHint(); return;
   }
   var unchanged = normPersonName(name)===normPersonName(ap.name) &&
-                  normPersonName(matricola)===normPersonName(ap.matricola);
+                  matrKey(matricola)===matrKey(ap.matricola);
   if(!unchanged && similarExistingProfile(name, matricola, ap.id)){
     opDraftSave(ap.id, nameEl.value, matrEl.value);
     updateOpDraftHint();
@@ -3206,7 +3232,7 @@ function saveOperatorFromFields(){
   /* stesso nome e stessa matricola di adesso: si salva e basta,
      nessun avviso per la persona già attiva */
   var unchanged = normPersonName(name)===normPersonName(ap.name) &&
-                  normPersonName(matricola)===normPersonName(ap.matricola);
+                  matrKey(matricola)===matrKey(ap.matricola);
   var similar = unchanged ? null : similarExistingProfile(name, matricola, ap.id);
   if(!similar){ hideOpSimilarConfirm(); doSaveOperator(name, matricola); return; }
   pendingSimilarSave={name:name, matricola:matricola, profileId:similar.id, fromProfileId:ap.id};
@@ -5962,7 +5988,10 @@ function exportFileName(now){
    12-002D-3), così nessuna matricola diversa produce lo stesso
    nome. Spazi e maiuscole non contano, come nel confronto. */
 function driveMatrFileKey(v){
-  var raw=String(v||"").toUpperCase().replace(/\s+/g,"");
+  /* matricola solo numeri: lo zero davanti non fa un'altra copia
+     (0123 e 123 stesso file); con segni o lettere resta com'è,
+     così 12-3 non diventa mai 123 */
+  var raw=matrKey(v);
   var out="";
   for(var i=0;i<raw.length;i++){
     var ch=raw.charAt(i);
@@ -6005,8 +6034,16 @@ function driveOldMatrFileName(){
    con matricola senza segni, solo se diversi dal nome attuale */
 function driveOldFileNames(){
   var out=[], seen={};
-  [driveLegacyFileName(), driveOldMatrFileName()].forEach(function(n){
-    if(n!==driveFileName() && !seen[n]){ seen[n]=1; out.push(n); }
+  var words=driveLegacyFileName().replace(/^Media_Mensile_Pro_2027_/,"")
+    .replace(/_copia_Drive\.csv$/,"");
+  var matrNorm=driveMatrFileKey(curMatricola);
+  /* copia vecchia con lo zero davanti nel nome (MATR_0123) mentre
+     qui la matricola è scritta senza zero: ritrovata lo stesso e
+     controllata dentro prima di assorbirla, mai persa */
+  var zeroName=/^\d+$/.test(matrNorm)
+    ? "Media_Mensile_Pro_2027_"+words+"_MATR_0"+matrNorm+"_copia_Drive.csv" : "";
+  [driveLegacyFileName(), driveOldMatrFileName(), zeroName].forEach(function(n){
+    if(n && n!==driveFileName() && !seen[n]){ seen[n]=1; out.push(n); }
   });
   return out;
 }
@@ -6190,6 +6227,9 @@ function driveStateFor(profileId){
        ridare il permesso una volta, a mano, altrimenti il controllo
        in silenzio fallisce e la copia automatica sembra ferma */
     scopeOk: !!s.scopeOk,
+    /* permesso Google dato senza la voce Drive: automatico fermo
+       con avviso chiaro finché a mano non viene ridato completo */
+    scopeMissing: !!s.scopeMissing,
     /* ultimo motivo per cui la copia automatica non è riuscita e
        non riprova da sola (account diverso o mail non verificata):
        resta scritto sotto il tasto, non sparisce in silenzio */
@@ -6233,6 +6273,24 @@ function driveNormEmail(v){
   }
   return e;
 }
+/* La mail di un'operazione è ancora quella di questa persona?
+   Vale anche la bozza uguale a quella dell'operazione (mail nuova
+   scritta nel campo e in attesa di permesso): se in un'altra scheda
+   la mail collegata o la bozza sono cambiate, lo stato della mail
+   nuova non deve ricevere file, date o errori della vecchia. */
+function driveMailMatchesState(profileId, email){
+  if(!profileId || !email) return false;
+  var cur=driveStateFor(profileId);
+  return driveNormEmail(cur.email)===driveNormEmail(email) ||
+    !!(cur.emailDraft &&
+       driveNormEmail(cur.emailDraft)===driveNormEmail(email));
+}
+var DRIVE_SCOPE_MSG="Permesso Drive non dato: nella finestra Google lascia attiva la voce di Drive per questa app, poi tocca «Salva copia su Drive ora» e ridai il permesso completo.";
+function driveScopeMissingError(){
+  var err=new Error("drive_scope_missing");
+  err.driveScopeMissing=true;
+  return err;
+}
 /* Stato da usare per una mail scritta nel campo: se è diversa da
    quella collegata, file e date della vecchia mail non devono
    decidere sulla nuova. Niente viene ancora azzerato sul telefono:
@@ -6248,7 +6306,7 @@ function driveStateForEmail(email, base){
   }
   return {email:String(email||"").trim(), emailDraft:"", freq:base.freq,
     last:"", fileId:"", seenModified:"", conflictModified:"",
-    declinedModified:"", noMatrOkEmail:"", scopeOk:false, autoError:"",
+    declinedModified:"", noMatrOkEmail:"", scopeOk:false, scopeMissing:false, autoError:"",
     connected:false};
 }
 function commitDriveEmail(profileId, email){
@@ -6581,6 +6639,7 @@ function driveAccessToken(s, interactive, silentNone){
          si riprova qui: valgono le strade già previste */
       if(!err || err.status || err.driveTimeout || err.driveLockLost ||
          err.driveAccountMismatch || err.driveAccountUnverified ||
+         err.driveScopeMissing ||
          driveLockLost ||
          (driveLockDeadlineMs && Date.now()>=driveLockDeadlineMs))
         throw err;
@@ -6599,6 +6658,20 @@ function driveAccessToken(s, interactive, silentNone){
   ]);
 }
 function driveAccessTokenInner(s, interactive, silentNone){
+  /* fotografia dell'operazione che chiede il permesso: persona,
+     mail, generazione e scadenza del lucchetto. Un completamento
+     tardivo non segna il permesso su un'altra persona, un'altra
+     mail o un'operazione partita dopo. */
+  var tokenProfileId=driveActiveProfileId;
+  var tokenEmail=String(s.email||"");
+  var tokenGen=driveGen;
+  var tokenDeadline=driveLockDeadlineMs;
+  var tokenStillMine=function(){
+    return tokenProfileId && driveActiveProfileId===tokenProfileId &&
+      driveGen===tokenGen &&
+      (!tokenDeadline || driveLockDeadlineMs===tokenDeadline) &&
+      (!tokenEmail || driveMailMatchesState(tokenProfileId, tokenEmail));
+  };
   return loadGoogleIdentity().then(function(){
     return new Promise(function(resolve,reject){
       var settled=false;
@@ -6615,7 +6688,23 @@ function driveAccessTokenInner(s, interactive, silentNone){
         scope: DRIVE_SCOPE,
         hint: s.email || undefined,
         callback: function(resp){
-          if(resp && resp.access_token) done(resolve, resp.access_token);
+          if(resp && resp.access_token){
+            /* permesso davvero concesso: senza la voce Drive il
+               token non può toccare le copie e ogni chiamata
+               risponderebbe con un rifiuto generico. Ci si ferma
+               subito, col motivo chiaro e il prossimo tentativo a
+               mano che richiede il permesso completo. */
+            var granted=String(resp.scope||"").split(/\s+/);
+            if(granted.indexOf("https://www.googleapis.com/auth/drive.file")<0){
+              if(tokenStillMine() &&
+                 !(tokenDeadline && Date.now()>=tokenDeadline) && !driveLockLost)
+                saveDriveStateFor(tokenProfileId,{scopeOk:false,
+                  scopeMissing:true, autoError:DRIVE_SCOPE_MSG});
+              done(reject, driveScopeMissingError());
+              return;
+            }
+            done(resolve, resp.access_token);
+          }
           else done(reject, new Error((resp && resp.error) || "no_token"));
         },
         error_callback: function(err){ done(reject, new Error((err && err.type) || "oauth")); }
@@ -6663,9 +6752,15 @@ function driveAccessTokenInner(s, interactive, silentNone){
          essere di un'altra scheda, quindi da qui non si segna il
          permesso come a posto fuori dal lucchetto */
       if(driveLockLost ||
+         (tokenDeadline && Date.now()>=tokenDeadline) ||
          (driveLockDeadlineMs && Date.now()>=driveLockDeadlineMs))
         throw driveLockLost ? driveLockLostError() : driveTimeoutError();
-      if(driveActiveProfileId) saveDriveStateFor(driveActiveProfileId,{scopeOk:true, autoError:""});
+      if(!tokenStillMine()){
+        var errStale=new Error("drive_stale_mail");
+        errStale.driveStale="mail";
+        throw errStale;
+      }
+      saveDriveStateFor(tokenProfileId,{scopeOk:true, scopeMissing:false, autoError:""});
       return token;
     });
   });
@@ -6828,6 +6923,24 @@ function driveFindRestoreCandidates(token){
    dire in chiaro quando la propria non c'è. */
 function drivePickRestore(token, candidates){
   var firstOther=null, firstEmpty=null, downloaded=0;
+  /* copia rinominata, cestinata o salvata di nuovo mentre si
+     scaricava: quello scaricato non è più la copia fotografata
+     nella ricerca, quindi non si importa in silenzio; chi chiama
+     si ferma con avviso pulito e riprova da capo */
+  var verifyOwn=function(result){
+    if(!result || !result.candidate) return result;
+    return driveGetFile(token, result.candidate.id).then(function(now){
+      if(!now || now.trashed ||
+         String(now.name||"")!==String(result.candidate.name||"") ||
+         String(now.modifiedTime||"")!==String(result.candidate.modifiedTime||""))
+        result.renamedDuringDownload=true;
+      return result;
+    }, function(errVer){
+      if(driveMustRethrow(errVer)) throw errVer;
+      result.renamedDuringDownload=true;
+      return result;
+    });
+  };
   var rememberedId=driveState().fileId;
   /* la propria copia (nome esatto o file ricordato) si guarda per
      prima: copie altrui più recenti non la nascondono */
@@ -6878,7 +6991,7 @@ function drivePickRestore(token, candidates){
         .exec(String(dups[n].name||""));
       if(curMatricola && dupMatrInName &&
          dupMatrInName[1]!==driveMatrFileKey(curMatricola) &&
-         dups[n].name!==driveOldMatrFileName() &&
+         driveOldFileNames().indexOf(dups[n].name)<0 &&
          String(dups[n].id||"")!==String(rememberedId||""))
         return next(n+1);
       return driveDownloadCsv(token, dups[n].id).then(function(dcsv){
@@ -6946,7 +7059,7 @@ function drivePickRestore(token, candidates){
       .exec(String(cand.name||""));
     if(curMatricola && matrInName &&
        matrInName[1]!==driveMatrFileKey(curMatricola) &&
-       cand.name!==driveOldMatrFileName() &&
+       driveOldFileNames().indexOf(cand.name)<0 &&
        String(cand.id||"")!==rememberedId){
       if(!firstOther) firstOther={candidate:cand,
         name:String(cand.name||"").replace(/^Media_Mensile_Pro_2027_/,"")
@@ -6978,8 +7091,8 @@ function drivePickRestore(token, candidates){
          silenzio. Le copie di altre persone invece si saltano. */
       if(!parsed || parsed.bad){
         if(ownish && (metaName || cand.name===driveFileName()))
-          return {candidate:cand, csv:csv, parsed:parsed, bad:true,
-            other:firstOther, empty:firstEmpty};
+          return verifyOwn({candidate:cand, csv:csv, parsed:parsed, bad:true,
+            other:firstOther, empty:firstEmpty});
         if(!firstOther) firstOther={candidate:cand, name:metaName};
         return step(i+1);
       }
@@ -6987,8 +7100,8 @@ function drivePickRestore(token, candidates){
          ha cancellato tutti i giorni sull'altro apparecchio */
       if(!Object.keys(parsed.days).length && !Object.keys(parsed.deleted||{}).length){
         if(ownish && (metaName || cand.name===driveFileName()))
-          return {candidate:cand, csv:csv, parsed:parsed, emptyCopy:true,
-            other:firstOther, empty:firstEmpty};
+          return verifyOwn({candidate:cand, csv:csv, parsed:parsed, emptyCopy:true,
+            other:firstOther, empty:firstEmpty});
         if(!firstEmpty) firstEmpty=cand;
         return step(i+1);
       }
@@ -7000,7 +7113,7 @@ function drivePickRestore(token, candidates){
         if(!firstOther) firstOther={candidate:cand, name:metaName};
         return step(i+1);
       }
-      return finishOwn(cand, csv, parsed, i);
+      return Promise.resolve(finishOwn(cand, csv, parsed, i)).then(verifyOwn);
     }, function(err){
       if(driveMustRethrow(err)) throw err;
       /* file ricordato non più accessibile (403 come 404): si
@@ -7042,7 +7155,12 @@ function drivePickRestore(token, candidates){
    due matricole diverse anche se nel nome del file Drive finiscono
    uguali. Spazi e maiuscole invece non contano. */
 function matrKey(v){
-  return String(v||"").toUpperCase().replace(/\s+/g,"").trim();
+  var k=String(v||"").toUpperCase().replace(/\s+/g,"").trim();
+  /* solo numeri: 0123 e 123 sono la stessa matricola ovunque
+     (nome simile, Importa, identità e copie Drive). Con segni o
+     lettere niente scorciatoie: 12-3 resta diversa da 123. */
+  if(/^\d+$/.test(k)) k=k.replace(/^0+(?=\d)/,"");
+  return k;
 }
 function driveNameWords(v){
   var s=String(v||"");
@@ -7666,6 +7784,7 @@ function driveDownloadCsv(token, fileId){
   });
 }
 var driveActiveProfileId="";
+var driveActiveEmail="";
 function driveConflictError(target){
   var err=new Error("drive_conflict");
   err.driveConflict=true;
@@ -7825,6 +7944,10 @@ function askDriveIdentity(target, problem){
 }
 function rememberDriveConflict(target){
   if(!driveActiveProfileId) return;
+  /* mail cambiata in un'altra scheda: il conflitto della mail
+     vecchia non si segna sullo stato della mail nuova */
+  if(driveActiveEmail &&
+     !driveMailMatchesState(driveActiveProfileId, driveActiveEmail)) return;
   saveDriveStateFor(driveActiveProfileId,{fileId:String(target.id||""),
     conflictModified:String(target.modifiedTime||"")});
   if(activeProfile() && activeProfile().id===driveActiveProfileId) renderDrive();
@@ -8089,7 +8212,7 @@ function driveSnapshotStale(snap){
      adottata dall'unione con la copia, o il profilo completato */
   if(snap.operator!==undefined &&
      ((snap.operator && String(curOperator||"")!==snap.operator) ||
-      (snap.matricola && String(curMatricola||"")!==snap.matricola)))
+      (snap.matricola && matrKey(curMatricola)!==matrKey(snap.matricola))))
     return "persona";
   var norm=function(v){ return String(v||"").trim().toLowerCase(); };
   var ds=driveState();
@@ -8797,7 +8920,7 @@ function driveWithLocalLock(wait, fn){
       }, function(e){ release(); throw e; });
   };
   /* a mano si aspetta l'altra scheda, ma non per sempre: dopo
-     circa tre minuti si rinuncia e resta l'avviso, niente doppioni.
+     circa quattro minuti si rinuncia e resta l'avviso, niente doppioni.
      Il lucchetto vale 60 secondi con rinnovo ogni secondo: una scheda
      sospesa dal telefono per meno di un minuto non lo perde */
   return attempt(wait ? 260 : 0).then(function(v){
@@ -8864,7 +8987,7 @@ function driveWithLock(wait, fn){
     });
 }
 var driveSaveQueued=false;
-function saveToDrive(interactive, presetToken, silentToken, quiet, touchSnap){
+function saveToDrive(interactive, presetToken, silentToken, quiet, touchSnap, presetInfo){
   if(interactive && driveSaveQueued) return Promise.resolve(false);
   if(interactive) driveSaveQueued=true;
   /* fotografia al tocco: persona e mail di quando si è toccato il
@@ -8885,7 +9008,7 @@ function saveToDrive(interactive, presetToken, silentToken, quiet, touchSnap){
       btn.textContent="In attesa dell'altra scheda…";
   }, 3000) : null;
   return driveWithLock(!!interactive, function(){
-    return saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSnap);
+    return saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSnap, presetInfo);
   }).then(function(v){
             if(waitTimer) clearTimeout(waitTimer);
             if(interactive){ driveSaveQueued=false; setDriveBusy(false); renderDrive(); }
@@ -8897,7 +9020,7 @@ function saveToDrive(interactive, presetToken, silentToken, quiet, touchSnap){
             throw e;
           });
 }
-function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSnap){
+function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSnap, presetInfo){
   if(driveBusy) return Promise.resolve(false);
   /* persona cambiata mentre si aspettava il lucchetto: il salvataggio
      toccato per l'altra persona non parte su questa */
@@ -8905,7 +9028,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
      (!activeProfile() || activeProfile().id!==touchSnap.profileId ||
       (touchSnap.operator!==undefined &&
        ((touchSnap.operator && String(curOperator||"")!==touchSnap.operator) ||
-        (touchSnap.matricola && String(curMatricola||"")!==touchSnap.matricola))))){
+        (touchSnap.matricola && matrKey(curMatricola)!==matrKey(touchSnap.matricola)))))){
     if(interactive) toast("Persona cambiata mentre aspettavi: copia non salvata. Tocca di nuovo Salva per questa persona.");
     return Promise.resolve(false);
   }
@@ -8948,6 +9071,20 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
     return Promise.resolve(false);
   }
   if(!interactive && !email) return Promise.resolve(false);
+  /* automatico con bozza mail diversa o permesso Drive mancante:
+     non si scrive sulla mail vecchia e non si riprova a vuoto;
+     resta l'avviso e il salvataggio a mano per la mail giusta */
+  if(!interactive && ((s.emailDraft &&
+       driveNormEmail(s.emailDraft)!==driveNormEmail(email)) ||
+      s.scopeMissing)) return Promise.resolve(false);
+  /* permesso fotografato dal controllo all'apertura: vale solo
+     per la persona e la mail fotografate allora. Se nel frattempo
+     in un'altra scheda la mail è cambiata, quel permesso non
+     scrive sulla mail vecchia segnando lo stato sulla nuova. */
+  if(presetToken && presetInfo &&
+     (!activeProfile() || presetInfo.profileId!==activeProfile().id ||
+      driveNormEmail(presetInfo.email)!==driveNormEmail(email)))
+    return Promise.resolve(false);
   /* nome vuoto: niente copia SENZA_NOME condivisa e difficile da
      ritrovare. Prima nome e cognome, poi la copia. */
   if(!String(curOperator||"").trim() || !driveNameWords(curOperator)){
@@ -9001,6 +9138,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
     saveDriveState({emailDraft:email});
   s=driveStateForEmail(email, s);
   driveActiveProfileId=profileId;
+  driveActiveEmail=email;
   driveGen++;
   setDriveBusy(true);
   var snap=driveSnapshot(email, interactive);
@@ -9097,7 +9235,42 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
       throw err;
     });
   };
-  return (presetToken ? Promise.resolve(presetToken)
+  /* permesso fotografato: prima di scrivere si riverifica che
+     l'account Google sia proprio la mail corrente, come per un
+     permesso nuovo; mai scrittura alla cieca con un token vecchio */
+  var presetVerified=function(token){
+    return driveFetch("https://openidconnect.googleapis.com/v1/userinfo",
+      {headers:{Authorization:"Bearer "+token}}).then(function(r){
+      noteServerTime(r);
+      if(!r.ok){
+        var errU=new Error("userinfo_"+r.status);
+        errU.driveUserinfoFailed=true; errU.status=r.status;
+        throw errU;
+      }
+      return r.json();
+    }).then(function(info){
+      var real=driveNormEmail(info && info.email);
+      var verified=!!info && (info.email_verified===true ||
+        info.email_verified==="true");
+      if(!verified){
+        var errV=new Error("drive_account_unverified");
+        errV.driveAccountUnverified=true;
+        errV.verifiedEmail=real;
+        errV.expectedEmail=driveNormEmail(email);
+        throw errV;
+      }
+      if(!real || real!==driveNormEmail(email) ||
+         !driveMailMatchesState(profileId, email)){
+        var errM=new Error("drive_account_mismatch");
+        errM.driveAccountMismatch=true;
+        errM.verifiedEmail=real;
+        errM.expectedEmail=driveNormEmail(email);
+        throw errM;
+      }
+      return token;
+    });
+  };
+  return (presetToken ? presetVerified(presetToken)
     : driveAccessToken(s, interactive, silentToken)).then(runSave).then(function(saved){
     setDriveBusy(false);
     if(saved && typeof driveAutoRetries!=="undefined"){
@@ -9114,7 +9287,19 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
   }).catch(function(err){
     setDriveBusy(false);
     renderDrive();
-    if(err && err.driveDupConflict){
+    /* errori automatici segnati solo se la mail è ancora quella
+       dell'operazione: lo stato della mail nuova resta pulito */
+    var markAutoError=function(msg){
+      if(!interactive && driveMailMatchesState(profileId, email))
+        saveDriveStateFor(profileId,{autoError:msg});
+    };
+    if(err && (err.driveScopeMissing || err.status===403)){
+      if(driveMailMatchesState(profileId, email))
+        saveDriveStateFor(profileId,{scopeOk:false, scopeMissing:true,
+          autoError:DRIVE_SCOPE_MSG});
+      if(interactive) toast(DRIVE_SCOPE_MSG);
+      renderDrive();
+    } else if(err && err.driveDupConflict){
       if(interactive) toast("Copia non salvata: su Drive ci sono copie doppie in conflitto (stesso giorno, nome, matricola o nota personale scritti in modo diverso) e non ho deciso in silenzio. Ripristina o conferma la sostituzione da un apparecchio con i giorni giusti.");
     } else if(err && err.driveConflict){
       /* copia più recente su Drive: non è un errore, è la protezione
@@ -9131,16 +9316,16 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
       if(interactive) toast("Copia non salvata: non riesco a controllare la versione su Drive, per non sovrascrivere l'altro apparecchio. Riprova tra poco.");
     } else if(err && err.driveAccountUnverified){
       if(interactive) toast("Account Google con mail non verificata: copia non salvata. Verifica la mail in Google o usa un altro account.");
-      else saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita: account Google con mail non verificata. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e controlla l'account scelto in Google."});
+      else markAutoError("Copia automatica non riuscita: account Google con mail non verificata. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e controlla l'account scelto in Google.");
     } else if(err && err.driveAccountMismatch){
       if(interactive) toast("Account Google diverso: hai scelto "+(err.verifiedEmail||"un altro account")+", ma nel campo c'è "+err.expectedEmail+". Copia non salvata.");
-      else saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita: in Google risulta un altro account. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e scegli la mail scritta qui."});
+      else markAutoError("Copia automatica non riuscita: in Google risulta un altro account. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e scegli la mail scritta qui.");
     } else if(err && (err.driveTimeout || err.driveLockLost)){
       if(interactive) toast("Copia non salvata: Google o la rete non hanno risposto in tempo. Riprova tra poco.");
-      else saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita: Google o la rete non hanno risposto in tempo. Riprova da sola; se resta così, tocca «Salva copia su Drive ora»."});
+      else markAutoError("Copia automatica non riuscita: Google o la rete non hanno risposto in tempo. Riprova da sola; se resta così, tocca «Salva copia su Drive ora».");
     } else if(interactive) toast("Copia su Drive non riuscita. Riprova.");
     else if(!(err && (err.driveConflict || err.driveStale)))
-      saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita (permesso Google o rete). Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e ridai il permesso."});
+      markAutoError("Copia automatica non riuscita (permesso Google o rete). Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e ridai il permesso.");
     renderDrive();
     return false;
   });
@@ -9176,7 +9361,7 @@ function scheduleAutoDriveRetry(profileId, delayMs){
     maybeAutoDrive();
   }, delayMs);
 }
-function maybeAutoDrive(presetToken){
+function maybeAutoDrive(presetToken, presetEmail, presetProfileId){
   /* torna la promessa del salvataggio: chi lo chiama dentro il
      lucchetto (controllo all'apertura) lo aspetta, così il
      lucchetto non si rilascia mentre la copia automatica scrive
@@ -9191,6 +9376,16 @@ function maybeAutoDrive(presetToken){
      Google è stato sistemato, la copia riparte senza doverla
      salvare a mano; se no, resta l'avviso scritto qui sotto. */
   if(!s.connected || !s.email || !driveDue(s, new Date(correctedNowMs()))) return Promise.resolve(false);
+  /* bozza mail diversa (cambiata in un'altra scheda e non ancora
+     autorizzata) o permesso Drive mancante: automatico fermo,
+     niente scrittura sulla mail vecchia e niente riprove a vuoto */
+  if((s.emailDraft && driveNormEmail(s.emailDraft)!==driveNormEmail(s.email)) ||
+     s.scopeMissing) return Promise.resolve(false);
+  /* permesso fotografato dal controllo: persona e mail devono
+     essere ancora quelle fotografate, altrimenti non si usa */
+  if(presetToken && (presetProfileId!==ap.id ||
+     driveNormEmail(presetEmail)!==driveNormEmail(s.email)))
+    return Promise.resolve(false);
   /* senza nome, o senza matricola e senza conferma già data, la
      copia automatica non può partire adesso: si riprova tra poco
      da sola, così quando nome e matricola sono a posto (o viene
@@ -9216,7 +9411,8 @@ function maybeAutoDrive(presetToken){
   var autoProfileId=ap.id;
   /* senza permesso già in mano si chiede in silenzio: all'apertura
      non deve aprirsi nessuna finestra Google da sola */
-  return saveToDrive(false, presetToken, !presetToken).then(function(saved){
+  return saveToDrive(false, presetToken, !presetToken, false, null,
+    presetToken ? {profileId:presetProfileId, email:presetEmail} : null).then(function(saved){
     if(saved){ driveAutoRetries[autoProfileId]=0; return; }
     /* fallita (rete, permesso in silenzio, altra scheda che sta
        salvando): riprove da sola finché l'app resta aperta, senza
@@ -9264,6 +9460,8 @@ function scheduleDriveSyncAfterDelete(tries){
     }
     var s=driveState();
     if(!s.connected || !s.email) return;
+    if((s.emailDraft && driveNormEmail(s.emailDraft)!==driveNormEmail(s.email)) ||
+       s.scopeMissing) return;
     if(buildExportCsv()===null) return;
     saveToDrive(false, null, true, true).then(function(saved){
       /* senza rete o permesso in silenzio non riuscito: qualche
@@ -9277,9 +9475,12 @@ function scheduleDriveSyncAfterDelete(tries){
 }
 /* Questa copia su Drive ora è conosciuta da questo apparecchio:
    niente più avviso e il prossimo salvataggio aggiorna lei. */
-function driveMarkKnown(candidate, profileId){
+function driveMarkKnown(candidate, profileId, expectedEmail){
   if(!activeProfile() || activeProfile().id!==profileId) return;
-  saveDriveState({fileId:String(candidate.id||""),
+  /* mail cambiata in un'altra scheda: la copia della mail vecchia
+     non si segna come conosciuta sullo stato della mail nuova */
+  if(expectedEmail && !driveMailMatchesState(profileId, expectedEmail)) return;
+  saveDriveStateFor(profileId,{fileId:String(candidate.id||""),
     seenModified:String(candidate.modifiedTime||""),
     conflictModified:"", declinedModified:"", connected:true});
   renderDrive();
@@ -9313,7 +9514,7 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
      (!activeProfile() || activeProfile().id!==touchSnap.profileId ||
       (touchSnap.operator!==undefined &&
        ((touchSnap.operator && String(curOperator||"")!==touchSnap.operator) ||
-        (touchSnap.matricola && String(curMatricola||"")!==touchSnap.matricola))))){
+        (touchSnap.matricola && matrKey(curMatricola)!==matrKey(touchSnap.matricola)))))){
     toast("Persona cambiata mentre aspettavi: ripristino non fatto. Tocca di nuovo Ripristina per questa persona.");
     return Promise.resolve(false);
   }
@@ -9349,6 +9550,7 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
     saveDriveState({emailDraft:email});
   s=driveStateForEmail(email, s);
   driveActiveProfileId=profileId;
+  driveActiveEmail=email;
   driveGen++;
   setDriveBusy(true, "restore");
   return driveAccessToken(s, true).then(function(token){
@@ -9363,6 +9565,19 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
         setDriveBusy(false);
         if(!activeProfile() || activeProfile().id!==profileId){
           toast("Persona cambiata: ripristino annullato");
+          return false;
+        }
+        /* persona rinominata mentre la copia si scaricava: il
+           ripristino toccato per il nome di prima non importa in
+           silenzio sul nome di adesso */
+        if(touchSnap && touchSnap.operator!==undefined &&
+           ((touchSnap.operator && String(curOperator||"")!==touchSnap.operator) ||
+            (touchSnap.matricola && matrKey(curMatricola)!==matrKey(touchSnap.matricola)))){
+          toast("Nome o matricola cambiati mentre scaricavo la copia: ripristino annullato. Tocca di nuovo Ripristina.");
+          return false;
+        }
+        if(pick.renamedDuringDownload){
+          toast("La copia su Drive è cambiata mentre la scaricavo: non ho importato niente. Tocca di nuovo Ripristina.");
           return false;
         }
         if(pick.truncated){
@@ -9399,7 +9614,7 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
         var candidate=pick.candidate, csv=pick.csv;
         if(!driveCsvDiffers(csv, buildExportCsv() || "",
              driveTimeMs(candidate.modifiedTime))){
-          driveMarkKnown(candidate, profileId);
+          driveMarkKnown(candidate, profileId, email);
           toast("Qui ci sono già tutti i giorni della copia Drive");
           return true;
         }
@@ -9422,7 +9637,7 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
              persona di adesso */
           if(!activeProfile() || activeProfile().id!==restoreSnap.profileId ||
              String(curOperator||"")!==restoreSnap.operator ||
-             String(curMatricola||"")!==restoreSnap.matricola){
+             matrKey(curMatricola)!==matrKey(restoreSnap.matricola)){
             toast("Persona cambiata mentre decidevi: ripristino annullato. Tocca di nuovo Ripristina.");
             return;
           }
@@ -9432,7 +9647,7 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
             return;
           }
           pendingDriveRestore={fileId:String(candidate.id||""),
-            modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId};
+            modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId, email:email};
           startImport(csv);
         };
         /* nome ancora vuoto qui: la copia più recente su questo Drive
@@ -9501,7 +9716,16 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
   }).catch(function(err){
     setDriveBusy(false);
     renderDrive();
-    if(err && err.driveAccountUnverified)
+    if(err && (err.driveScopeMissing || err.status===403)){
+      if(driveMailMatchesState(profileId, email))
+        saveDriveStateFor(profileId,{scopeOk:false, scopeMissing:true,
+          autoError:DRIVE_SCOPE_MSG});
+      toast(DRIVE_SCOPE_MSG);
+      renderDrive();
+    }
+    else if(err && err.driveStale)
+      toast("Persona o mail cambiata: ripristino non fatto. Tocca di nuovo Ripristina.");
+    else if(err && err.driveAccountUnverified)
       toast("Account Google con mail non verificata: ripristino non fatto. Verifica la mail in Google o usa un altro account.");
     else if(err && err.driveAccountMismatch)
       toast("Account Google diverso: hai scelto "+(err.verifiedEmail||"un altro account")+", ma nel campo c'è "+err.expectedEmail+". Ripristino non fatto.");
@@ -9585,6 +9809,9 @@ function driveCheckOnOpen(){
   var ap=activeProfile(); if(!ap) return;
   var s=driveState();
   if(!s.connected || !s.email) return;
+  /* permesso Drive mancante: controllo automatico fermo con
+     avviso già scritto, riparte dal salvataggio a mano */
+  if(s.scopeMissing) return;
   var cb=document.getElementById("confirmBox");
   if((cb && !cb.classList.contains("hidden")) || importConfirmOpen()){
     /* conferma già aperta: non disturbare, riprova tra poco */
@@ -9630,11 +9857,39 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
       !!(cur.emailDraft &&
          driveNormEmail(cur.emailDraft)!==driveNormEmail(checkEmail));
   };
+  var snapOperator=String(curOperator||"");
+  var snapMatricola=String(curMatricola||"");
+  var personRenamed=function(){
+    return (snapOperator && String(curOperator||"")!==snapOperator) ||
+      (snapMatricola && matrKey(curMatricola)!==matrKey(snapMatricola));
+  };
+  /* ogni ramo del controllo passa da qui: mail cambiata in
+     un'altra scheda ferma sia la copia automatica col permesso
+     fotografato sia ogni scrittura di stato del controllo, così
+     lo stato della mail nuova resta pulito. Se la mail nuova è
+     già autorizzata, il controllo riparte per lei tra un attimo. */
+  var safeAutoDrive=function(token){
+    if(!stillMine() || emailDraftBlocksImport() || personRenamed()){
+      renderDrive();
+      if(stillMine() &&
+         driveNormEmail(driveStateFor(profileId).email)!==driveNormEmail(checkEmail)){
+        lastDriveCheckByProfile[profileId]=0;
+        driveCheckRetrySoon(1000);
+      }
+      return null;
+    }
+    return maybeAutoDrive(token, checkEmail, profileId);
+  };
+  var saveCheckState=function(patch){
+    if(!stillMine() || emailDraftBlocksImport()) return;
+    saveDriveStateFor(profileId, patch);
+  };
   driveActiveProfileId=profileId;
+  driveActiveEmail=checkEmail;
   return driveAccessToken(s, false, true).then(function(token){
     return driveFindRestoreCandidates(token).then(function(candidates){
       if(!stillMine()) return null;
-      if(!candidates.length){ return maybeAutoDrive(token); }
+      if(!candidates.length){ return safeAutoDrive(token); }
       var st=driveState();
       /* copia col nome esatto, la più recente di tutte e già
          conosciuta: niente da scaricare, si passa alla copia
@@ -9657,28 +9912,37 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
          !st.conflictModified && !st.declinedModified &&
          (!Object.keys(delNow).length || hasPendingDelete)){
         if(st.fileId!==String(exact.id||"") || st.conflictModified || st.declinedModified)
-          driveMarkKnown(exact, profileId);
+          driveMarkKnown(exact, profileId, checkEmail);
         /* cancellazioni fatte qui dopo l'ultimo salvataggio: la copia
            si aggiorna subito, senza aspettare la scadenza scelta.
            Prima di scrivere, il controllo solito scarica la copia e
            ferma tutto se un giorno è stato rimesso sull'altro
            apparecchio dopo la cancellazione. */
-        if(hasPendingDelete){ scheduleDriveSyncAfterDelete(); return null; }
-        return maybeAutoDrive(token);
+        if(hasPendingDelete){ if(!emailDraftBlocksImport()) scheduleDriveSyncAfterDelete(); return null; }
+        return safeAutoDrive(token);
       }
       return drivePickRestore(token, candidates).then(function(pick){
         if(!stillMine()) return;
+        if(pick.renamedDuringDownload || personRenamed()){
+          /* copia cambiata durante il download o persona
+             rinominata nel frattempo: niente importazione in
+             silenzio e niente stato segnato, si ricontrolla */
+          lastDriveCheckByProfile[profileId]=0;
+          driveCheckRetrySoon(1000);
+          renderDrive();
+          return;
+        }
         if(!pick.candidate){
           /* solo copie di altre persone o vuote: non si propone
              niente e la copia automatica di questa persona va avanti */
-          return maybeAutoDrive(token);
+          return safeAutoDrive(token);
         }
         var candidate=pick.candidate, csv=pick.csv, parsed=pick.parsed;
         if(pick.bad || pick.emptyCopy || pick.dupConflict || pick.dupDownloadError){
           /* copia propria più recente illeggibile o vuota: niente
              ripristino da una più vecchia e niente salvataggio
              automatico sopra; resta l'avviso sotto il tasto */
-          saveDriveState({fileId:String(candidate.id||""),
+          saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||""),
             declinedModified:String(candidate.modifiedTime||"")});
           renderDrive();
@@ -9695,7 +9959,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           if(driveRemoteIsUnknown(st2, candidate) ||
              st2.fileId!==String(candidate.id||"") ||
              st2.conflictModified || st2.declinedModified)
-            driveMarkKnown(candidate, profileId);
+            driveMarkKnown(candidate, profileId, checkEmail);
           /* cancellazione fatta qui dopo quella copia: la copia si
              aggiorna subito con la cancellazione, senza aspettare
              la scadenza della copia automatica */
@@ -9704,8 +9968,8 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
             return parsed.days[k]!==undefined &&
               remoteModifiedMs!==null && effectiveLocalMs(localDel0[k])>remoteModifiedMs;
           });
-          if(pendingDelete0){ scheduleDriveSyncAfterDelete(); return; }
-          return maybeAutoDrive(token);
+          if(pendingDelete0){ if(!emailDraftBlocksImport()) scheduleDriveSyncAfterDelete(); return; }
+          return safeAutoDrive(token);
         }
         if(!driveRemoteIsUnknown(st2, candidate)){
           /* copia conosciuta ma diversa da qui (per esempio giorni
@@ -9726,8 +9990,8 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
               return parsed.days[k]!==undefined &&
                 remoteModifiedMs!==null && effectiveLocalMs(localDel[k])>remoteModifiedMs;
             });
-            if(pendingDelete){ scheduleDriveSyncAfterDelete(); return; }
-            return maybeAutoDrive(token);
+            if(pendingDelete){ if(!emailDraftBlocksImport()) scheduleDriveSyncAfterDelete(); return; }
+            return safeAutoDrive(token);
           }
         }
         if(st2.declinedModified &&
@@ -9737,7 +10001,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
         if(importConfirmOpen() || (cbOpen && !cbOpen.classList.contains("hidden"))){
           /* un'altra conferma o importazione è aperta: non
              sostituirla, si ripropone tra poco */
-          saveDriveState({fileId:String(candidate.id||""),
+          saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
           lastDriveCheckByProfile[profileId]=0;
@@ -9746,7 +10010,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
         }
         var ae=document.activeElement;
         if(ae && (ae.tagName==="INPUT" || ae.tagName==="SELECT" || ae.tagName==="TEXTAREA")){
-          saveDriveState({fileId:String(candidate.id||""),
+          saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
           lastDriveCheckByProfile[profileId]=0;
@@ -9763,7 +10027,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
            sullo stesso Drive non entra in silenzio su un nome vuoto e
            un giorno cancellato qui non ricompare da solo */
         if(emailDraftBlocksImport()){
-          saveDriveState({fileId:String(candidate.id||""),
+          saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
           return;
@@ -9773,14 +10037,14 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
             String(candidate.id||"")===String(st2.fileId||"")) &&
            !Object.keys(deletedDays()).length){
           pendingDriveRestore={fileId:String(candidate.id||""),
-            modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId};
+            modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId, email:checkEmail};
           startImport(csv);
           return;
         }
         if(drivePromptOtherTab(profileId)){
           /* stessa conferma già aperta nell'altra scheda: qui
              resta solo l'avviso, si ricontrolla tra poco */
-          saveDriveState({fileId:String(candidate.id||""),
+          saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
           lastDriveCheckByProfile[profileId]=0;
@@ -9821,14 +10085,14 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
               return;
             }
             if(emailDraftBlocksImport()){
-              saveDriveState({fileId:String(candidate.id||""),
+              saveCheckState({fileId:String(candidate.id||""),
                 conflictModified:String(candidate.modifiedTime||"")});
               renderDrive();
               toast("Mail Google cambiata in un'altra scheda: copia della mail precedente non importata. Controlla la mail e tocca Ripristina se è quella giusta.");
               return;
             }
             pendingDriveRestore={fileId:String(candidate.id||""),
-              modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId};
+              modifiedTime:String(candidate.modifiedTime||""), csv:csv, profileId:profileId, email:checkEmail};
             startImport(csv);
           },
           {yesLabel:"Sì, ripristina", noLabel:"Non ora", safeFirst:true,
@@ -9842,7 +10106,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
                driveCheckRetrySoon(1000);
                return;
              }
-             saveDriveState({fileId:String(candidate.id||""),
+             saveCheckState({fileId:String(candidate.id||""),
                conflictModified:String(candidate.modifiedTime||""),
                declinedModified:String(candidate.modifiedTime||"")});
              renderDrive();
@@ -9854,9 +10118,20 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
        una riprova da capo col permesso nuovo, in silenzio */
     if(err && err.status===401 && !tokenRetried && stillMine())
       return driveCheckOnOpenLocked(ap, s, now, true);
-    if(err && err.driveAccountUnverified)
+    if(err && (err.driveScopeMissing || err.status===403)){
+      if(!emailDraftBlocksImport())
+        saveDriveStateFor(profileId,{scopeOk:false, scopeMissing:true,
+          autoError:DRIVE_SCOPE_MSG});
+      renderDrive();
+      return;
+    }
+    if(err && err.driveStale){
+      renderDrive();
+      return;
+    }
+    if(err && err.driveAccountUnverified && !emailDraftBlocksImport())
       saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita: account Google con mail non verificata. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e controlla l'account scelto in Google."});
-    else if(err && err.driveAccountMismatch)
+    else if(err && err.driveAccountMismatch && !emailDraftBlocksImport())
       saveDriveStateFor(profileId,{autoError:"Copia automatica non riuscita: in Google risulta un altro account. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e scegli la mail scritta qui."});
     if(err && (err.driveAccountUnverified || err.driveAccountMismatch)){
       renderDrive();
@@ -9878,7 +10153,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
        che l'app venga ripresa: se la rete torna, il controllo e
        la copia automatica ripartono */
     driveCheckRetrySoon(70*1000);
-    if(stillMine()) return maybeAutoDrive();
+    if(stillMine() && !emailDraftBlocksImport()) return maybeAutoDrive();
   });
 }
 /* app aperta in primo piano a lungo: controllo Drive periodico,
@@ -10107,15 +10382,16 @@ function finishImport(includeConflicts){
   if(dr && activeProfile() && activeProfile().id===dr.profileId &&
      !driveCsvDiffers(dr.csv, buildExportCsv() || "",
        driveTimeMs(dr.modifiedTime))){
-    driveMarkKnown({id:dr.fileId, modifiedTime:dr.modifiedTime}, dr.profileId);
+    driveMarkKnown({id:dr.fileId, modifiedTime:dr.modifiedTime}, dr.profileId, dr.email);
     driveRestored=true;
   } else if(dr && activeProfile() && activeProfile().id===dr.profileId){
     /* importazione finita ma qui restano giorni diversi o in più
        rispetto alla copia: la stessa copia non viene riproposta a
        ogni apertura, resta l'avviso e si può salvare da qui a mano
        confermando la sostituzione, senza perdere i giorni rimasti */
-    saveDriveState({fileId:dr.fileId, conflictModified:dr.modifiedTime,
-      declinedModified:dr.modifiedTime});
+    if(!dr.email || driveMailMatchesState(dr.profileId, dr.email))
+      saveDriveStateFor(dr.profileId,{fileId:dr.fileId, conflictModified:dr.modifiedTime,
+        declinedModified:dr.modifiedTime});
     renderDrive();
   }
   var skipped=Object.keys(p.conflicts).length-replaced;
@@ -10558,8 +10834,9 @@ document.getElementById("btnImportNo").addEventListener("click",function(){
   /* ripristino da Drive annullato qui: come «Non ora», la stessa
      copia non viene riproposta a ogni apertura e l'avviso resta */
   var dr=pendingDriveRestore; pendingDriveRestore=null;
-  if(dr && activeProfile() && activeProfile().id===dr.profileId){
-    saveDriveState({fileId:dr.fileId, conflictModified:dr.modifiedTime,
+  if(dr && activeProfile() && activeProfile().id===dr.profileId &&
+     (!dr.email || driveMailMatchesState(dr.profileId, dr.email))){
+    saveDriveStateFor(dr.profileId,{fileId:dr.fileId, conflictModified:dr.modifiedTime,
       declinedModified:dr.modifiedTime});
     renderDrive();
   }
