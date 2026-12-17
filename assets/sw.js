@@ -11,16 +11,17 @@
    installabile da Chrome come Media Mensile Pro.
    Questo file vale sia in assets/ sia copiato accanto a index.html
    alla pubblicazione: i percorsi si ricavano da dove sta lui. */
-var CACHE = "media-mensile-pro-v3";
+var CACHE = "media-mensile-pro-v4";
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = IN_ASSETS ? "../" : "./";
 var PRECACHE = [
   BASE,
   BASE + "index.html",
   BASE + "assets/manifest.json",
-  BASE + "assets/icon-192.png",
-  BASE + "assets/icon-512.png",
-  BASE + "assets/apple-touch-icon.png"
+  BASE + "assets/icon-192.svg",
+  BASE + "assets/icon-512.svg",
+  BASE + "assets/apple-touch-icon.svg",
+  BASE + "assets/privacy.html"
 ];
 
 self.addEventListener("install", function (event) {
@@ -37,8 +38,12 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
+      /* solo le cache di questa app: su un'origine condivisa le
+         cache di altre app non si toccano */
       return Promise.all(keys.map(function (key) {
-        return key === CACHE ? null : caches.delete(key);
+        return (key === CACHE ||
+          key.indexOf("media-mensile-pro-") !== 0)
+          ? null : caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
