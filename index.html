@@ -624,9 +624,9 @@
         <li><strong>Da WhatsApp apri in Chrome:</strong> tocca il link, poi i tre puntini in alto e «Apri in Chrome» (se non c'è, copia il link e incollalo in Chrome). Dentro WhatsApp l'app non si installa bene e i giorni restano in un posto separato. In Chrome: tre puntini → «Installa app» oppure «Aggiungi a schermata Home». Su iPhone copia il link e aprilo in Safari, poi Condividi → «Aggiungi a Home».</li>
         <li><strong>Finisci di scrivere:</strong> per l'Eccedenza finisci il valore e tocca fuori dal campo prima di cambiare giorno o persona o chiudere l'app: un valore a metà (il 3 di 30) non si salva e alla riapertura torna quello di prima. 6 o 600 = 06:00, 06 = 00:06, 30 = 00:30, 60 = 01:00, 180 = 03:00, 123 = 01:23. «30.00» non si accetta perché può essere 30 minuti di un foglio di calcolo o 30 ore: scrivi 30 per 30 minuti, 30:00 per 30 ore (03.00 invece sono tre ore). La Nota del giorno invece si salva mentre scrivi. Tieni aperta <strong>una sola scheda</strong> dell'app: se sono due, chiudi quella vecchia e ricarica quella rimasta prima di scrivere.</li>
         <li><strong>Mettere un turno:</strong> scrivi il numero nel campo Turno o Turno di straordinario (1 = PA001, 12 = PA012, 129 = PA129), poi tocca il suggerimento oppure premi «Fatto» sulla tastiera: il turno si seleziona e la tastiera si chiude. Se restano più suggerimenti, tocca quello giusto.</li>
-        <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo; il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
+        <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo insieme al turno o all'assenza del giorno: da sola, senza turno, resta segnata ma non fa saldo, media né giorni, e comincia a contare quando compili il giorno. Il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
         <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
-        <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria.</li>
+        <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria. Nelle festività comandate lavorate Ticket e Diaria contano in base al turno principale, mentre turno ed Eccedenza non fanno saldo né media.</li>
         <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
         <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi, per esempio un incidente o un cambio: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
@@ -2487,12 +2487,23 @@ function isFestivoLavorato(key, period, turno){
    STRD di quel giorno non entra in saldo, media e totale STRD, finché
    il codice non viene rimesso o non si sceglie un altro turno.
    Vale anche su una festività comandata: senza peso non è un festivo
-   lavorato contato nel Riepilogo. Un giorno con solo STRD e nessun
-   turno non è questo caso: conta come prima, tranne su una festività
-   comandata, dove gli straordinari sono fuori dai conti sempre. */
+   lavorato contato nel Riepilogo. */
 function isTurnoFuoriConti(period, turno){
   turno=normalizeTurnoCode(turno);
   return !!turno && pesoOf(period,turno)===null;
+}
+/* Eccedenza contata nei conti: solo insieme al giorno compilato con
+   turno principale o assenza/valore (peso presente nelle tabelle).
+   Da sola su un giorno vuoto resta segnata nel campo, in Esporta e
+   nella copia Drive, ma vale zero in saldo, media, giorni, Differenza
+   e totali; aggiungendo il turno comincia a contare, togliendolo
+   torna a zero senza perdere il valore scritto. Su una festività
+   comandata vale zero in ogni caso, anche con Riposo, Ferie,
+   Malattia, Legge 104 o DM/DI/DS/DISP a 06:30. */
+function eccedenzaContata(key, period, turno, mins){
+  turno=normalizeTurnoCode(turno);
+  if(!turno || isFestivoComandato(key) || isFestivoLavorato(key,period,turno) || pesoOf(period,turno)===null) return 0;
+  return mins;
 }
 /* Contatori Ticket e Diaria del Riepilogo: conta solo il turno
    principale selezionato, se dai PDF, nel suo Periodo, risulta
@@ -2695,8 +2706,10 @@ function monthStats(mi){
     if(isTurnoFuoriConti(e.period,e.turno)) continue;
     /* festività comandata: STRD e Turno straordinario valgono zero
        in ogni contatore, anche senza turno principale e anche con
-       Riposo/Malattia (che contano a 06:30 come sempre) */
-    var svContato=isFestivoComandato(key) ? 0 : sv;
+       Riposo/Malattia (che contano a 06:30 come sempre). Eccedenza
+       da sola, senza turno principale o assenza compilati: zero in
+       saldo, media e totali, valore segnato conservato */
+    var svContato=eccedenzaContata(key,e.period,e.turno,sv);
     sumStrd+=svContato;
     /* straordinario da turno: conto a sé, va solo nel suo contatore
        Totale da turno. Non entra nel saldo (nel saldo entra solo lo
@@ -3566,8 +3579,10 @@ function renderDays(){
        principale non c'è Differenza, come saldo e media fermi.
        Festività comandata: anche lo STRD a mano resta segnato nel
        suo campo ma la Differenza non lo conta (Riposo/Malattia:
-       0:00; senza turno principale: nessuna Differenza) */
-    var strdMinContato = isFestivoComandato(key) ? 0 : strdMin;
+       0:00; senza turno principale: nessuna Differenza). Senza
+       turno principale o assenza compilati l'Eccedenza da sola non
+       fa Differenza: resta segnata e conta quando si compila il giorno */
+    var strdMinContato = eccedenzaContata(key,period,turno,strdMin);
     var diff = (isFestivoLavorato(key,period,turno) || isTurnoFuoriConti(period,turno)) ? null : (peso===null? (strdMinContato? strdMinContato : null) : peso-REF_MIN + strdMinContato);
     var chips = dayBuses.map(function(b){ return '<span class="buschip">'+esc(b)+'<button type="button" data-bus-del="'+esc(b)+'" aria-label="Togli autobus '+esc(b)+'">×</button></span>'; }).join("");
     var turnoLabel = turnoFieldLabel(period,turno);
@@ -3724,7 +3739,8 @@ function renderDays(){
          tolto anche passando alla giornata successiva, come il Turno di
          straordinario. Non si ridisegna la giornata: il campo resta
          dov'è, vuoto e pronto per un altro numero, Peso torna — e la
-         Differenza resta solo con l'eventuale Eccedenza. Periodo,
+         Differenza torna vuota: l'eventuale Eccedenza resta segnata
+         ma senza turno non conta. Periodo,
          Eccedenza, Turno di straordinario, autobus e nota non vengono
          toccati; se nel giorno non resta altro, il giorno vuoto
          sparisce e la cancellazione viene registrata. */
@@ -3742,7 +3758,7 @@ function renderDays(){
         if(pesoEl) pesoEl.textContent="—";
         var left=entries[key]||null;
         var sv=left?parseStrd(left.strd):0;
-        var svContati=isFestivoComandato(key) ? 0 : sv;
+        var svContati=eccedenzaContata(key,pSel.value,"",sv);
         var df=svContati ? svContati : null;
         var dEl=dayRow.querySelector('[data-r="diff"]');
         if(dEl){ dEl.textContent=(df===null?"—":fmtDur(df)); dEl.className="num "+(df===null?"":(df>0?"pos":(df<0?"neg":""))); }
@@ -4190,7 +4206,7 @@ function renderDays(){
         var cur=entries[key] || {period:pSel.value, turno:savedTurnoCode()};
         var curTurno=cur.turno || savedTurnoCode();
         var p=pesoOf(pSel.value,curTurno);
-        var minsContati=isFestivoComandato(key) ? 0 : mins;
+        var minsContati=eccedenzaContata(key,pSel.value,curTurno,mins);
         var df=(isFestivoLavorato(key,pSel.value,curTurno) || isTurnoFuoriConti(pSel.value,curTurno)) ? null : (p===null? (minsContati? minsContati : null) : p-REF_MIN+minsContati);
         var dEl=dayRow.querySelector('[data-r="diff"]');
         if(dEl){ dEl.textContent=(df===null?"—":fmtDur(df)); dEl.className="num "+(df===null?"":(df>0?"pos":(df<0?"neg":""))); }
@@ -6276,8 +6292,10 @@ function buildExportCsv(){
          non alza la Differenza. Festività comandata: Differenza e
          minuti da turno contati restano a zero come nei contatori;
          Eccedenza e il codice del Turno straordinario restano nel
-         file, così importando non si perde niente di quanto segnato */
-      var svContato=isFestivoComandato(k) ? 0 : sv;
+         file, così importando non si perde niente di quanto segnato.
+         Eccedenza da sola senza turno: Differenza a zero nel file,
+         valore Eccedenza conservato e importabile */
+      var svContato=eccedenzaContata(k,e.period,turnoOut,sv);
       var stMin=(!fuoriConti && !isFestivoComandato(k) && stp!==null && stp>0)?stp:0;
       var buses=e.buses||[];
       /* anche i giorni con solo Periodo manuale o con la sola
