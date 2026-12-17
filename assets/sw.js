@@ -14,11 +14,12 @@
 /* nome cache legato alla versione: a ogni pubblicazione con
    cambiamenti dell'app va alzato, così le cache vecchie
    vengono cancellate all'attivazione */
-var CACHE = "media-mensile-pro-v16-20261217";
+var CACHE = "media-mensile-pro-v17-20261217";
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = IN_ASSETS ? "../" : "./";
 /* precache solo file presenti nel pacchetto pubblicato: pagina,
-   manifest (icone SVG/data-URI nel manifest pubblicato) e privacy.
+   manifest (icone data-URI nel manifest pubblicato, icona Apple PNG
+   data-URI nella pagina) e privacy.
    Le icone PNG non stanno in quel pacchetto: precaricarle dava
    risposte 404 a ogni installazione del service worker */
 var PRECACHE = [
