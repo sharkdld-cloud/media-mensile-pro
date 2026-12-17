@@ -7876,6 +7876,19 @@ function driveRemoteIsUnknown(s, target){
    matricola e nota personale contano anche loro. Un file che non si
    capisce, con date fuori dal 2027 o la stessa data con giorni
    diversi, viene segnalato: sostituirlo potrebbe perdere qualcosa. */
+/* Impronta giorno: il flag Periodo_manuale vale "1", "0" oppure
+   "?" quando il file è vecchio e la colonna non c'è (sconosciuto,
+   non «no»). Unendo due impronte dello stesso giorno resta il
+   valore noto: un "Sì" conosciuto non si perde contro uno
+   sconosciuto, e uno sconosciuto non cancella un "no" conosciuto. */
+function driveFpMergeFlag(a, b){
+  if(a===undefined) return b;
+  if(b===undefined) return a;
+  var fa=String(a).split("\u0001"), fb=String(b).split("\u0001");
+  if(fa.length!==8 || fb.length!==8) return b;
+  if(fb[7]==="?" && fa[7]!=="?") fb[7]=fa[7];
+  return fb.join("\u0001");
+}
 function driveCsvDays(csv){
   var rows=parseCsvRows(csv);
   if(!rows.length) return {days:{}, meta:{operatore:"",matricola:"",nota:""}, bad:false, deleted:{}};
@@ -7948,6 +7961,16 @@ function driveCsvDays(csv){
     var strdPeriodFp=!strdCodeFp ? "" :
       (rawStrdPeriodFp ? periodKey(rawStrdPeriodFp, pd.date)
                        : strdTurnoPeriod(mainPeriodFp, pd.key, ""));
+    /* Colonna Periodo_manuale assente (file vecchio): flag
+       sconosciuto "?", non "0": quel file non dice se il Periodo
+       era stato scelto a mano, e trattarlo come «no» crea un
+       falso conflitto con la copia nuova dello stesso giorno.
+       Se il Periodo è già diverso da quello suggerito dal
+       calendario, il flag è ridondante: vale "1" da entrambe le
+       parti, vecchio o nuovo che sia il file. */
+    var manualFp=idx.periodomanuale===undefined ? "?" :
+      (/^(sì|si|1|true|yes)$/i.test(cell(r,"periodomanuale")) ? "1" : "0");
+    if(mainPeriodFp!==suggestedPeriod(pd.date)) manualFp="1";
     var fp=[mainPeriodFp,
       normalizeTurnoCode(cell(r,"turno")),
       parsedStrdFp.mins,
@@ -7955,9 +7978,9 @@ function driveCsvDays(csv){
       strdCodeFp,
       strdPeriodFp,
       cell(r,"notagiorno"),
-      /^(sì|si|1|true|yes)$/i.test(cell(r,"periodomanuale")) ? "1" : "0"].join("\u0001");
+      manualFp].join("\u0001");
     if(days[pd.key]!==undefined && !driveDayFpEq(days[pd.key], fp)) bad=true;
-    days[pd.key]=fp;
+    days[pd.key]=driveFpMergeFlag(days[pd.key], fp);
   }
   /* stesso giorno tra i giorni e tra i cancellati dello stesso
      file: file incoerente, non si decide in silenzio */
@@ -7991,7 +8014,7 @@ function mergeDriveCsvs(parts){
       deleted[k]=Math.max(deleted[k]||0, delTs);
     });
     Object.keys(parsed.days).forEach(function(k){
-      days[k]=parsed.days[k];
+      days[k]=driveFpMergeFlag(days[k], parsed.days[k]);
       daySourceMs[k]=driveTimeMs(sorted[i].modifiedTime);
     });
   }
@@ -8061,6 +8084,11 @@ function driveDayFpEq(a, b){
   for(var i=0;i<fa.length;i++){
     if(i===6){
       if(fa[i].trim().toUpperCase()!==fb[i].trim().toUpperCase()) return false;
+    } else if(i===7 && (fa[i]==="?" || fb[i]==="?")){
+      /* flag Periodo_manuale sconosciuto in un file vecchio:
+         uguale sia a "0" sia a "1", non è una differenza.
+         Resta vero conflitto solo tra "1" e "0" entrambi noti */
+      continue;
     } else if(fa[i]!==fb[i]) return false;
   }
   return true;
@@ -8091,7 +8119,7 @@ function drivePartsConflict(parts){
     var daysA=parsedList[a].days;
     for(var k in daysA){
       if(dayFp[k]!==undefined && !driveDayFpEq(dayFp[k], daysA[k])) return true;
-      dayFp[k]=daysA[k];
+      dayFp[k]=driveFpMergeFlag(dayFp[k], daysA[k]);
     }
   }
   for(var b=0;b<parsedList.length;b++){
