@@ -50,7 +50,6 @@
   /* Barra contatori SEMPRE visibile scorrendo in alto e in basso,
      come stabilito: non spostarla, non nasconderla, non toglierla. */
   .stickybar{position:sticky;top:8px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:1fr 1.15fr 1fr .72fr}
-  .stickybar.behind{visibility:hidden}
   .stickybar .cell{padding:2px 6px;text-align:center;min-width:0}
   .stickybar .cell + .cell{border-left:1px solid var(--line)}
   .stickybar .lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -622,8 +621,8 @@
       <ul>
         <li><strong>Da WhatsApp apri in Chrome:</strong> tocca il link, poi i tre puntini in alto e «Apri in Chrome» (se non c'è, copia il link e incollalo in Chrome). Dentro WhatsApp l'app non si installa bene e i giorni restano in un posto separato. In Chrome: tre puntini → «Installa app» oppure «Aggiungi a schermata Home». Su iPhone copia il link e aprilo in Safari, poi Condividi → «Aggiungi a Home».</li>
         <li><strong>Finisci di scrivere:</strong> per l'Eccedenza finisci il valore e tocca fuori dal campo prima di cambiare giorno o persona o chiudere l'app: un valore a metà (il 3 di 30) non si salva e alla riapertura torna quello di prima. 6 o 600 = 06:00, 06 = 00:06, 30 = 00:30, 60 = 01:00, 180 = 03:00, 123 = 01:23. «30.00» non si accetta perché può essere 30 minuti di un foglio di calcolo o 30 ore: scrivi 30 per 30 minuti, 30:00 per 30 ore (03.00 invece sono tre ore). La Nota del giorno invece si salva mentre scrivi. Tieni aperta <strong>una sola scheda</strong> dell'app: se sono due, chiudi quella vecchia e ricarica quella rimasta prima di scrivere.</li>
-        <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso.</li>
-        <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno è scritto in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente.</li>
+        <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo; il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
+        <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Se compare l'avviso di una copia più recente da ripristinare, prima tocca «Ripristina copia da Drive». Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno è scritto in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria.</li>
         <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
         <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi, per esempio un incidente o un cambio: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
@@ -818,7 +817,11 @@ var dataVersion = 0;
    in silenzio e niente nel cestino), copia vecchia senza
    matricola e file ricordato non ignorati quando esiste già la
    copia con matricola, identità specifica in salvataggio con
-   matricola vuota da una parte, due schede: autobus uniti, giorno
+   matricola vuota da una parte o da entrambe (omonimo: a mano si
+   chiede, in automatico ci si ferma, salvo copia già conosciuta),
+   doppioni in conflitto risolti solo con sostituzione confermata
+   a mano (poi resta una copia sola), rinomina e cestino doppioni
+   condizionati all'ETag come la scrittura, due schede: autobus uniti, giorno
    o persona cancellati in una e modificati nell'altra non si
    perdono in silenzio, Periodo prima di Altri Turni ricordato
    anche chiudendo l'app, Invio sceglie solo il codice esatto,
@@ -5803,30 +5806,57 @@ function driveWriteConditional(token, fileId, name, csv, etag){
   });
 }
 function driveTrashFile(token, fileId){
-  return fetch("https://www.googleapis.com/drive/v3/files/"+
-    encodeURIComponent(fileId),{
-    method:"PATCH",
-    headers:{Authorization:"Bearer "+token, "Content-Type":"application/json"},
-    body:JSON.stringify({trashed:true})
-  }).then(function(r){ noteServerTime(r); return r.ok; },
-    function(){ return false; });
+  /* cestino condizionato alla versione letta (ETag, If-Match v2,
+     come la scrittura): se l'altro apparecchio ha salvato in quel
+     doppione dopo il ricontrollo, Drive risponde 412 e non si
+     butta niente. Senza ETag non si butta alla cieca. */
+  return driveGetEtag(token, fileId).then(function(etag){
+    if(!etag) return false;
+    return fetch("https://www.googleapis.com/drive/v2/files/"+
+      encodeURIComponent(fileId),{
+      method:"PATCH",
+      headers:{Authorization:"Bearer "+token,
+        "Content-Type":"application/json", "If-Match":etag},
+      body:JSON.stringify({labels:{trashed:true}})
+    }).then(function(r){ noteServerTime(r); return r.ok; },
+      function(){ return false; });
+  }, function(){ return false; });
 }
 /* Solo rinomina, senza toccare il contenuto: serve dopo la
    scrittura condizionata sulla copia vecchia col nome da cambiare,
    così anche lì l'altro apparecchio non viene sovrascritto. */
 function driveRenameFile(token, fileId, name){
-  return fetch("https://www.googleapis.com/drive/v3/files/"+
-    encodeURIComponent(fileId)+"?fields="+encodeURIComponent("id,name,modifiedTime,trashed,headRevisionId"),{
-    method:"PATCH",
-    headers:{Authorization:"Bearer "+token, "Content-Type":"application/json"},
-    body:JSON.stringify({name:name})
-  }).then(function(r){ noteServerTime(r);
-    if(!r.ok){
-      var err=new Error("drive_rename_"+r.status);
-      err.status=r.status;
-      throw err;
+  /* rinomina condizionata alla versione letta dopo la scrittura
+     del contenuto (ETag, If-Match v2): se l'altro apparecchio ha
+     salvato nel frattempo, la rinomina non va sopra alla cieca e
+     il contenuto già salvato resta ritrovabile col nome vecchio.
+     Senza ETag niente rinomina: si riprova al prossimo salvataggio. */
+  return driveGetEtag(token, fileId).then(function(etag){
+    if(!etag){
+      var errNoEtag=new Error("drive_rename_etag_unavailable");
+      errNoEtag.driveEtagUnavailable=true;
+      throw errNoEtag;
     }
-    return r.json();
+    return fetch("https://www.googleapis.com/drive/v2/files/"+
+      encodeURIComponent(fileId),{
+      method:"PATCH",
+      headers:{Authorization:"Bearer "+token,
+        "Content-Type":"application/json", "If-Match":etag},
+      body:JSON.stringify({title:name})
+    }).then(function(r){ noteServerTime(r);
+      if(!r.ok){
+        var err=new Error("drive_rename_"+r.status);
+        err.status=r.status;
+        throw err;
+      }
+      return r.json().then(function(data){
+        return {id:String((data && data.id) || fileId),
+          name:String((data && (data.title || data.name)) || name),
+          modifiedTime:String((data && (data.modifiedDate || data.modifiedTime)) || ""),
+          headRevisionId:String((data && data.headRevisionId) || ""),
+          trashed:!!(data && data.labels && data.labels.trashed)};
+      });
+    });
   });
 }
 function driveWriteFile(token, fileId, name, csv){
@@ -6249,7 +6279,7 @@ function driveDownloadMerged(token, target){
   });
 }
 /* Identità della copia prima di scriverci sopra: nome diverso, o
-   matricola vuota da una parte sola, possono essere un omonimo
+   matricola vuota da una parte sola o da entrambe, possono essere un omonimo
    sulla stessa mail. A mano si chiede in chiaro dicendo di chi
    è la copia; in automatico ci si ferma con l'avviso. La copia
    già conosciuta da questo apparecchio (stesso file, stessa
@@ -6278,6 +6308,11 @@ function driveIdentityProblem(s, target, parts){
       return "Su Drive c'è una copia di «"+curOperator+"» senza matricola, "+
         "qui la matricola è "+curMatricola+". Può essere la tua copia "+
         "vecchia o quella di un'altra persona con lo stesso nome.";
+    if(!meta.matricola && !curMatricola)
+      return "Su Drive c'è una copia di «"+curOperator+"» e la matricola "+
+        "è vuota sia nella copia sia qui: senza matricola un omonimo "+
+        "sulla stessa mail Google non si distingue. Se hai la "+
+        "matricola, scrivila prima di salvare.";
   }
   return "";
 }
@@ -6359,11 +6394,21 @@ function driveCheckOverwrite(token, s, csv, interactive, target){
 function driveCheckOverwriteInner(token, s, csv, interactive, target){
   var remoteModifiedMs=driveTimeMs(target && target.modifiedTime);
   if(target && target.duplicates && target.duplicates.length>1){
-    var guardDup=function(wouldLose){
+    var guardDup=function(wouldLose, dupConflict){
       if(!wouldLose) return null;
       if(!interactive){ rememberDriveConflict(target); throw driveConflictError(target); }
       return askDriveOverwrite(target).then(function(yes){
-        if(yes) return null;
+        if(yes){
+          /* sostituzione confermata a mano su doppioni in conflitto
+             (o in conflitto con questi giorni): si scrive questa
+             copia e gli altri doppioni, se invariati, vanno nel
+             cestino, così resta una copia sola e la verifica dopo
+             la scrittura non rifà lo stesso conflitto in eterno.
+             Se invece i doppioni non si sono potuti leggere, non
+             si butta niente alla cieca. */
+          if(dupConflict){ target._dupReplaceOk=true; return csv; }
+          return null;
+        }
         rememberDriveConflict(target); throw driveConflictError(target);
       });
     };
@@ -6374,8 +6419,8 @@ function driveCheckOverwriteInner(token, s, csv, interactive, target){
          apparecchi. Stesso giorno diverso: protezione solita. */
       var merged=driveMergeDisjoint(remoteCsv, csv, remoteModifiedMs);
       if(merged) return merged;
-      return guardDup(true);
-    }, function(){ return guardDup(true); });
+      return guardDup(true, true);
+    }, function(err){ return guardDup(true, !!(err && err.driveDupConflict)); });
   }
   var guard=function(wouldLose){
     if(!wouldLose) return null;
@@ -6484,7 +6529,7 @@ function askDriveRecreate(){
    doppione più recente, non si segna tutto come a posto in
    silenzio. Resta l'avviso e la copia più recente va ripristinata
    o confermata a mano, come negli altri conflitti. */
-function driveVerifyWritten(token, name, written, csv){
+function driveVerifyWritten(token, name, written, csv, dupReplaceOk){
   return new Promise(function(resolve){ setTimeout(resolve, 1000); }).then(function(){
     return driveFindExisting(token, name);
   }).then(function(existing){
@@ -6493,7 +6538,7 @@ function driveVerifyWritten(token, name, written, csv){
       rememberDriveConflict(existing);
       throw driveConflictError(existing);
     }
-    if(existing && existing.duplicates && existing.duplicates.length>1 && csv){
+    if(existing && existing.duplicates && existing.duplicates.length>1 && csv && !dupReplaceOk){
       var parts=[], dupList=existing.duplicates.slice();
       var nextDup=function(n){
         if(n>=dupList.length) return Promise.resolve(parts);
@@ -6772,13 +6817,14 @@ function driveUploadAttempt(token, s, csv, interactive, attempt, snap){
             }, function(){ return written; });
           return written;
         }).then(function(written){
-          return driveVerifyWritten(token, name, written, csvToWrite);
+          return driveVerifyWritten(token, name, written, csvToWrite, !!target._dupReplaceOk);
         }).then(function(written){
-          /* doppioni gia' uniti nella copia scritta: gli altri
-             vanno nel cestino di Drive (recuperabili da li'), cosi'
-             non restano copie vecchie da unire ogni volta. Solo se
-             l'unione e' riuscita: con sostituzione confermata a
-             mano non si tocca niente altro. */
+          /* doppioni gia' uniti nella copia scritta, oppure
+             sostituzione di doppioni in conflitto confermata a
+             mano: gli altri vanno nel cestino di Drive
+             (recuperabili da li'), cosi' resta una copia sola e
+             non restano copie vecchie da unire ogni volta. Solo
+             se invariati e con cestino condizionato all'ETag. */
           if(csvMerged && target.duplicates && target.duplicates.length>1){
             var others=target.duplicates.filter(function(d){
               return String(d.id||"")!==String(written.id||"");
@@ -8305,7 +8351,7 @@ function startImport(text){
   if(unknownStrdTurnoCount){
     warnings.push("ATTENZIONE — "+unknownStrdTurnoCount+(unknownStrdTurnoCount===1?" turno di straordinario non trovato nelle tabelle":" turni di straordinario non trovati nelle tabelle")+
       (unknownStrdTurnoExamples.length? " ("+unknownStrdTurnoExamples.join(", ")+")" : "")+
-      (unknownStrdTurnoCount===1?": resta segnato ma non conta nel Totale da turno.":": restano segnati ma non contano nel Totale da turno."));
+      (unknownStrdTurnoCount===1?": resta segnato ma non conta nel contatore NON FA MEDIA.":": restano segnati ma non contano nel contatore NON FA MEDIA."));
   }
   if(invalidStrdCount){
     warnings.push("ATTENZIONE — "+invalidStrdCount+(invalidStrdCount===1?" Eccedenza non valida":" Eccedenze non valide")+
