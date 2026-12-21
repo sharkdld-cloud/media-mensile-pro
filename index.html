@@ -3,16 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<!-- Manifest di Media Mensile Pro: unico manifest della pagina, per primo,
-     così Chrome riconosce questa app. -->
-<link rel="manifest" href="assets/manifest.json" />
 <meta name="application-name" content="Media Mensile Pro" />
 <meta name="color-scheme" content="light dark" />
+<link rel="manifest" href="assets/manifest.json" />
+<link rel="icon" sizes="192x192" href="assets/icon-192.svg" />
+<link rel="icon" sizes="512x512" href="assets/icon-512.svg" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
 <!-- Niente type dichiarato sulle icone: il formato può cambiare
      senza che il collegamento diventi sbagliato. -->
-<link rel="icon" sizes="192x192" href="assets/icon-192.svg" />
-<link rel="icon" sizes="512x512" href="assets/icon-512.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
 <meta name="theme-color" content="#0e5e43" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -20,9 +18,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Media Mensile Pro" />
 <title>Media Mensile Pro</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#edf0ec; --surface:#ffffff; --surface2:#f4f6f3; --ink:#15211a; --muted:#5c6a60;
@@ -51,12 +46,13 @@
   /* sticky counters bar */
   /* Barra contatori SEMPRE visibile scorrendo in alto e in basso,
      come stabilito: non spostarla, non nasconderla, non toglierla. */
-  .stickybar{position:-webkit-sticky;position:sticky;top:calc(8px + env(safe-area-inset-top, 0px));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:1fr 1.15fr 1fr .72fr}
+  .stickybar{position:-webkit-sticky;position:sticky;top:calc(8px + env(safe-area-inset-top, 0px));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:12px 0 12px;padding:8px 6px;display:grid;grid-template-columns:.9fr .95fr .82fr .58fr .78fr}
   .stickybar .cell{padding:2px 6px;text-align:center;min-width:0}
   .stickybar .cell + .cell{border-left:1px solid var(--line)}
   .stickybar .lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
   .stickybar .val{font-size:clamp(19px,5.2vw,28px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
   .stickybar .val small{font-size:14px;color:var(--muted);font-weight:600}
+  @media (max-width:639px){.stickybar .lab{font-size:8.5px;letter-spacing:0}.stickybar .val{font-size:18px}.stickybar .cell{padding:2px 1px}}
   .val.pos{color:var(--pos)} .val.neg{color:var(--neg)}
   .day{scroll-margin-top:178px}
   @media (max-width:639px){ .day{scroll-margin-top:150px} }
@@ -119,7 +115,7 @@
   .fields>*{min-width:0}
   @media (min-width:640px){ .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
   .flabel{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
-  select,input[type="text"],input[type="search"],input[type="password"]{width:100%;font:inherit;font-size:15.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);min-height:44px}
+  select,input[type="text"],input[type="number"],input[type="search"],input[type="password"]{width:100%;font:inherit;font-size:15.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);min-height:44px}
   select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
   input.invalid{outline:2px solid var(--neg);outline-offset:1px}
   .quick{display:flex;gap:6px;flex-wrap:wrap;grid-column:2}
@@ -225,12 +221,6 @@
   .sumcard dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
   .sumcard dt{color:var(--muted)} .sumcard dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   .sumcard.total{border-color:var(--accent);background:var(--accent-soft)}
-  table.detail{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
-  table.detail th,table.detail td{padding:9px 10px;text-align:right;font-size:14.5px;border-bottom:1px solid var(--line)}
-  table.detail th:first-child,table.detail td:first-child{text-align:left}
-  table.detail thead th{background:var(--surface2);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-  table.detail tr:last-child td{border-bottom:0}
-  @media (max-width:560px){ table.detail thead{display:none} table.detail,table.detail tbody,table.detail tr,table.detail td{display:block;width:100%} table.detail tr{padding:8px 4px;border-bottom:1px solid var(--line)} table.detail td{border:0;display:flex;justify-content:space-between;padding:3px 10px} table.detail td::before{content:attr(data-l);color:var(--muted);font-weight:600} table.detail td:first-child{font-weight:800} table.detail td:first-child::before{content:""} }
   /* weights */
   .wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
   .witem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -426,7 +416,7 @@
     .strd input{width:88px;min-height:47px;font-size:19px}
     .strdturno .turnofield input[type="text"]{min-height:47px;padding:9px 2px 9px 8px;font-size:15.5px}
     .strdturno .turnofield input[type="text"]::placeholder{font-size:13.5px}
-    .strdturno .turnoarrow{flex-basis:36px}
+    .strdturno .turnoarrow{flex-basis:44px}
       .clearbtn{grid-column:1/-1;justify-self:end;margin-left:0;min-height:44px;font-size:14px;padding:8px 12px}
     .panel{padding:12px;border-radius:14px}
     .panel h3{font-size:16.5px}
@@ -511,13 +501,439 @@
     .sumcard{padding:10px 12px;border-radius:12px}
     .sumcard h3{font-size:14.5px}
     .sumcard dl{font-size:13.5px}
-    table.detail th,table.detail td{padding:6px 8px;font-size:13.5px}
     .wlist{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px}
     .witem{padding:7px 10px;border-radius:11px}
     h2.sec{font-size:21px}
   }
+
+  .montastrip{grid-column:2;background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);border-radius:10px;padding:7px 10px;font-weight:800;font-size:15px;line-height:1.25;text-align:center;overflow-wrap:break-word}
+  /* Domenica e festività comandata: intera casella della giornata
+     in rosso chiaro, non solo la striscetta. I campi restano quasi
+     bianchi e leggibili; nei giorni feriali resta il verde dell'app. */
+  .day.festivo-day{background:#fde8e8;border-color:#d98c8c;border-left:5px solid #c65b5b}
+  .day.festivo-day.today{background:#fde8e8;outline-color:#b3261e}
+  .day.festivo-day .datebox .dow,.day.festivo-day .datebox .full,.day.festivo-day .flabel,.day.festivo-day .result .lab,.day.festivo-day .strdlab,.day.festivo-day .strdsub{color:#7a4a4a}
+  .day.festivo-day select,.day.festivo-day input[type="text"],.day.festivo-day .turnofield{background:#fff7f7;border-color:#d8aaaa}
+  .day.festivo-day .turnofield input[type="text"]{background:transparent;border:0}
+  .day.festivo-day .quick button,.day.festivo-day .clearbtn{background:#fffafa}
+  .day.festivo-day .quick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .day.festivo-day .buschip,.day.festivo-day .dtbadge,.day.festivo-day .strdcounterval{background:#fbdede;border-color:#c65b5b;color:#651b1b}
+  .day.festivo-day .festbadge{background:#b3261e;color:#ffffff}
+  .montastrip.festivo{background:#fff5f5;border-color:#c65b5b;color:#651b1b}
+  @media (prefers-color-scheme: dark){
+    .day.festivo-day{background:#452429;border-color:#8f565e;border-left-color:#d98c8c}
+    .day.festivo-day.today{background:#452429;outline-color:#ff8a80}
+    .day.festivo-day .datebox .dow,.day.festivo-day .datebox .full,.day.festivo-day .flabel,.day.festivo-day .result .lab,.day.festivo-day .strdlab,.day.festivo-day .strdsub{color:#d8b7bb}
+    .day.festivo-day select,.day.festivo-day input[type="text"],.day.festivo-day .turnofield,.day.festivo-day .quick button,.day.festivo-day .clearbtn{background:#523036;border-color:#96636b}
+    .day.festivo-day .turnofield input[type="text"]{background:transparent;border:0}
+    .day.festivo-day .quick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    .day.festivo-day .buschip,.day.festivo-day .dtbadge,.day.festivo-day .strdcounterval{background:#5a3036;border-color:#c47b84;color:#ffe1e1}
+    .montastrip.festivo{background:#5a3036;border-color:#c47b84;color:#ffe1e1}
+  }
+  @media (max-width:639px){.montastrip{grid-column:1/-1;font-size:clamp(11px,3.4vw,13.5px);padding:6px 7px}}
+
+  /* Spazi ottimizzati bozza: casella compatta, stessi colori/funzioni */
+  .days{gap:6px}
+  .day{padding:8px 10px;gap:4px 10px;border-radius:13px}
+  .datebox .dnum{font-size:28px}
+  .fields{gap:6px}
+  .flabel{margin-bottom:1px;line-height:1.15}
+  .turnolabrow{min-height:17px;margin-bottom:1px}
+  .dtbadge{font-size:11.5px;line-height:1.3;padding:0 7px}
+  .montastrip{padding:5px 8px;font-size:14px;line-height:1.2;border-radius:9px}
+  .quick{gap:6px}
+  .result{gap:4px 10px;align-items:center}
+  .result .lab{line-height:1.15}
+  .result .num{font-size:17px;line-height:1.15}
+  .strdwrap{gap:6px}
+  .strdwrap .strdlab{min-height:30px;line-height:1.12}
+  .strdsub{line-height:1.15}
+  .clearbtn{min-height:38px;padding:6px 10px}
+  .stickybar{padding:5px 4px;margin:8px 0}
+  .stickybar .val{line-height:1.08}
+  @media (min-width:640px){
+    .day{grid-template-columns:50px 1fr;padding:8px 11px}
+    select,input[type="text"],input[type="search"],input[type="password"]{min-height:38px;padding:6px 9px;font-size:14.5px}
+    .quick{grid-template-columns:repeat(4,1fr)}
+    .quick button{min-height:38px;padding:6px 4px;font-size:14.5px;border-radius:11px}
+    .busrow .btn{min-height:38px;padding:6px 10px}
+    .strd input{width:92px;min-height:38px;font-size:17px}
+    .strdwrap{grid-template-columns:92px minmax(130px,1fr) 88px;flex-basis:390px;min-width:min(390px,100%)}
+    .strdcounterval{min-height:38px;font-size:16px}
+    .stickybar .val{font-size:20px}
+  }
+  @media (max-width:639px){
+    .day{grid-template-columns:46px 1fr;padding:8px 9px;gap:4px 8px}
+    .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .datebox .dnum{font-size:27px}
+    select,input[type="text"],input[type="search"],input[type="password"]{min-height:44px;padding:7px 9px}
+    .quick button{min-height:44px;padding:6px 4px;font-size:15px}
+    .montastrip{padding:5px 6px}
+    .busrow .btn{min-height:44px;padding:7px 7px}
+    .strdwrap{grid-template-columns:82px minmax(0,1fr) 80px;gap:5px}
+    .strd input{width:82px;min-height:44px;font-size:18px}
+    .strdcounterval{min-height:44px;font-size:16px}
+    .strdwrap .strdlab{min-height:34px}
+    .clearbtn{min-height:44px}
+    .stickybar{padding:5px 2px;margin:7px 0}
+    .stickybar .val{font-size:19px}
+  }
+
+  /* Badge festivo e striscetta non allargano mai la casella */
+  .day{grid-template-columns:50px minmax(0,1fr)}
+  .day>*{min-width:0}
+  .datebox{width:50px;min-width:0;overflow:hidden}
+  .festbadge{box-sizing:border-box;width:50px;max-width:50px;font-size:9.5px;line-height:1.1;padding:3px 2px;overflow-wrap:break-word}
+  .montastrip{min-width:0;max-width:100%;box-sizing:border-box}
+  @media (max-width:639px){
+    .day{grid-template-columns:46px minmax(0,1fr)}
+    .datebox{width:46px}
+    .festbadge{width:46px;max-width:46px;font-size:9px}
+  }
+
+  /* Rimodulazione spazi casella 2026-12-21: equilibrata e compatta.
+     Solo spazi/dimensioni: colori, dati, conti e funzioni invariati. */
+  .day{grid-template-columns:54px minmax(0,1fr);gap:5px 10px;padding:9px 11px}
+  .datebox{width:54px}
+  .festbadge{width:54px;max-width:54px}
+  .fields,.quick,.busnote,.result{min-width:0}
+  .fields{gap:6px}
+  .flabel,.result .lab,.strdwrap .strdlab{line-height:1.12}
+  .turnolabrow{min-height:18px}
+  .montastrip{padding:6px 9px;line-height:1.22}
+  .quick{gap:6px}
+  .busnote{gap:8px}
+  .result{gap:5px 10px;align-items:end}
+  .strdwrap{gap:6px;align-items:end}
+  .strdwrap .strdlab{min-height:29px}
+  .clearbtn{align-self:end}
+  @media (min-width:640px){
+    .day{padding:9px 12px}
+    select,input[type="text"],input[type="search"],input[type="password"]{min-height:40px;padding:7px 9px}
+    .quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .quick button{min-height:40px;padding:7px 5px}
+    .busrow .btn{min-height:40px}
+    .strd input,.strdcounterval{min-height:40px}
+    .clearbtn{min-height:40px}
+  }
+  @media (max-width:639px){
+    .day{grid-template-columns:48px minmax(0,1fr);gap:5px 8px;padding:9px}
+    .datebox{width:48px}
+    .festbadge{width:48px;max-width:48px}
+    .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+    select,input[type="text"],input[type="search"],input[type="password"]{min-height:44px;padding:8px 9px}
+    .quick{grid-template-columns:1fr 1fr;gap:6px}
+    .quick button{min-height:44px;padding:7px 5px}
+    .busnote{gap:7px}
+    .busrow .btn{min-height:44px}
+    .montastrip{padding:6px 7px}
+    .result{gap:5px 9px}
+    .strdwrap{grid-template-columns:84px minmax(0,1fr) 82px;gap:5px}
+    .strd input{width:84px;min-height:44px}
+    .strdcounterval{min-height:44px}
+    .strdwrap .strdlab{min-height:32px}
+    .clearbtn{min-height:44px}
+  }
+
+  /* Periodo e Turno allineati: stessa larghezza, altezza ed etichette */
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .fields>div{min-width:0;width:100%}
+  .fields>div:first-child>.flabel,.fields .turnolabrow{height:20px;min-height:20px;margin:0 0 3px;display:flex;align-items:center;line-height:1.12}
+  .fields .turnolabrow{justify-content:space-between}
+  .fields select[data-f="period"],.fields .turnofield{width:100%;height:40px;min-height:40px;box-sizing:border-box}
+  .fields .turnofield input[type="text"]{height:100%;min-height:0;padding-top:0;padding-bottom:0}
+  .fields .turnoarrow{height:100%;min-height:0}
+  @media (max-width:639px){
+    .fields select[data-f="period"],.fields .turnofield{height:44px;min-height:44px}
+  }
+
+  /* Contenimento definitivo badge festivo: colonna data fissa */
+  .day{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+  .day>*{min-width:0;max-width:100%}
+  .datebox{box-sizing:border-box;overflow:hidden}
+  .festbadge{display:block;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal}
+  .montastrip{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+  @media (min-width:640px){.montastrip{grid-column:2}}
+  /* Telefono: striscetta allineata ai campi (colonna 2, dopo la data),
+     non a tutta larghezza; carattere ridotto e ritorno a capo pulito
+     sulle scritte lunghe, senza allargare casella o badge festivo. */
+  @media (max-width:639px){
+    .montastrip{grid-column:2;font-size:clamp(11.5px,3.5vw,13px);line-height:1.25;padding:5px 6px;letter-spacing:-.1px;text-wrap:balance;overflow-wrap:break-word}
+  }
+
+  /* Badge Festivo lavorato in riga Periodo, sopra la striscetta:
+     mai a fianco della striscetta, mai allargamento casella. */
+  .periodlabrow{height:20px;min-height:20px;margin:0 0 3px;display:flex;align-items:center;gap:6px;line-height:1.12;min-width:0}
+  .periodlabrow .festbadge{margin:0;width:auto;max-width:100%;white-space:nowrap;font-size:10.5px;line-height:1.3;padding:1px 7px;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:639px){.periodlabrow .festbadge{font-size:10px;padding:1px 6px}}
+
+  .festrow{grid-column:2;display:flex;justify-content:flex-start;min-width:0;margin-top:-1px}
+  .festrow .festbadge{margin:0;width:auto;max-width:100%;white-space:nowrap;font-size:10.5px;line-height:1.3;padding:1px 8px}
+
+  /* Riepilogo: PC tabella dettagliata mesi, niente quadratini; telefono solo quadratini, niente tabella/totale sotto */
+  .sumtablewrap{display:none;overflow-x:clip;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);box-sizing:border-box;max-width:100%}
+  .sumtable{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(12px,1.35vw,14px);font-variant-numeric:tabular-nums}
+  .sumtable th,.sumtable td{box-sizing:border-box;padding:8px clamp(3px,.7vw,9px);text-align:right;white-space:nowrap;overflow:hidden;border-bottom:1px solid var(--line)}
+  .sumtable th:first-child,.sumtable td:first-child{text-align:left;font-weight:800;white-space:normal;overflow-wrap:break-word}
+  .sumtable thead th{color:var(--muted);font-size:clamp(10.5px,1.1vw,12.5px);line-height:1.15;white-space:normal;overflow-wrap:break-word;vertical-align:bottom}
+  .sumtable th:nth-child(1),.sumtable td:nth-child(1){width:13%}
+  .sumtable th:nth-child(2),.sumtable td:nth-child(2){width:7%}
+  .sumtable th:nth-child(3),.sumtable td:nth-child(3){width:11%}
+  .sumtable th:nth-child(4),.sumtable td:nth-child(4){width:7%}
+  .sumtable th:nth-child(5),.sumtable td:nth-child(5){width:7%}
+  .sumtable th:nth-child(6),.sumtable td:nth-child(6){width:10%}
+  .sumtable th:nth-child(7),.sumtable td:nth-child(7){width:13%}
+  .sumtable th:nth-child(8),.sumtable td:nth-child(8){width:9%}
+  .sumtable th:nth-child(9),.sumtable td:nth-child(9){width:12%}
+  .sumtable th:nth-child(10),.sumtable td:nth-child(10){width:11%}
+  .sumtable tbody tr:last-child td{border-bottom:0}
+  .sumtable tfoot td{font-weight:800;background:var(--accent-soft);border-top:2px solid var(--accent);border-bottom:0}
+  @media (min-width:640px){ .sumcard.month,.sumcard.semester,.sumcard.total{display:none} .sumtablewrap{display:block} }
+  @media (max-width:639px){ .sumcard.total,.sumtablewrap{display:none} }
+
+  .feriebox{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  .feriebox h3{margin:0 0 8px;font-size:15px}
+  .feriefields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .feriefields input[type="number"],.feriefields select{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+  .stickybar .lab{line-height:1.12}
+
+  .feriefields>*{min-width:0;display:flex;flex-direction:column}
+  .feriefields .flabel{min-height:30px;display:flex;align-items:flex-end;line-height:1.15;overflow-wrap:break-word;font-size:11px;letter-spacing:.02em}
+  .feriefields input[type="number"],.feriefields select{box-sizing:border-box;height:46px}
+  .stickybar{align-items:stretch}
+  .stickybar .cell{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+  .stickybar .lab{min-height:25px;display:flex;align-items:flex-end;justify-content:center;line-height:1.12;overflow-wrap:break-word}
+  .stickybar .val{min-height:30px;display:flex;align-items:center;justify-content:center}
+
+  /* Come v21: barra in posizione naturale sotto il nome; quando
+     scorrendo arriva in alto resta incollata sopra la giornata. */
+  .stickybar{position:-webkit-sticky;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));left:auto;transform:none;width:auto;z-index:50}
+  html{scroll-padding-top:88px}
+  .screen{scroll-padding-top:88px}
+
+  /* Sezione nome e Ferie compatte: stessa lettura, meno larghezza */
+  .namebox{padding:9px 10px;margin-bottom:10px}
+  .namebox .nlab{margin-bottom:5px}
+  .opchips{margin-bottom:7px}
+  .opchip{min-height:40px;padding:6px 12px}
+  .namegrid{gap:6px 9px}
+  .opfields{gap:6px}
+  .opfields .flabel{margin-bottom:2px}
+  .opfields input{min-height:42px;padding:7px 9px}
+  .minisum{padding:7px 9px}
+  .minisum dl{gap:1px 7px;line-height:1.28}
+  .opbtns{gap:6px;margin-top:7px}
+  .opbtns .btn{min-height:42px;padding:7px 10px}
+  .feriebox{margin-top:8px;padding-top:8px}
+  .feriebox h3{margin-bottom:5px;font-size:14px}
+  .feriefields{gap:5px}
+  .feriefields .flabel{min-height:24px;font-size:10.5px}
+  .feriefields input[type="number"],.feriefields select{height:42px;min-height:42px;padding:5px 3px;font-size:15px;border-radius:9px}
+  @media (min-width:640px){
+    .namegrid{grid-template-columns:minmax(0,520px) 218px;justify-content:start}
+    .opfields{grid-template-columns:minmax(0,1fr) 132px}
+    .opbtns{flex-wrap:nowrap}
+    .opbtns .btn{white-space:nowrap}
+    .feriebox{max-width:520px}
+    .feriefields{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (max-width:639px){
+    .namebox{padding:8px}
+    .namegrid{grid-template-columns:minmax(0,1fr) 124px;gap:6px}
+    .minisum{padding:6px 7px}
+    .minisum dl{font-size:11.5px;gap:1px 4px}
+    .opbtns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+    .opbtns #btnOpSave{grid-column:1/-1;min-height:44px}
+    .opbtns .btn{min-height:44px;padding:6px 4px;font-size:13px}
+    .feriefields{gap:4px}
+    .feriefields .flabel{font-size:9.5px;letter-spacing:0}
+    .feriefields input[type="number"],.feriefields select{height:44px;min-height:44px}
+  }
+
+  /* Compattezza generale: stessi contenuti/funzioni, spazi ridotti e allineati */
+  body{line-height:1.32}
+  .wrap{padding-bottom:28px}
+  header.top{padding-top:7px}
+  .top h1{font-size:clamp(26px,6vw,36px);line-height:1}
+  .top .dld{margin-top:1px;font-size:12px;line-height:1.15}
+  .top .sub{margin-top:2px;font-size:13.5px;line-height:1.2}
+  .helptext{margin-bottom:6px;font-size:14px;line-height:1.3}
+  .namebox{padding:8px 9px;margin-bottom:8px;border-radius:13px}
+  .namebox .nlab{margin-bottom:4px;font-size:13px;line-height:1.15}
+  .opchips{gap:5px;margin-bottom:6px}
+  .opchip{min-height:38px;padding:5px 11px;font-size:14px}
+  .namegrid{gap:5px 8px}
+  .opfields{gap:5px}
+  .minisum{padding:6px 8px;border-radius:12px}
+  .minisum dl{gap:0 6px;line-height:1.24}
+  .opbtns{gap:5px;margin-top:6px}
+  .opbtns .btn{min-height:40px;padding:6px 9px}
+  .feriebox{margin-top:7px;padding-top:7px}
+  .feriebox h3{margin-bottom:4px;line-height:1.15}
+  .feriefields{gap:4px}
+  .feriefields .flabel{min-height:22px}
+  .feriefields input[type="number"],.feriefields select{height:40px;min-height:40px}
+  .stickybar{padding:4px 3px;border-radius:12px}
+  .stickybar .cell{padding:1px 4px}
+  .stickybar .lab{min-height:21px;font-size:10px}
+  .stickybar .val{min-height:26px;font-size:20px;line-height:1.05}
+  html,.screen{scroll-padding-top:88px}
+  nav.tabs{gap:6px;margin-bottom:8px}
+  nav.tabs button{min-height:42px;padding:5px 7px;border-radius:11px;font-size:15px;line-height:1.15}
+  .months{gap:6px;margin-bottom:8px}
+  .months button{min-height:44px;padding:4px 3px;border-radius:11px;line-height:1.12}
+  .months button .m{font-size:15px}
+  .months button .s{font-size:12px}
+  .semlabel{margin-top:1px;font-size:11px;line-height:1.15}
+  .toolbar{gap:6px;margin:3px 0 8px}
+  .btn{min-height:40px;padding:7px 11px;border-radius:10px;font-size:14.5px;line-height:1.18}
+  .btn.big{min-height:50px;padding:8px 10px;border-radius:12px;font-size:17px}
+  .transfer{gap:8px;margin:8px 0}
+  .exportcol{gap:4px}
+  .lastcopy{font-size:13px;line-height:1.25}
+  .drivebox{margin:8px 0}
+  .drivebox input[type="email"]{min-height:46px;padding:9px 10px;font-size:16px;border-radius:11px}
+  .drivefreq{gap:6px;margin:7px 0}
+  .drivefreq button{min-height:46px;padding:7px 3px;border-radius:12px;font-size:14.5px;line-height:1.15}
+  .drivebox #btnDriveRestore{margin-top:6px}
+  .drivestatus{margin-top:7px;font-size:14px;line-height:1.3}
+  .days{gap:5px}
+  .day{gap:4px 9px;padding:8px 10px;border-radius:12px}
+  .datebox .dnum{font-size:27px;line-height:1.02}
+  .datebox .dow{font-size:12px;line-height:1.15}
+  .datebox .full{font-size:11px;line-height:1.15}
+  .todaybadge{margin-top:3px;padding:2px 7px;font-size:11px}
+  .fields{gap:5px}
+  .fields>div:first-child>.flabel,.fields .turnolabrow,.periodlabrow{height:18px;min-height:18px;margin-bottom:2px}
+  .flabel{font-size:11px;margin-bottom:1px}
+  select,input[type="text"],input[type="number"],input[type="search"],input[type="password"]{min-height:40px;padding:6px 8px;border-radius:10px;font-size:14.5px}
+  .fields select[data-f="period"],.fields .turnofield{height:40px;min-height:40px}
+  .montastrip{padding:5px 7px;font-size:13.5px;line-height:1.18;border-radius:9px}
+  .quick{gap:5px}
+  .quick button{min-height:40px;padding:6px 4px;border-radius:10px;font-size:14.5px;line-height:1.15}
+  .busnote{gap:7px}
+  .buschips{gap:4px;margin-bottom:4px}
+  .buschip{padding:3px 5px 3px 10px;font-size:14px}
+  .buschip button{min-height:32px;min-width:32px}
+  .busrow{gap:5px}
+  .busrow .btn{min-height:40px;padding:6px 9px}
+  .bussuggest{margin-top:3px}
+  .bussuggest button{min-height:44px;padding:7px 11px;font-size:15px}
+  .turnosuggest button{min-height:44px;padding:7px 10px}
+  .result{gap:4px 9px}
+  .result .num{font-size:17px}
+  .strdwrap{gap:5px}
+  .strdwrap .strdlab{min-height:27px}
+  .strd input{width:90px;min-height:40px;font-size:17px}
+  .strdcounterval{min-height:40px;padding:5px 3px;font-size:16px;border-radius:10px}
+  .clearbtn{min-height:40px;padding:6px 9px;font-size:13.5px}
+  .panel{padding:10px 11px;margin-bottom:8px;border-radius:12px}
+  .panel h3{margin-bottom:3px;font-size:15.5px;line-height:1.2}
+  .panel .row{gap:6px;margin-top:7px}
+  .err,.okmsg{margin-top:6px;line-height:1.3}
+  .sum-simple{padding:9px 11px;margin-bottom:8px;border-radius:12px;font-size:15px;line-height:1.3}
+  .sum-simple strong{font-size:17px}
+  .sumgrid{gap:7px;margin-bottom:8px}
+  .sumcard{padding:8px 10px;border-radius:11px}
+  .sumcard h3{margin-bottom:4px;font-size:14px;line-height:1.18}
+  .sumcard dl{gap:1px 8px;font-size:13px;line-height:1.28}
+  .sumtablewrap{margin-bottom:8px;border-radius:12px}
+  .sumtable th,.sumtable td{padding-top:6px;padding-bottom:6px}
+  .wlist{gap:6px}
+  .witem{padding:6px 9px;border-radius:10px;line-height:1.25}
+  .note{padding:9px 11px;margin:8px 0;border-radius:11px;font-size:13.5px;line-height:1.32}
+  .confirmbox{padding:11px;margin-bottom:8px;border-radius:12px}
+  .confirmbox p{margin-bottom:7px;font-size:15px;line-height:1.32}
+  .confirmbox button{min-height:44px;padding:7px 10px;font-size:15px}
+  h2.sec{margin:6px 0 7px;font-size:20px;line-height:1.1}
+  .steps li{margin-bottom:6px;line-height:1.32}
+  .helpbox{padding:9px 11px;margin:8px 0;border-radius:12px;line-height:1.32}
+  .helpbox ul{margin:5px 0 2px}
+  .helpbox li{margin-bottom:5px}
+  footer{margin-top:16px;font-size:13px;line-height:1.32}
+  @media (max-width:639px){
+    .wrap{padding:0 8px 28px}
+    header.top{padding-top:calc(5px + env(safe-area-inset-top,0px))}
+    .top h1{font-size:24px}
+    .namebox{padding:7px}
+    .namegrid{grid-template-columns:minmax(0,1fr) 120px;gap:5px}
+    .opchip{min-height:44px}
+    .opfields input{min-height:44px}
+    .opbtns .btn,.opbtns #btnOpSave{min-height:44px}
+    .feriefields input[type="number"],.feriefields select{height:44px;min-height:44px}
+    .stickybar .cell{padding:1px 2px}
+    .stickybar .lab{min-height:20px;font-size:8.5px}
+    .stickybar .val{min-height:25px;font-size:18px}
+    nav.tabs{gap:5px;margin-bottom:7px}
+    nav.tabs button{min-height:48px;padding:5px 4px;font-size:14.5px}
+    .months{gap:5px;margin-bottom:7px}
+    .months button{min-height:48px}
+    .btn{min-height:44px;padding:7px 9px}
+    .btn.big{min-height:54px}
+    .drivebox input[type="email"],.drivefreq button{min-height:48px}
+    .day{grid-template-columns:46px minmax(0,1fr);gap:4px 7px;padding:7px 8px}
+    .datebox{width:46px}
+    .festbadge{width:46px;max-width:46px}
+    .fields{gap:5px}
+    select,input[type="text"],input[type="number"],input[type="search"],input[type="password"]{min-height:44px;padding:7px 8px;font-size:15.5px}
+    .fields select[data-f="period"],.fields .turnofield{height:44px;min-height:44px}
+    .montastrip{padding:5px 6px}
+    .quick{gap:5px}
+    .quick button{min-height:44px;padding:6px 3px;font-size:14.5px}
+    .busnote{gap:6px}
+    .busrow .btn{min-height:44px}
+    .bussuggest button,.turnosuggest button{min-height:48px}
+    .strdwrap{grid-template-columns:80px minmax(0,1fr) 78px;gap:4px}
+    .strd input{width:80px;min-height:44px}
+    .strdcounterval{min-height:44px}
+    .clearbtn{min-height:44px}
+    .panel{padding:9px}
+    .confirmbox button{min-height:48px}
+  }
+  .wrap{padding-top:0}
+  .namebox{margin-bottom:5px}
+  nav.tabs{margin-top:0}
+
+  /* Ferie cellulare compatte: quattro campi in una riga, etichette corte allineate */
+  @media (max-width:639px){
+    .feriebox{margin-top:6px;padding-top:6px}
+    .feriebox h3{margin:0 0 3px;font-size:13px;line-height:1.1}
+    .feriefields{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+    .feriefields .flabel{min-height:0;height:15px;margin:0 0 2px;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.1;letter-spacing:0;white-space:nowrap;overflow:hidden}
+    .feriefields input[type="number"],.feriefields select{height:44px;min-height:44px;padding:4px 2px;font-size:15px;border-radius:8px}
+  }
+  @container phone (max-width:639px){
+    .feriebox{margin-top:6px;padding-top:6px}
+    .feriebox h3{margin:0 0 3px;font-size:13px;line-height:1.1}
+    .feriefields{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+    .feriefields .flabel{min-height:0;height:15px;margin:0 0 2px;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.1;letter-spacing:0;white-space:nowrap;overflow:hidden}
+    .feriefields input[type="number"],.feriefields select{height:44px;min-height:44px;padding:4px 2px;font-size:15px;border-radius:8px}
+  }
 </style>
-</head>
+<style id="stickybar-fix">
+html,body,.wrap{overflow:visible!important}
+.stickybar{position:-webkit-sticky!important;position:sticky!important;top:calc(8px + env(safe-area-inset-top,0px))!important;z-index:50!important}
+.screen .stickybar{top:42px!important}
+@media (max-width:440px){.screen .stickybar{top:calc(8px + env(safe-area-inset-top,0px))!important}}
+.stickybar.is-fixed{position:fixed!important;margin-top:0!important;margin-bottom:0!important}
+/* × autobus toccabile 44px senza allargare la chip */
+.buschips{gap:4px;margin-bottom:4px}
+.buschip{padding:0 0 0 8px;gap:0;min-height:44px}
+.buschip button{min-width:44px!important;min-height:44px!important;width:44px;height:44px;padding:0!important;margin:0!important}
+/* Compattezza finale: meno aria, testi e tocchi invariati */
+.wrap{padding-left:10px;padding-right:10px;padding-bottom:22px}
+header.top{padding-top:calc(5px + env(safe-area-inset-top,0px))}
+.namebox{margin-bottom:4px}
+.stickybar{margin-top:7px;margin-bottom:7px}
+nav.tabs{margin-bottom:6px}
+.months{margin-bottom:6px}
+.toolbar{margin-bottom:6px}
+.days{gap:4px}
+.day{padding-top:7px;padding-bottom:7px}
+.panel,.sumcard,.sum-simple{margin-bottom:6px}
+.feriebox{margin-top:6px;padding-top:6px}
+@media (max-width:639px){.wrap{padding-left:7px;padding-right:7px}.day{padding-left:7px;padding-right:7px}}
+</style></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -554,6 +970,15 @@
         <button class="btn danger" id="btnOpDel">Elimina persona</button>
       </div>
     </div>
+    <section class="feriebox" aria-label="Ferie">
+      <h3>Ferie</h3>
+      <div class="feriefields">
+        <div><label class="flabel" for="feriePregresse">Pregresse</label><input type="number" id="feriePregresse" value="0" min="0" max="999" step="1" inputmode="numeric" /></div>
+        <div><label class="flabel" for="ferieSpettanza">Spettanza</label><select id="ferieSpettanza"><option value="25">25</option><option value="26" selected>26</option></select></div>
+        <div><label class="flabel" for="ferieExfest">ExFEST</label><input type="number" id="ferieExfest" value="4" min="0" max="999" step="1" inputmode="numeric" /></div>
+        <div><label class="flabel" for="ferieGodute">Godute</label><input type="number" id="ferieGodute" value="0" min="0" max="999" step="1" inputmode="numeric" /></div>
+      </div>
+    </section>
     <div id="opSimilarConfirm" class="confirmbox hidden" style="margin:12px 0 0" role="alertdialog" aria-labelledby="opSimilarConfirmText">
       <p id="opSimilarConfirmText"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -576,6 +1001,7 @@
     <div class="cell"><div class="lab">Media al giorno</div><div class="val" id="kpiMedia">—</div></div>
     <div class="cell"><div class="lab">Giorni inseriti</div><div class="val" id="kpiGiorni">0 <small>/ 365</small></div></div>
     <div class="cell" id="kpiMalattiaCell" aria-label="Giorni di malattia segnati: 0"><div class="lab">Malattia</div><div class="val" id="kpiMalattia">0</div></div>
+    <div class="cell" id="kpiFerieCell" aria-label="Ferie residue: 26"><div class="lab">Ferie residue</div><div class="val" id="kpiFerie">26</div></div>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Sezioni">
@@ -628,11 +1054,11 @@
         <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Su un apparecchio già con i tuoi giorni l'app non chiede il ripristino all'apertura: usa «Ripristina copia da Drive» solo a mano quando vuoi. Su un apparecchio nuovo senza giorni, dopo mail e permesso Google, propone una volta la copia della stessa persona. Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria. Nelle festività comandate lavorate Ticket e Diaria contano in base al turno principale, mentre turno ed Eccedenza non fanno saldo né media.</li>
         <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
-        <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi, per esempio un incidente o un cambio: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
+        <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 17 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 21 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -644,10 +1070,6 @@
       </div>
     </div>
     <div class="sumgrid" id="sumGrid"></div>
-    <table class="detail" id="sumTable">
-      <thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Ticket</th><th>Diaria</th><th>Somma pesi</th><th>Eccedenza</th><th>Turno di straordinario</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media al giorno</th></tr></thead>
-      <tbody></tbody>
-    </table>
   </section>
 
   <!-- VIEW: PESI -->
@@ -686,8 +1108,8 @@
         <h3>Modifica pesi</h3>
         <div class="row">
           <div class="fld"><label for="edPeriod">Periodo</label><select id="edPeriod"></select></div>
-          <div class="fld"><label for="edCode">Codice turno</label><input type="text" id="edCode" placeholder="PA530" autocomplete="off" /></div>
-          <div class="fld"><label for="edWeight">Peso (ore:min)</label><input type="text" id="edWeight" placeholder="07:15" inputmode="numeric" autocomplete="off" /></div>
+          <div class="fld"><label for="edCode">Codice turno</label><input type="text" id="edCode" placeholder="Codice turno" autocomplete="off" /></div>
+          <div class="fld"><label for="edWeight">Peso (ore:min)</label><input type="text" id="edWeight" placeholder="00:00" inputmode="numeric" autocomplete="off" /></div>
         </div>
         <div class="row">
           <button class="btn primary" id="btnSaveWeight">Aggiungi / aggiorna peso</button>
@@ -700,10 +1122,24 @@
       </div>
 
       <div class="panel">
+        <h3>Monta / Smonta</h3>
+        <div class="row">
+          <div class="fld"><label for="msPeriod">Periodo</label><select id="msPeriod"></select></div>
+          <div class="fld"><label for="msCode">Codice turno</label><input type="text" id="msCode" autocomplete="off" /></div>
+          <div class="fld" style="flex:2 1 280px"><label for="msText">Scritta</label><input type="text" id="msText" autocomplete="off" /></div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnSaveMonta">Aggiungi / aggiorna</button>
+          <button class="btn danger" id="btnDelMonta">Elimina</button>
+        </div>
+        <p class="err hidden" id="msErr"></p>
+      </div>
+
+      <div class="panel">
         <h3>Autobus — parco macchine</h3>
         <p style="margin:8px 0 0;color:var(--muted)" id="busAdminCount"></p>
         <div class="row">
-          <div class="fld"><label for="busAdminNew">Matricola autobus</label><input type="text" id="busAdminNew" placeholder="34.121" inputmode="numeric" autocomplete="off" /></div>
+          <div class="fld"><label for="busAdminNew">Matricola autobus</label><input type="text" id="busAdminNew" placeholder="Matricola autobus" inputmode="numeric" autocomplete="off" /></div>
           <button class="btn primary" id="btnBusAdminAdd">Aggiungi matricola</button>
           <button class="btn" id="btnBusAdminRestore">Ripristina parco macchine</button>
         </div>
@@ -754,6 +1190,8 @@ var WEIGHTS = {"Feriale_Scol_Lu_Ve":{"PA001":"06:12","PA002":"06:42","PA003":"07
 <script>
 "use strict";
 var REF_MIN = 390; // 06:30
+var DEFAULT_MONTA_SMONTA = {"Feriale_Scol_Lu_Ve":{"PA001":"TI SMONTA PA017 11:27","PA002":"SMONTI PA017 13:47 · TI SMONTA PA039 20:26","PA003":"SMONTI PA048 13:00 · TI SMONTA PA014 19:53","PA004":"TI SMONTA PA025 11:36","PA005":"TI SMONTA PA016 12:11","PA006":"SMONTI PA094 10:35 CAMERELLE · TI SMONTA PA098 CAMERELLE 16:38","PA007":"2° PEZZO SMONTI PA034 12:02 NOCERA INF. F.S. · TI SMONTA PA041 NOCERA INF. F.S. 16:05","PA008":"SMONTI PA028 15:35 CAMERELLE","PA009":"TI SMONTA PA075 12:27","PA010":"TI SMONTA PA054 12:56","PA011":"SMONTI PA096 17:20 SCAFATI","PA012":"NESSUN CAMBIO","PA013":"TI SMONTA PA051 ANGRI CERVINIA 12:16","PA014":"SMONTI PA003 16:00","PA015":"NESSUN CAMBIO","PA016":"SMONTI PA005 12:08","PA017":"2° PEZZO SMONTI PA001 11:24 · TI SMONTA PA002 15:52","PA018":"SMONTI PA043 12:10 ANGRI SUD","PA019":"NESSUN CAMBIO","PA020":"TI SMONTA PA030 13:12","PA021":"SMONTI PA100 12:00","PA022":"SMONTI PA052 11:22 NOCERA INF. F.S.","PA023":"SMONTI PA054 15:17","PA024":"SMONTI PA091 11:00 · TI SMONTA PA035 17:30","PA025":"2° PEZZO SMONTI PA004 11:33 · TI SMONTA PA058 16:03","PA026":"SMONTI PA027 14:24","PA027":"1° PEZZO TI SMONTA PA057 11:01 · 2° PEZZO SMONTI PA046 12:17 · TI SMONTA PA026 14:27","PA028":"2° PEZZO SMONTI PA130 12:35 CAMERELLE · TI SMONTA PA008 CAMERELLE 15:38","PA029":"NESSUN CAMBIO","PA030":"1° PEZZO SMONTI PA020 13:09","PA031":"TI SMONTA PA069 ANGRI ZURLO 12:39","PA032":"SMONTI PA051 17:37 ANGRI CERVINIA","PA033":"SMONTI PA109 16:05","PA034":"TI SMONTA PA007 NOCERA INF. F.S. 12:05","PA035":"SMONTI PA024 17:30","PA036":"NESSUN CAMBIO","PA037":"TI SMONTA PA096 SCAFATI 11:02","PA038":"SMONTI PA040 13:50","PA039":"SMONTI PA002 20:23","PA040":"TI SMONTA PA038 13:53","PA041":"SMONTI PA007 16:02 NOCERA INF. F.S.","PA042":"NESSUN CAMBIO","PA043":"TI SMONTA PA018 ANGRI SUD 12:13","PA044":"SMONTI PA071 15:05 CAMERELLE","PA045":"SMONTI PA115 11:35 CAMERELLE · TI SMONTA PA104 CAMERELLE 17:38","PA046":"TI SMONTA PA027 12:20","PA047":"NESSUN CAMBIO","PA048":"TI SMONTA PA003 13:05","PA049":"TI SMONTA PA142 NOCERA INF. F.S. 12:45","PA050":"NESSUN CAMBIO","PA051":"SMONTI PA013 12:13 ANGRI CERVINIA · TI SMONTA PA032 ANGRI CERVINIA 17:40","PA052":"2° PEZZO TI SMONTA PA022 NOCERA INF. F.S. 11:25","PA053":"NESSUN CAMBIO","PA054":"2° PEZZO SMONTI PA010 12:53 · TI SMONTA PA023 15:20","PA055":"TI SMONTA PA090 11:05","PA056":"SMONTI PA154 15:29 ANGRI CERVINIA","PA057":"2° PEZZO SMONTI PA027 11:01 · TI SMONTA PA062 15:44","PA058":"SMONTI PA025 16:00","PA059":"NESSUN CAMBIO","PA060":"SMONTI PA106 13:18","PA061":"NESSUN CAMBIO","PA062":"SMONTI PA057 15:41","PA063":"NESSUN CAMBIO","PA064":"2° PEZZO SMONTI PA073 13:03 · TI SMONTA PA074 15:11","PA065":"SMONTI PA129 17:20 ANGRI SUD","PA066":"NESSUN CAMBIO","PA067":"TI SMONTA PA154 ANGRI CERVINIA 12:57","PA068":"SMONTI PA072 14:31","PA069":"SMONTI PA031 12:36 ANGRI ZURLO","PA070":"NESSUN CAMBIO","PA071":"2° PEZZO TI SMONTA PA044 CAMERELLE 15:30","PA072":"2° PEZZO SMONTI PA136 12:11 · TI SMONTA PA068 14:34","PA073":"TI SMONTA PA064 13:06","PA074":"SMONTI PA064 15:08","PA075":"1° PEZZO TI SMONTA PA100 09:00 · 2° PEZZO SMONTI PA009 12:24","PA076":"NESSUN CAMBIO · FINISCI ANGRI SUD 13:23","PA079":"NESSUN CAMBIO","PA082":"TI SMONTA PA089 14:23","PA084":"SMONTI PA099 16:05 CAMERELLE","PA088":"TI SMONTA PA110 ANGRI CITTÀ DEI RAGAZZI 12:18","PA089":"SMONTI PA082 14:20","PA090":"SMONTI PA055 11:00","PA091":"TI SMONTA PA024 11:00","PA094":"TI SMONTA PA006 CAMERELLE 10:38","PA095":"SMONTI PA134 16:50","PA096":"SMONTI PA037 11:02 SCAFATI · TI SMONTA PA011 SCAFATI 17:23","PA097":"NESSUN CAMBIO","PA098":"SMONTI PA006 16:35 CAMERELLE","PA099":"2° PEZZO TI SMONTA PA084 CAMERELLE 16:30","PA100":"SMONTI PA075 09:00 · TI SMONTA PA021 12:05","PA101":"NESSUN CAMBIO","PA103":"NESSUN CAMBIO","PA104":"SMONTI PA045 17:35 CAMERELLE","PA106":"TI SMONTA PA060 13:21","PA109":"2° PEZZO TI SMONTA PA033 16:08","PA110":"2° PEZZO SMONTI PA088 12:15 ANGRI CITTÀ DEI RAGAZZI","PA112":"TI SMONTA PA129 ANGRI CITTÀ DEI RAGAZZI 11:13","PA113":"NESSUN CAMBIO","PA115":"TI SMONTA PA045 CAMERELLE 11:38","PA117":"NESSUN CAMBIO","PA121":"SMONTI PA122 13:00 SAN MARZANO","PA122":"TI SMONTA PA121 SAN MARZANO 19:45","PA126":"NESSUN CAMBIO","PA129":"SMONTI PA112 11:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA065 ANGRI SUD 17:20","PA130":"TI SMONTA PA028 CAMERELLE 12:38","PA134":"2° PEZZO TI SMONTA PA095 16:55","PA136":"TI SMONTA PA072 12:14","PA139":"NESSUN CAMBIO","PA142":"2° PEZZO SMONTI PA049 12:42 NOCERA INF. F.S.","PA143":"NESSUN CAMBIO","PA146":"NESSUN CAMBIO","PA151":"NESSUN CAMBIO","PA152":"NESSUN CAMBIO","PA154":"2° PEZZO SMONTI PA067 12:54 ANGRI CERVINIA · TI SMONTA PA056 ANGRI CERVINIA 15:32","PA158":"NESSUN CAMBIO","PA159":"NESSUN CAMBIO","PA160":"NESSUN CAMBIO","PA514":"TI SMONTA PA516 10:40","PA515":"NESSUN CAMBIO","PA516":"SMONTI PA514 10:40","PA521":"NESSUN CAMBIO","PA522":"NESSUN CAMBIO"},"Feriale_Scol_Sab":{"PA001":"TI SMONTA PA145 11:27","PA002":"NESSUN CAMBIO","PA003":"SMONTI PA048 13:00 · TI SMONTA PA014 19:53","PA004":"TI SMONTA PA131 11:36","PA005":"TI SMONTA PA053 12:11","PA006":"SMONTI PA094 10:35 CAMERELLE · TI SMONTA PA098 CAMERELLE 16:38","PA007":"2° PEZZO SMONTI PA020 13:09","PA008":"SMONTI PA028 15:35 CAMERELLE","PA009":"TI SMONTA PA125 12:27","PA010":"TI SMONTA PA151 12:56","PA011":"SMONTI PA096 17:20 SCAFATI","PA013":"TI SMONTA PA051 ANGRI CERVINIA 12:16","PA014":"SMONTI PA003 16:00","PA015":"NESSUN CAMBIO","PA016":"SMONTI PA053 14:33","PA018":"SMONTI PA043 12:10 ANGRI SUD","PA019":"NESSUN CAMBIO","PA020":"TI SMONTA PA007 13:12","PA021":"SMONTI PA148 12:00","PA022":"SMONTI PA131 16:00","PA023":"SMONTI PA151 15:17","PA024":"SMONTI PA091 11:00 · TI SMONTA PA035 17:30","PA025":"NESSUN CAMBIO","PA026":"SMONTI PA058 14:24","PA028":"2° PEZZO SMONTI PA130 12:35 CAMERELLE · TI SMONTA PA008 CAMERELLE 15:38","PA029":"SMONTI PA109 15:20","PA031":"TI SMONTA PA069 ANGRI ZURLO 12:39","PA032":"SMONTI PA051 17:37 ANGRI CERVINIA","PA034":"TI SMONTA PA038 NOCERA INF. F.S. 11:22","PA035":"SMONTI PA024 17:30","PA036":"NESSUN CAMBIO","PA037":"TI SMONTA PA096 SCAFATI 11:02","PA038":"SMONTI PA034 11:19 NOCERA INF. F.S. · TI SMONTA PA041 NOCERA INF. F.S. 17:27","PA041":"SMONTI PA038 17:24 NOCERA INF. F.S.","PA043":"TI SMONTA PA018 ANGRI SUD 12:13","PA044":"SMONTI PA071 15:05 CAMERELLE","PA045":"SMONTI PA115 11:35 CAMERELLE · TI SMONTA PA104 CAMERELLE 17:38","PA046":"TI SMONTA PA058 12:20","PA047":"NESSUN CAMBIO","PA048":"TI SMONTA PA003 13:05","PA049":"1° PEZZO TI SMONTA PA072 07:21 · 2° PEZZO SMONTI PA053 10:42 NOCERA INF. F.S.","PA051":"SMONTI PA013 12:13 ANGRI CERVINIA · TI SMONTA PA032 ANGRI CERVINIA 17:40","PA052":"1° PEZZO TI SMONTA PA142 NOCERA INF. F.S. 15:25","PA053":"1° PEZZO TI SMONTA PA049 NOCERA INF. F.S. 10:42 · 2° PEZZO SMONTI PA005 12:08 · TI SMONTA PA016 14:36","PA055":"TI SMONTA PA090 11:05","PA056":"SMONTI PA154 15:29 ANGRI CERVINIA","PA057":"2° PEZZO SMONTI PA058 11:01 · TI SMONTA PA062 15:44","PA058":"1° PEZZO TI SMONTA PA057 11:01 · 2° PEZZO SMONTI PA046 12:17 · TI SMONTA PA026 14:27","PA059":"NESSUN CAMBIO","PA061":"2° PEZZO SMONTI PA073 13:03 · TI SMONTA PA074 15:11","PA062":"SMONTI PA057 15:41","PA065":"SMONTI PA129 17:20 ANGRI SUD","PA067":"TI SMONTA PA154 ANGRI CERVINIA 12:57","PA068":"SMONTI PA072 14:31","PA069":"SMONTI PA031 12:36 ANGRI ZURLO","PA070":"NESSUN CAMBIO","PA071":"2° PEZZO TI SMONTA PA044 CAMERELLE 15:30","PA072":"SMONTI PA049 07:21 · TI SMONTA PA068 14:34","PA073":"TI SMONTA PA061 13:06","PA074":"SMONTI PA061 15:08","PA076":"NESSUN CAMBIO · FINISCI ANGRI SUD 13:23","PA079":"NESSUN CAMBIO","PA084":"SMONTI PA099 16:05 CAMERELLE","PA088":"TI SMONTA PA110 ANGRI CITTÀ DEI RAGAZZI 12:18","PA090":"SMONTI PA055 11:00 · TI SMONTA PA095 16:55","PA091":"TI SMONTA PA024 11:00","PA094":"TI SMONTA PA006 CAMERELLE 10:38","PA095":"SMONTI PA090 16:50","PA096":"SMONTI PA037 11:02 SCAFATI · TI SMONTA PA011 SCAFATI 17:23","PA097":"NESSUN CAMBIO","PA098":"SMONTI PA006 16:35 CAMERELLE","PA099":"2° PEZZO TI SMONTA PA084 CAMERELLE 16:30","PA101":"NESSUN CAMBIO","PA103":"NESSUN CAMBIO","PA104":"SMONTI PA045 17:35 CAMERELLE","PA109":"2° PEZZO TI SMONTA PA029 15:25","PA110":"2° PEZZO SMONTI PA088 12:15 ANGRI CITTÀ DEI RAGAZZI","PA112":"TI SMONTA PA129 ANGRI CITTÀ DEI RAGAZZI 11:13","PA113":"NESSUN CAMBIO","PA115":"TI SMONTA PA045 CAMERELLE 11:38","PA118":"NESSUN CAMBIO","PA125":"2° PEZZO SMONTI PA009 12:24","PA126":"NESSUN CAMBIO","PA129":"SMONTI PA112 11:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA065 ANGRI SUD 17:20","PA130":"TI SMONTA PA028 CAMERELLE 12:38","PA131":"2° PEZZO SMONTI PA004 11:33 · TI SMONTA PA022 16:03","PA139":"NESSUN CAMBIO","PA142":"SMONTI PA052 10:44 NOCERA INF. F.S.","PA145":"2° PEZZO SMONTI PA001 11:24","PA148":"TI SMONTA PA021 14:50","PA151":"2° PEZZO SMONTI PA010 12:53 · TI SMONTA PA023 15:20","PA154":"2° PEZZO SMONTI PA067 12:54 ANGRI CERVINIA · TI SMONTA PA056 ANGRI CERVINIA 15:32","PA514":"TI SMONTA PA516 10:40","PA515":"NESSUN CAMBIO","PA516":"SMONTI PA514 10:40","PA521":"NESSUN CAMBIO","PA522":"NESSUN CAMBIO"},"Feriale_No_Scol_Lu_Ve":{"PA001":"TI SMONTA PA012 11:27","PA003":"SMONTI PA048 13:00 · TI SMONTA PA014 19:53","PA004":"TI SMONTA PA154 11:36","PA005":"1° PEZZO TI SMONTA PA007 10:03 · 2° PEZZO SMONTI PA007 12:08 · TI SMONTA PA016 14:36","PA006":"SMONTI PA094 10:35 CAMERELLE · TI SMONTA PA098 CAMERELLE 16:38","PA007":"2° PEZZO SMONTI PA005 10:03 · SMONTI PA020 13:09 · TI SMONTA PA005 15:35","PA008":"SMONTI PA028 15:35 CAMERELLE","PA009":"TI SMONTA PA025 12:27","PA010":"TI SMONTA PA059 12:56","PA011":"SMONTI PA096 17:20 SCAFATI","PA012":"SMONTI PA001 11:24 · TI SMONTA PA002 18:20","PA013":"TI SMONTA PA051 ANGRI CERVINIA 12:16","PA014":"SMONTI PA003 16:00","PA015":"NESSUN CAMBIO","PA016":"SMONTI PA005 14:33","PA017":"NESSUN CAMBIO","PA018":"1° PEZZO SMONTI PA043 12:10 ANGRI SUD","PA019":"NESSUN CAMBIO","PA020":"TI SMONTA PA007 13:12","PA021":"SMONTI PA148 12:00","PA022":"2° PEZZO SMONTI PA067 12:54 ANGRI CERVINIA · TI SMONTA PA056 ANGRI CERVINIA 15:32","PA023":"SMONTI PA059 15:17","PA024":"SMONTI PA091 11:00 · TI SMONTA PA035 17:30","PA025":"2° PEZZO SMONTI PA058 10:42 · TI SMONTA PA145 12:05 · SMONTI PA009 12:24","PA026":"SMONTI PA058 14:24","PA027":"TI SMONTA PA089 14:23","PA028":"2° PEZZO SMONTI PA130 12:35 CAMERELLE · TI SMONTA PA008 CAMERELLE 15:38","PA029":"NESSUN CAMBIO","PA031":"TI SMONTA PA069 ANGRI ZURLO 12:39","PA032":"SMONTI PA051 17:37 ANGRI CERVINIA","PA034":"TI SMONTA PA082 NOCERA INF. F.S. 12:05","PA035":"SMONTI PA024 17:30","PA036":"NESSUN CAMBIO","PA037":"TI SMONTA PA096 SCAFATI 11:02","PA038":"SMONTI PA040 13:50","PA039":"NESSUN CAMBIO","PA040":"TI SMONTA PA038 13:53","PA041":"SMONTI PA082 16:02 NOCERA INF. F.S.","PA042":"NESSUN CAMBIO","PA043":"TI SMONTA PA018 ANGRI SUD 12:13","PA044":"SMONTI PA100 15:05 CAMERELLE","PA045":"SMONTI PA115 11:35 CAMERELLE · TI SMONTA PA104 CAMERELLE 17:38","PA046":"TI SMONTA PA058 12:20","PA047":"NESSUN CAMBIO","PA048":"TI SMONTA PA003 13:05","PA049":"TI SMONTA PA053 NOCERA INF. F.S. 12:45","PA051":"SMONTI PA013 12:13 ANGRI CERVINIA · TI SMONTA PA032 ANGRI CERVINIA 17:40","PA052":"TI SMONTA PA108 NOCERA INF. F.S. 10:47","PA053":"2° PEZZO SMONTI PA049 12:42 NOCERA INF. F.S.","PA054":"NESSUN CAMBIO","PA055":"TI SMONTA PA090 11:05","PA056":"SMONTI PA022 15:29 ANGRI CERVINIA","PA057":"NESSUN CAMBIO","PA058":"1° PEZZO TI SMONTA PA025 10:42 · 2° PEZZO SMONTI PA046 12:17 · TI SMONTA PA026 14:27","PA060":"1° PEZZO SMONTI PA106 13:18","PA061":"NESSUN CAMBIO","PA062":"SMONTI PA145 16:42","PA063":"NESSUN CAMBIO","PA064":"2° PEZZO SMONTI PA073 13:03 · TI SMONTA PA074 15:11","PA065":"SMONTI PA129 17:20 ANGRI SUD","PA066":"NESSUN CAMBIO","PA067":"TI SMONTA PA022 ANGRI CERVINIA 12:57","PA069":"SMONTI PA031 12:36 ANGRI ZURLO","PA070":"NESSUN CAMBIO","PA071":"NESSUN CAMBIO","PA072":"SMONTI PA059 11:00","PA073":"TI SMONTA PA064 13:06","PA074":"SMONTI PA064 15:08","PA076":"NESSUN CAMBIO · FINISCI ANGRI SUD 13:23","PA079":"NESSUN CAMBIO","PA084":"SMONTI PA099 17:10 CAMERELLE","PA088":"TI SMONTA PA110 ANGRI CITTÀ DEI RAGAZZI 12:18","PA089":"SMONTI PA027 14:20","PA090":"SMONTI PA055 11:00 · TI SMONTA PA095 16:55","PA091":"TI SMONTA PA024 11:00","PA094":"TI SMONTA PA006 CAMERELLE 10:38","PA095":"SMONTI PA090 16:50","PA096":"SMONTI PA037 11:02 SCAFATI · TI SMONTA PA011 SCAFATI 17:23","PA097":"NESSUN CAMBIO","PA098":"SMONTI PA006 16:35 CAMERELLE","PA099":"2° PEZZO TI SMONTA PA084 CAMERELLE 17:13","PA101":"NESSUN CAMBIO","PA104":"SMONTI PA045 17:35 CAMERELLE","PA106":"TI SMONTA PA060 13:21","PA109":"NESSUN CAMBIO","PA110":"2° PEZZO SMONTI PA088 12:15 ANGRI CITTÀ DEI RAGAZZI","PA112":"TI SMONTA PA129 ANGRI CITTÀ DEI RAGAZZI 11:13","PA113":"NESSUN CAMBIO","PA115":"TI SMONTA PA045 CAMERELLE 11:38","PA121":"NESSUN CAMBIO","PA122":"NESSUN CAMBIO","PA126":"NESSUN CAMBIO","PA129":"1° PEZZO SMONTI PA112 11:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA065 ANGRI SUD 17:20","PA130":"TI SMONTA PA028 CAMERELLE 12:38","PA139":"NESSUN CAMBIO","PA142":"NESSUN CAMBIO","PA146":"NESSUN CAMBIO","PA148":"TI SMONTA PA021 12:05","PA154":"2° PEZZO SMONTI PA004 11:33","PA514":"TI SMONTA PA516 10:40","PA515":"NESSUN CAMBIO","PA516":"SMONTI PA514 10:40","PA521":"NESSUN CAMBIO","PA522":"NESSUN CAMBIO"},"Feriale_No_Scol_Sab":{"PA001":"TI SMONTA PA012 11:27","PA003":"SMONTI PA048 13:00 · TI SMONTA PA014 19:53","PA004":"TI SMONTA PA154 11:36","PA005":"1° PEZZO TI SMONTA PA007 10:03 · 2° PEZZO SMONTI PA007 12:08 · TI SMONTA PA016 14:36","PA006":"SMONTI PA094 10:35 CAMERELLE · TI SMONTA PA098 CAMERELLE 16:38","PA007":"2° PEZZO SMONTI PA005 10:03 · SMONTI PA020 13:09 · TI SMONTA PA005 15:35","PA008":"SMONTI PA028 15:35 CAMERELLE","PA009":"TI SMONTA PA025 12:27","PA010":"TI SMONTA PA059 12:56","PA011":"SMONTI PA096 17:20 SCAFATI","PA012":"SMONTI PA001 11:24 · TI SMONTA PA002 18:20","PA013":"TI SMONTA PA051 ANGRI CERVINIA 12:16","PA014":"SMONTI PA003 16:00","PA015":"NESSUN CAMBIO","PA016":"SMONTI PA005 14:33","PA017":"NESSUN CAMBIO","PA018":"1° PEZZO SMONTI PA043 12:10 ANGRI SUD","PA019":"NESSUN CAMBIO","PA020":"TI SMONTA PA007 13:12","PA021":"SMONTI PA148 12:00 · TI SMONTA PA047 17:55","PA022":"2° PEZZO SMONTI PA067 12:54 ANGRI CERVINIA · TI SMONTA PA056 ANGRI CERVINIA 15:32","PA023":"SMONTI PA059 15:17","PA024":"SMONTI PA091 11:00 · TI SMONTA PA035 17:30","PA025":"2° PEZZO SMONTI PA058 10:42 · TI SMONTA PA145 12:05 · SMONTI PA009 12:24","PA026":"SMONTI PA058 14:24","PA027":"NESSUN CAMBIO","PA028":"2° PEZZO SMONTI PA130 12:35 CAMERELLE · TI SMONTA PA008 CAMERELLE 15:38","PA029":"NESSUN CAMBIO","PA031":"TI SMONTA PA069 ANGRI ZURLO 12:39","PA032":"SMONTI PA051 17:37 ANGRI CERVINIA","PA034":"TI SMONTA PA082 NOCERA INF. F.S. 12:05","PA035":"SMONTI PA024 17:30","PA036":"NESSUN CAMBIO","PA037":"TI SMONTA PA096 SCAFATI 11:02","PA038":"NESSUN CAMBIO","PA039":"NESSUN CAMBIO","PA040":"NESSUN CAMBIO","PA041":"SMONTI PA082 16:02 NOCERA INF. F.S.","PA042":"NESSUN CAMBIO","PA043":"TI SMONTA PA018 ANGRI SUD 12:13","PA044":"SMONTI PA100 15:05 CAMERELLE","PA045":"SMONTI PA115 11:35 CAMERELLE · TI SMONTA PA104 CAMERELLE 17:38","PA046":"TI SMONTA PA058 12:20","PA047":"SMONTI PA021 17:50","PA048":"TI SMONTA PA003 13:05","PA049":"TI SMONTA PA053 NOCERA INF. F.S. 12:45","PA051":"SMONTI PA013 12:13 ANGRI CERVINIA · TI SMONTA PA032 ANGRI CERVINIA 17:40","PA052":"TI SMONTA PA108 NOCERA INF. F.S. 10:47","PA053":"2° PEZZO SMONTI PA049 12:42 NOCERA INF. F.S.","PA054":"NESSUN CAMBIO","PA055":"TI SMONTA PA090 11:05","PA056":"SMONTI PA022 15:29 ANGRI CERVINIA","PA057":"NESSUN CAMBIO","PA058":"1° PEZZO TI SMONTA PA025 10:42 · 2° PEZZO SMONTI PA046 12:17 · TI SMONTA PA026 14:27","PA060":"NESSUN CAMBIO","PA061":"2° PEZZO SMONTI PA073 13:03 · TI SMONTA PA074 15:11","PA062":"SMONTI PA145 16:42","PA063":"NESSUN CAMBIO","PA064":"NESSUN CAMBIO","PA065":"SMONTI PA129 17:20 ANGRI SUD","PA066":"NESSUN CAMBIO","PA067":"TI SMONTA PA022 ANGRI CERVINIA 12:57","PA069":"SMONTI PA031 12:36 ANGRI ZURLO","PA070":"NESSUN CAMBIO","PA071":"NESSUN CAMBIO","PA072":"SMONTI PA059 11:00","PA073":"TI SMONTA PA061 13:06","PA074":"SMONTI PA061 15:08","PA076":"NESSUN CAMBIO · FINISCI ANGRI SUD 13:23","PA079":"NESSUN CAMBIO","PA084":"SMONTI PA099 17:10 CAMERELLE","PA088":"TI SMONTA PA110 ANGRI CITTÀ DEI RAGAZZI 12:18","PA089":"NESSUN CAMBIO","PA090":"SMONTI PA055 11:00 · TI SMONTA PA095 16:55","PA091":"TI SMONTA PA024 11:00","PA094":"TI SMONTA PA006 CAMERELLE 10:38","PA095":"SMONTI PA090 16:50","PA096":"SMONTI PA037 11:02 SCAFATI · TI SMONTA PA011 SCAFATI 17:23","PA097":"NESSUN CAMBIO","PA098":"SMONTI PA006 16:35 CAMERELLE","PA099":"TI SMONTA PA084 CAMERELLE 17:13","PA101":"NESSUN CAMBIO","PA104":"SMONTI PA045 17:35 CAMERELLE","PA106":"NESSUN CAMBIO","PA110":"2° PEZZO SMONTI PA088 12:15 ANGRI CITTÀ DEI RAGAZZI","PA112":"TI SMONTA PA129 ANGRI CITTÀ DEI RAGAZZI 11:13","PA113":"NESSUN CAMBIO","PA115":"TI SMONTA PA045 CAMERELLE 11:38","PA121":"NESSUN CAMBIO","PA122":"NESSUN CAMBIO","PA126":"NESSUN CAMBIO","PA129":"1° PEZZO SMONTI PA112 11:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA065 ANGRI SUD 17:20","PA130":"TI SMONTA PA028 CAMERELLE 12:38","PA131":"NESSUN CAMBIO","PA142":"NESSUN CAMBIO","PA148":"TI SMONTA PA021 12:05","PA154":"2° PEZZO SMONTI PA004 11:33","PA514":"TI SMONTA PA516 10:40","PA515":"NESSUN CAMBIO","PA516":"SMONTI PA514 10:40","PA521":"NESSUN CAMBIO","PA522":"NESSUN CAMBIO"},"Feriale_Est_Lu_Ve":{"PA001":"TI SMONTA PA038 11:27","PA003":"SMONTI PA048 13:00 · TI SMONTA PA014 19:53","PA004":"TI SMONTA PA025 11:36","PA005":"TI SMONTA PA060 12:11","PA006":"SMONTI PA094 10:35 CAMERELLE · TI SMONTA PA098 CAMERELLE 16:38","PA007":"1° PEZZO SMONTI PA053 10:42 · 2° PEZZO SMONTI PA020 13:09 · TI SMONTA PA057 15:35","PA008":"SMONTI PA028 15:35 CAMERELLE","PA009":"TI SMONTA PA053 12:27","PA010":"TI SMONTA PA054 12:56","PA011":"SMONTI PA096 17:20 SCAFATI","PA013":"TI SMONTA PA051 ANGRI CERVINIA 12:16","PA014":"SMONTI PA003 16:00","PA015":"NESSUN CAMBIO","PA016":"SMONTI PA060 14:33","PA018":"SMONTI PA054 11:00","PA019":"NESSUN CAMBIO","PA020":"TI SMONTA PA007 13:12","PA021":"SMONTI PA148 12:00","PA022":"SMONTI PA036 16:10 ANGRI SUD","PA023":"SMONTI PA054 15:17","PA024":"SMONTI PA091 11:00 · TI SMONTA PA035 17:30","PA025":"2° PEZZO SMONTI PA004 11:33","PA026":"SMONTI PA139 14:24","PA028":"2° PEZZO SMONTI PA130 12:35 CAMERELLE · TI SMONTA PA008 CAMERELLE 15:38","PA029":"SMONTI PA109 15:20","PA030":"SMONTI PA052 11:42 NOCERA INF. F.S. · TI SMONTA PA041 NOCERA INF. F.S. 17:27","PA031":"TI SMONTA PA069 ANGRI ZURLO 12:39","PA032":"SMONTI PA051 17:37 ANGRI CERVINIA","PA035":"SMONTI PA024 17:30","PA036":"TI SMONTA PA022 ANGRI SUD 16:10","PA037":"TI SMONTA PA096 SCAFATI 11:02","PA038":"SMONTI PA001 11:24 · TI SMONTA PA039 18:20","PA039":"SMONTI PA038 18:17","PA040":"TI SMONTA PA089 14:23","PA041":"SMONTI PA030 17:24 NOCERA INF. F.S.","PA044":"SMONTI PA071 15:05 CAMERELLE","PA045":"SMONTI PA115 11:35 CAMERELLE · TI SMONTA PA104 CAMERELLE 17:38","PA046":"TI SMONTA PA139 12:20","PA047":"NESSUN CAMBIO","PA048":"TI SMONTA PA003 13:05","PA049":"TI SMONTA PA142 NOCERA INF. F.S. 12:02","PA051":"SMONTI PA013 12:13 ANGRI CERVINIA · TI SMONTA PA032 ANGRI CERVINIA 17:40","PA052":"TI SMONTA PA030 NOCERA INF. F.S. 11:45","PA053":"1° PEZZO TI SMONTA PA007 10:42 · 2° PEZZO SMONTI PA009 12:24","PA054":"1° PEZZO TI SMONTA PA018 11:00 · 2° PEZZO SMONTI PA010 12:53 · TI SMONTA PA023 15:20","PA055":"TI SMONTA PA090 11:05","PA056":"SMONTI PA154 15:29 ANGRI CERVINIA","PA057":"2° PEZZO SMONTI PA007 12:05 · TI SMONTA PA062 16:08","PA058":"NESSUN CAMBIO","PA060":"SMONTI PA005 12:08 · TI SMONTA PA016 19:16","PA061":"NESSUN CAMBIO","PA062":"SMONTI PA057 16:05","PA065":"SMONTI PA129 17:10 ANGRI SUD","PA066":"NESSUN CAMBIO","PA067":"TI SMONTA PA154 ANGRI CERVINIA 12:57","PA069":"SMONTI PA031 12:36 ANGRI ZURLO","PA070":"NESSUN CAMBIO","PA071":"2° PEZZO TI SMONTA PA044 CAMERELLE 15:30","PA072":"NESSUN CAMBIO","PA073":"TI SMONTA PA148 13:06","PA074":"SMONTI PA148 15:08","PA079":"NESSUN CAMBIO","PA084":"SMONTI PA099 16:05 CAMERELLE","PA088":"2° PEZZO TI SMONTA PA110 ANGRI CITTÀ DEI RAGAZZI 12:13","PA089":"SMONTI PA040 14:20","PA090":"SMONTI PA055 11:00 · TI SMONTA PA095 16:55","PA091":"TI SMONTA PA024 11:00","PA094":"TI SMONTA PA006 CAMERELLE 10:38","PA095":"SMONTI PA090 16:50","PA096":"SMONTI PA037 11:02 SCAFATI · TI SMONTA PA011 SCAFATI 17:23","PA097":"NESSUN CAMBIO","PA098":"SMONTI PA006 16:35 CAMERELLE","PA099":"2° PEZZO TI SMONTA PA084 CAMERELLE 16:30","PA101":"SMONTI PA110 15:20 ANGRI CITTÀ DEI RAGAZZI","PA104":"SMONTI PA045 17:35 CAMERELLE","PA106":"NESSUN CAMBIO","PA109":"2° PEZZO TI SMONTA PA029 15:25","PA110":"2° PEZZO SMONTI PA088 12:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA101 ANGRI CITTÀ DEI RAGAZZI 15:23","PA112":"2° PEZZO TI SMONTA PA129 ANGRI CITTÀ DEI RAGAZZI 11:13","PA113":"NESSUN CAMBIO","PA115":"TI SMONTA PA045 CAMERELLE 11:38","PA121":"NESSUN CAMBIO","PA122":"NESSUN CAMBIO","PA129":"SMONTI PA112 11:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA065 ANGRI SUD 17:10","PA130":"TI SMONTA PA028 CAMERELLE 12:38","PA139":"2° PEZZO SMONTI PA046 12:17 · TI SMONTA PA026 14:27","PA142":"SMONTI PA049 11:59 NOCERA INF. F.S.","PA146":"NESSUN CAMBIO","PA148":"1° PEZZO TI SMONTA PA021 12:00 · 2° PEZZO SMONTI PA073 13:03 · TI SMONTA PA074 15:11","PA151":"NESSUN CAMBIO","PA154":"2° PEZZO SMONTI PA067 12:54 ANGRI CERVINIA · TI SMONTA PA056 ANGRI CERVINIA 15:32","PA514":"TI SMONTA PA516 10:40","PA515":"NESSUN CAMBIO","PA516":"SMONTI PA514 10:40","PA521":"NESSUN CAMBIO","PA522":"NESSUN CAMBIO"},"Feriale_Est_Sab":{"PA001":"TI SMONTA PA038 11:27","PA002":"SMONTI PA038 18:17","PA003":"SMONTI PA048 13:00 · TI SMONTA PA014 19:53","PA004":"TI SMONTA PA025 11:36","PA005":"TI SMONTA PA151 12:11","PA006":"SMONTI PA094 10:35 CAMERELLE · TI SMONTA PA098 CAMERELLE 16:38","PA007":"1° PEZZO SMONTI PA053 10:42 · 2° PEZZO SMONTI PA020 13:09 · TI SMONTA PA057 15:35","PA008":"SMONTI PA028 15:35 CAMERELLE","PA009":"TI SMONTA PA053 12:27","PA010":"TI SMONTA PA027 12:56","PA011":"SMONTI PA096 17:20 SCAFATI","PA013":"TI SMONTA PA051 ANGRI CERVINIA 12:16","PA014":"SMONTI PA003 16:00","PA015":"NESSUN CAMBIO","PA016":"SMONTI PA151 14:33","PA018":"SMONTI PA027 11:00","PA019":"NESSUN CAMBIO","PA020":"TI SMONTA PA007 13:12","PA021":"SMONTI PA148 12:00","PA022":"SMONTI PA036 16:10 ANGRI SUD","PA023":"SMONTI PA027 15:17","PA024":"SMONTI PA091 11:00 · TI SMONTA PA035 17:30","PA025":"2° PEZZO SMONTI PA004 11:33","PA026":"SMONTI PA131 14:24","PA027":"1° PEZZO TI SMONTA PA018 11:00 · 2° PEZZO SMONTI PA010 12:53 · TI SMONTA PA023 15:20","PA028":"2° PEZZO SMONTI PA130 12:35 CAMERELLE · TI SMONTA PA008 CAMERELLE 15:38","PA029":"SMONTI PA109 15:20","PA030":"NESSUN CAMBIO","PA031":"TI SMONTA PA069 ANGRI ZURLO 12:39","PA032":"SMONTI PA051 17:37 ANGRI CERVINIA","PA035":"SMONTI PA024 17:30","PA036":"TI SMONTA PA022 ANGRI SUD 16:10","PA037":"TI SMONTA PA096 SCAFATI 11:02","PA038":"SMONTI PA001 11:24 · TI SMONTA PA002 18:20","PA039":"NESSUN CAMBIO","PA040":"NESSUN CAMBIO","PA041":"SMONTI PA072 17:24 NOCERA INF. F.S.","PA044":"SMONTI PA071 15:05 CAMERELLE","PA045":"SMONTI PA115 11:35 CAMERELLE · TI SMONTA PA104 CAMERELLE 17:38","PA046":"TI SMONTA PA131 12:20","PA047":"NESSUN CAMBIO","PA048":"TI SMONTA PA003 13:05","PA049":"TI SMONTA PA142 NOCERA INF. F.S. 12:02","PA051":"SMONTI PA013 12:13 ANGRI CERVINIA · TI SMONTA PA032 ANGRI CERVINIA 17:40","PA052":"TI SMONTA PA072 NOCERA INF. F.S. 11:45","PA053":"1° PEZZO TI SMONTA PA007 10:42 · 2° PEZZO SMONTI PA009 12:24","PA055":"TI SMONTA PA090 11:05","PA056":"SMONTI PA154 15:29 ANGRI CERVINIA","PA057":"2° PEZZO SMONTI PA007 12:05 · TI SMONTA PA062 16:08","PA058":"NESSUN CAMBIO","PA061":"2° PEZZO SMONTI PA073 13:03 · TI SMONTA PA074 15:11","PA062":"SMONTI PA057 16:05","PA065":"SMONTI PA129 17:10 ANGRI SUD","PA067":"TI SMONTA PA154 ANGRI CERVINIA 12:57","PA069":"SMONTI PA031 12:36 ANGRI ZURLO","PA070":"NESSUN CAMBIO","PA071":"2° PEZZO TI SMONTA PA044 CAMERELLE 15:30","PA072":"SMONTI PA052 11:42 NOCERA INF. F.S. · TI SMONTA PA041 NOCERA INF. F.S. 17:27","PA073":"TI SMONTA PA061 13:06","PA074":"SMONTI PA061 15:08","PA079":"NESSUN CAMBIO","PA084":"SMONTI PA099 16:05 CAMERELLE","PA088":"2° PEZZO TI SMONTA PA110 ANGRI CITTÀ DEI RAGAZZI 12:13","PA090":"SMONTI PA055 11:00 · TI SMONTA PA095 16:55","PA091":"TI SMONTA PA024 11:00","PA094":"TI SMONTA PA006 CAMERELLE 10:38","PA095":"SMONTI PA090 16:50","PA096":"SMONTI PA037 11:02 SCAFATI · TI SMONTA PA011 SCAFATI 17:23","PA097":"NESSUN CAMBIO","PA098":"SMONTI PA006 16:35 CAMERELLE","PA099":"2° PEZZO TI SMONTA PA084 CAMERELLE 16:30","PA101":"SMONTI PA110 15:20 ANGRI CITTÀ DEI RAGAZZI","PA104":"SMONTI PA045 17:35 CAMERELLE","PA109":"2° PEZZO TI SMONTA PA029 15:25","PA110":"2° PEZZO SMONTI PA088 12:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA101 ANGRI CITTÀ DEI RAGAZZI 15:23","PA112":"2° PEZZO TI SMONTA PA129 ANGRI CITTÀ DEI RAGAZZI 11:13","PA113":"NESSUN CAMBIO","PA115":"TI SMONTA PA045 CAMERELLE 11:38","PA129":"SMONTI PA112 11:10 ANGRI CITTÀ DEI RAGAZZI · TI SMONTA PA065 ANGRI SUD 17:10","PA130":"TI SMONTA PA028 CAMERELLE 12:38","PA131":"2° PEZZO SMONTI PA046 12:17 · TI SMONTA PA026 14:27","PA142":"SMONTI PA049 11:59 NOCERA INF. F.S.","PA148":"TI SMONTA PA021 14:50","PA154":"2° PEZZO SMONTI PA067 12:54 ANGRI CERVINIA · TI SMONTA PA056 ANGRI CERVINIA 15:32","PA514":"TI SMONTA PA516 10:40","PA515":"NESSUN CAMBIO","PA516":"SMONTI PA514 10:40","PA521":"NESSUN CAMBIO","PA522":"NESSUN CAMBIO"},"Festivo":{"PA001":"TI SMONTA PA003 11:27","PA002":"SMONTI PA003 15:52","PA003":"SMONTI PA001 11:24 · TI SMONTA PA002 15:55","PA004":"1° PEZZO TI SMONTA PA006 10:48 · 2° PEZZO SMONTI PA007 12:17 · TI SMONTA PA008 14:27","PA005":"SMONTI PA006 15:17","PA006":"SMONTI PA004 10:48 · TI SMONTA PA005 15:20","PA007":"TI SMONTA PA004 12:20","PA008":"SMONTI PA004 14:24","PA010":"NESSUN CAMBIO","PA011":"NESSUN CAMBIO","PA013":"NESSUN CAMBIO","PA014":"NESSUN CAMBIO","PA024":"SMONTI PA091 11:30 · TI SMONTA PA035 18:00","PA035":"SMONTI PA024 18:00","PA091":"TI SMONTA PA024 11:30"},"Altri_Turni":{"CAPL_1":"TI SMONTA CAPL_2 11:00","CAPL_2":"SMONTI CAPL_1 11:00 · TI SMONTA CAPL_3 17:30","CAPL_3":"SMONTI CAPL_2 17:30"}};
+var MONTA_SMONTA = JSON.parse(JSON.stringify(DEFAULT_MONTA_SMONTA));
 var DEFAULT_TABLES_JSON = JSON.stringify(WEIGHTS);
 var HOLIDAYS = { "2027-01-01":1, "2027-01-06":1, "2027-03-28":1, "2027-03-29":1, "2027-04-25":1, "2027-05-01":1, "2027-06-02":1, "2027-08-15":1, "2027-11-01":1, "2027-12-08":1, "2027-12-25":1, "2027-12-26":1 };
 var NO_SCHOOL = {
@@ -800,20 +1238,24 @@ var dataVersion = 0;
    Esporta, Importa, copia Drive, ripristino, cancellazioni e omonimi
    seguono le stesse regole in ogni percorso. */
 var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
-function lsGet(k){ try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; } }
-var lsSaveWarned=false;
-function lsSaveFailed(){
-  if(lsSaveWarned) return;
-  lsSaveWarned=true;
-  try{ toast("Non riesco a salvare su questo telefono: i dati potrebbero perdersi."); }catch(e){}
+/* Anteprima con localStorage bloccato: memoria di sessione, dati di
+   prova conservati finché la pagina resta aperta, nessun avviso. */
+var lsMemory={};
+function lsGet(k){
+  if(Object.prototype.hasOwnProperty.call(lsMemory,k)){
+    try{ return JSON.parse(lsMemory[k]); }catch(e){ return null; }
+  }
+  try{ var v=window.localStorage.getItem(k); return v? JSON.parse(v) : null; }catch(e){ return null; }
 }
 function lsSet(k,v){
-  try{ window.localStorage.setItem(k, JSON.stringify(v)); lsSaveWarned=false; return true; }
-  catch(e){ lsSaveFailed(); return false; }
+  var s=JSON.stringify(v);
+  try{ window.localStorage.setItem(k,s); delete lsMemory[k]; return true; }
+  catch(e){ lsMemory[k]=s; return true; }
 }
 function lsDel(k){
-  try{ window.localStorage.removeItem(k); lsSaveWarned=false; return true; }
-  catch(e){ lsSaveFailed(); return false; }
+  delete lsMemory[k];
+  try{ window.localStorage.removeItem(k); }catch(e){}
+  return true;
 }
 /* Due schede dello stesso browser: ogni salvataggio si unisce a quello
    già presente sul telefono confrontandolo con l'ultimo stato conosciuto
@@ -1038,6 +1480,25 @@ var busList = (function(){
 })();
 /* ---------- persone: più profili sullo stesso telefono, ognuno con i suoi giorni ---------- */
 function cleanText(v){ return String(v||"").replace(/\s+/g," ").trim(); }
+function ferieInt(v){ if(v===null||v===undefined||String(v).trim()==="") return null; var n=Number(v); return (isFinite(n)&&Math.floor(n)===n&&n>=0&&n<=999)?n:null; }
+function normalizeFerieSettings(v){
+  var o=(v&&typeof v==="object"&&!Array.isArray(v))?v:{};
+  var pre=ferieInt(o.pregresse), god=ferieInt(o.godute), ex=ferieInt(o.exfest);
+  return {pregresse:pre===null?0:pre, spettanza:(Number(o.spettanza)===25?25:26), godute:god===null?0:god, exfest:ex===null?4:ex, configured:!!o.configured};
+}
+function ferieSettingsKey(v){ var f=normalizeFerieSettings(v); return f.configured?(f.pregresse+"|"+f.spettanza+"|"+f.godute+"|"+f.exfest):""; }
+function parseFerieSettingsKey(k){
+  var m=/^(\d{1,3})\|(25|26)\|(\d{1,3})(?:\|(\d{1,3}))?$/.exec(String(k||""));
+  return m?{pregresse:+m[1],spettanza:+m[2],godute:+m[3],exfest:m[4]===undefined?4:+m[4],configured:true}:null;
+}
+function ferieCounter(settings, inserted, insertedExfest){
+  var f=normalizeFerieSettings(settings);
+  var firstHalf=Math.ceil(f.spettanza/2), secondHalf=f.spettanza-firstHalf;
+  var caps=[firstHalf,f.pregresse,secondHalf,f.exfest], left=f.godute+Math.max(0,inserted||0), used=[];
+  caps.forEach(function(cap){ var u=Math.min(cap,left); used.push(u); left-=u; });
+  var residue=[caps[0]-used[0],caps[1]-used[1],caps[2]-used[2],caps[3]-used[3]];
+  return {settings:f,firstHalf:firstHalf,secondHalf:secondHalf,inserted:Math.max(0,inserted||0),usedCurrentFirst:used[0],usedPregresse:used[1],usedCurrentSecond:used[2],usedExfest:used[3],oltre:left,residueCurrentFirst:residue[0],residuePregresse:residue[1],residueCurrentSecond:residue[2],residueCurrent:residue[0]+residue[2],residueTotal:residue[0]+residue[1]+residue[2]-left,insertedExfest:Math.max(0,insertedExfest||0),residueExfest:residue[3]};
+}
 var profiles = lsGet(LS.profiles);
 var entriesByProfile = lsGet(LS.entriesBy);
 var activeProfileId = lsGet(LS.activeProfile) || "";
@@ -1050,7 +1511,7 @@ if(!Array.isArray(profiles)){
   var legacyMatr = cleanText(lsGet(LS.matricola) || "");
   var legacyEntries = lsGet(LS.entries) || {};
   var firstId = makeProfileId();
-  profiles.push({id:firstId, name:legacyName, matricola:legacyMatr, note:""});
+  profiles.push({id:firstId, name:legacyName, matricola:legacyMatr, note:"", ferie:normalizeFerieSettings(null)});
   entriesByProfile[firstId] = legacyEntries;
   activeProfileId = firstId;
   lsSet(LS.profiles, profiles); lsSet(LS.entriesBy, entriesByProfile); lsSet(LS.activeProfile, activeProfileId);
@@ -1067,12 +1528,12 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
     if(!id || seenIds[id]) id=makeProfileId();
     seenIds[id]=1;
     cleanProfiles.push({id:id, name:String(p.name||""),
-      matricola:String(p.matricola||""), note:String(p.note||"")});
+      matricola:String(p.matricola||""), note:String(p.note||""), ferie:normalizeFerieSettings(p.ferie)});
     if(id!==p.id && entriesByProfile[p.id] && !entriesByProfile[id])
       entriesByProfile[id]=entriesByProfile[p.id];
   });
   if(!cleanProfiles.length)
-    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:""});
+    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", ferie:normalizeFerieSettings(null)});
   profiles=cleanProfiles;
   Object.keys(entriesByProfile).forEach(function(pid){
     var byDay=entriesByProfile[pid];
@@ -1161,7 +1622,7 @@ function entrySnapString(e, key){
 function canonicalProfileSnap(p){
   if(!isPlainObj(p)) return null;
   return {id:String(p.id||""), name:String(p.name||""),
-    matricola:String(p.matricola||""), note:String(p.note||"")};
+    matricola:String(p.matricola||""), note:String(p.note||""), ferie:normalizeFerieSettings(p.ferie)};
 }
 function entriesSnapString(byDay){
   var out={};
@@ -1293,6 +1754,7 @@ baseAltri=cloneJson(lsGet(LS.altri) || {});
 var curOperator = activeProfile() ? (activeProfile().name||"") : "";
 var curMatricola = activeProfile() ? (activeProfile().matricola||"") : "";
 var curNote = activeProfile() ? (activeProfile().note||"") : "";
+var curFerie = activeProfile() ? normalizeFerieSettings(activeProfile().ferie) : normalizeFerieSettings(null);
 var creatingNewPerson = false;
 function operatorLabel(){
   if(!curOperator) return "";
@@ -1351,6 +1813,7 @@ function syncFromActive(){
   curOperator = ap ? (ap.name||"") : "";
   curMatricola = ap ? (ap.matricola||"") : "";
   curNote = ap ? (ap.note||"") : "";
+  curFerie = ap ? normalizeFerieSettings(ap.ferie) : normalizeFerieSettings(null);
   entries = ap ? (entriesByProfile[ap.id]||(entriesByProfile[ap.id]={})) : {};
 }
 /* PIN unico dell'amministratore, gia' deciso: nell'app e nel file
@@ -1408,6 +1871,8 @@ var DEFAULT_PERIOD_LABEL = null;
     }
     var cal = validCalendarData(t.calendario);
     if(cal) applyCalendarData(cal);
+    var storedMonta=validMontaSmontaData(t.montaSmonta);
+    if(storedMonta) MONTA_SMONTA=storedMonta;
   }
   if(t && t.weights && typeof t.weights==="object" && !Array.isArray(t.weights) &&
      Object.keys(t.weights).length){
@@ -1756,7 +2221,7 @@ function saveTables(){
       if(sp && labels[sp]===undefined && PERIOD_LABEL[sp]) labels[sp]=PERIOD_LABEL[sp];
     });
   });
-  var local={labels:labels, weights:data, calendario:currentCalendar(), versione:tablesVersion, versioneEsportata:tablesExportedVersion, modificheLocali:tablesLocalChanges, adminPin:adminPin, adminPinPending:adminPinPending};
+  var local={labels:labels, weights:data, montaSmonta:cloneJson(MONTA_SMONTA), calendario:currentCalendar(), versione:tablesVersion, versioneEsportata:tablesExportedVersion, modificheLocali:tablesLocalChanges, adminPin:adminPin, adminPinPending:adminPinPending};
   /* due schede: se l'altra scheda ha salvato tabelle diverse da
      quelle conosciute qui, pesi ed etichette si uniscono voce per
      voce invece di sovrascriversi. Il PIN in attesa di pubblicazione
@@ -1770,6 +2235,7 @@ function saveTables(){
     try{ baseT=JSON.parse(baseTablesJson); }catch(e){ baseT=null; }
     if(baseT && baseT.weights && storedT.weights){
       local.weights=mergeMap3(baseT.weights, local.weights, storedT.weights);
+      if(baseT.montaSmonta || local.montaSmonta || storedT.montaSmonta) local.montaSmonta=mergeMap3(baseT.montaSmonta||{}, local.montaSmonta||{}, storedT.montaSmonta||{});
       local.labels=mergeMap3(baseT.labels||{}, local.labels, storedT.labels||{});
       if(jsonEq(local.calendario, baseT.calendario) && storedT.calendario)
         local.calendario=storedT.calendario;
@@ -1785,6 +2251,7 @@ function saveTables(){
       /* le tabelle unite diventano quelle in uso anche qui, così
          conti ed elenchi non restano vecchi in questa scheda */
       WEIGHTS=cloneJson(local.weights); PERIODS=Object.keys(WEIGHTS);
+      var mergedMonta=validMontaSmontaData(local.montaSmonta); if(mergedMonta) MONTA_SMONTA=mergedMonta;
       Object.keys(local.labels||{}).forEach(function(p){
         if(typeof local.labels[p]==="string" && local.labels[p]) PERIOD_LABEL[p]=local.labels[p];
       });
@@ -1990,6 +2457,34 @@ function isFixed0630(code){ return /^(RIPOSO|FERIE|MALATTIA|INFORTUNIO|LEGGE 104
    scritto nel giorno, così import, export e copia Drive restano
    coerenti cambiando apparecchio. */
 function isCalc0630(code){ return /^(DM|DI|DS|DISP)$/.test(code||""); }
+function validMontaSmontaData(v){
+  if(!v || typeof v!=="object" || Array.isArray(v)) return null;
+  var out={}, periods=Object.keys(v);
+  if(periods.length>40) return null;
+  for(var i=0;i<periods.length;i++){
+    var p=periods[i], tab=v[p];
+    if(!/^[A-Za-z0-9_ -]{1,60}$/.test(p) || !tab || typeof tab!=="object" || Array.isArray(tab)) return null;
+    out[p]={};
+    var codes=Object.keys(tab);
+    if(codes.length>300) return null;
+    for(var j=0;j<codes.length;j++){
+      var raw=String(codes[j]||"").trim().toUpperCase();
+      var c=/^CAPL_[123]$/.test(raw)?raw:normalizeTurnoCode(raw);
+      var txt=tab[codes[j]];
+      if(!c || isFixed0630(c) || isCalc0630(c) || typeof txt!=="string") return null;
+      txt=txt.replace(/\s+/g," ").trim();
+      if(!txt || txt.length>180 || /[<>&"']/.test(txt) || out[p][c]!==undefined) return null;
+      out[p][c]=txt;
+    }
+  }
+  return out;
+}
+function montaSmontaText(period, turno){
+  if(!period || !turno || isFixed0630(turno) || isCalc0630(turno)) return "";
+  var tab=MONTA_SMONTA && MONTA_SMONTA[period];
+  return tab && typeof tab[turno]==="string" ? tab[turno] : "";
+}
+
 function pesoOf(period, turno){
   if(!period||!turno) return null;
   /* codice personalizzato già nelle tabelle di quel Periodo (anche
@@ -2436,6 +2931,9 @@ function commitEntry(key, e, wasMeaningful){
   }
   else entries[key] = e;
   saveEntries();
+  /* Ferie residue nella barra: aggiornate subito col giorno appena
+     salvato, prima del ridisegno completo della pagina. */
+  try{ renderFerieCounter(); }catch(err){}
   /* se l'unione con l'altra scheda ha rimesso il giorno (modificato
      lì), la cancellazione non si registra: il giorno resta */
   if(deletedNow && !entries[key]) recordDeleted(key);
@@ -2770,6 +3268,39 @@ var TARGET = NOW < RANGE_START ? RANGE_START : (NOW > RANGE_END ? RANGE_END : NO
 var TARGET_KEY = keyOf(TARGET.getFullYear(), TARGET.getMonth(), TARGET.getDate());
 var TODAY_IN_RANGE = NOW >= RANGE_START && NOW <= RANGE_END;
 var curMonth = TARGET.getMonth();
+/* Scorrimento nel contenitore vero: finestra su PC/cellulare reale,
+   .screen nella cornice cellulare. Usato da cambio mese, vai a oggi
+   e ridisegni, così la barra non copre il punto raggiunto. */
+function safeAreaTopPx(){
+  var p=safeAreaTopPx.probe;
+  if(!p){p=safeAreaTopPx.probe=document.createElement("div");p.setAttribute("aria-hidden","true");p.style.cssText="position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";document.body.appendChild(p);}
+  return parseFloat(getComputedStyle(p).paddingTop)||0;
+}
+function stickyTopOffsetPx(){
+  var bar=document.querySelector(".stickybar");
+  var screen=bar&&bar.closest?bar.closest(".screen"):null;
+  return (screen&&window.innerWidth>440)?42:(8+safeAreaTopPx());
+}
+function scrollHostFor(el){
+  var screen=el&&el.closest?el.closest(".screen"):null;
+  return screen||null;
+}
+function scrollElementIntoPlace(el,extraAbove){
+  if(!el) return;
+  var host=scrollHostFor(el), bar=document.querySelector(".stickybar");
+  var offset=stickyTopOffsetPx()+(bar?bar.getBoundingClientRect().height:0)+8+(extraAbove||0);
+  if(host){
+    var y=el.getBoundingClientRect().top-host.getBoundingClientRect().top+host.scrollTop-offset;
+    host.scrollTo(0,Math.max(0,y));
+  }else{
+    window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-offset));
+  }
+}
+function scrollHostBy(el,delta){
+  var host=scrollHostFor(el);
+  if(host) host.scrollTop+=delta; else window.scrollBy(0,delta);
+}
+
 var monthChosenByUser=false;
 function refreshTodayFromClock(){
   var now2=new Date(correctedNowMs());
@@ -2787,7 +3318,7 @@ function refreshTodayFromClock(){
   var typingT=aeT && (aeT.tagName==="INPUT" || aeT.tagName==="SELECT" || aeT.tagName==="TEXTAREA");
   if(wasTargetMonth && !monthChosenByUser && !typingT){
     var elT=document.getElementById("day-"+TARGET_KEY);
-    if(elT) window.scrollTo(0, Math.max(0, elT.getBoundingClientRect().top+window.scrollY-252));
+    if(elT) scrollElementIntoPlace(elT,172);
   }
 }
 /* App lasciata aperta a cavallo di mezzanotte (o con l'orologio
@@ -2810,6 +3341,111 @@ function countMalattiaDays(){
   });
   return n;
 }
+function countFerieDays(){
+  return Object.keys(entries).sort().filter(function(k){ return entries[k] && normalizeTurnoCode(entries[k].turno)==="FERIE"; }).length;
+}
+function countExfestDays(){
+  return Object.keys(entries).filter(function(k){ return entries[k] && normalizeTurnoCode(entries[k].turno)==="CONGEDO FESTIVO"; }).length;
+}
+function currentFerieCounter(){ return ferieCounter(curFerie,countFerieDays(),countExfestDays()); }
+var lastFeriePregresseShown=null,lastFerieExfestShown=null,lastFerieSpettanzaShown=null;
+function fillFerieSpettanzaField(residue,base,force){
+  var el=document.getElementById("ferieSpettanza"); if(!el) return;
+  if(document.activeElement===el && !force) return;
+  var opt=document.getElementById("ferieSpettanzaResiduo");
+  if(residue===base){
+    if(opt) opt.remove();
+    el.value=String(base);
+  }else{
+    if(!opt){ opt=document.createElement("option"); opt.id="ferieSpettanzaResiduo"; opt.value="residuo"; el.insertBefore(opt,el.firstChild); }
+    opt.textContent=String(residue);
+    el.value="residuo";
+  }
+  lastFerieSpettanzaShown=residue;
+}
+function fillFerieFields(forceSpettanza,forceAll){
+  var f=normalizeFerieSettings(curFerie), c=currentFerieCounter();
+  [["feriePregresse",c.residuePregresse],["ferieExfest",c.residueExfest],["ferieGodute",f.godute]].forEach(function(pair){
+    var el=document.getElementById(pair[0]);
+    if(el && (forceAll || document.activeElement!==el)){ el.value=pair[1]; el.removeAttribute("aria-invalid"); el.classList.remove("invalid"); if(pair[0]==="feriePregresse") lastFeriePregresseShown=pair[1]; if(pair[0]==="ferieExfest") lastFerieExfestShown=pair[1]; }
+  });
+  fillFerieSpettanzaField(c.residueCurrent,f.spettanza,!!forceSpettanza);
+}
+function renderFerieCounter(forceSpettanza,forceAll){
+  var c=currentFerieCounter(), el=document.getElementById("kpiFerie");
+  if(el){ el.textContent=c.residueTotal; el.className="val"+(c.residueTotal<0?" neg":""); }
+  var cell=document.getElementById("kpiFerieCell");
+  if(cell) cell.setAttribute("aria-label","Ferie residue: "+c.residueTotal);
+  fillFerieFields(forceSpettanza,forceAll); return c;
+}
+function saveFerieSettingsFromFields(changedId){
+  var ap=activeProfile(); if(!ap) return false;
+  var shownPre=ferieInt(document.getElementById("feriePregresse").value);
+  var god=ferieInt(document.getElementById("ferieGodute").value);
+  var rawSpett=document.getElementById("ferieSpettanza").value;
+  var shownEx=ferieInt(document.getElementById("ferieExfest").value);
+  var oldSettings=normalizeFerieSettings(ap.ferie), oldPre=oldSettings.pregresse, oldEx=oldSettings.exfest, pre=oldPre, ex=oldEx;
+  var spett=rawSpett==="residuo"?oldSettings.spettanza:Number(rawSpett);
+  if(shownPre===null||god===null||shownEx===null||(spett!==25&&spett!==26)){
+    var bad=document.getElementById(changedId);
+    toast("Ferie: campo vuoto o non valido, valore precedente conservato");
+    fillFerieFields(true,true);
+    if(bad){ bad.setAttribute("aria-invalid","true"); bad.classList.add("invalid"); }
+    return false;
+  }
+  if(changedId==="feriePregresse" && shownPre!==lastFeriePregresseShown){
+    var usedPre=ferieCounter({pregresse:oldPre,spettanza:spett,godute:god,exfest:oldEx,configured:true},countFerieDays(),countExfestDays()).usedPregresse;
+    pre=shownPre+usedPre;
+  }
+  if(changedId==="ferieExfest" && shownEx!==lastFerieExfestShown){
+    var usedEx=ferieCounter({pregresse:oldPre,spettanza:spett,godute:god,exfest:oldEx,configured:true},countFerieDays(),countExfestDays()).usedExfest;
+    ex=shownEx+usedEx;
+  }
+  if(pre>999||ex>999){ toast("Ferie: valore troppo grande, valore precedente conservato"); fillFerieFields(true,true); return false; }
+  ap.ferie={pregresse:pre,spettanza:spett,godute:god,exfest:ex,configured:true};
+  syncFromActive(); saveProfiles(); renderFerieCounter(true,true); return true;
+}
+/* Invio/Fatto nei campi fissi: salva e passa al campo successivo;
+   sull'ultimo chiude la tastiera. Tab e frecce restano quelli del
+   browser; Escape esce senza lasciare il fuoco nel campo. */
+function focusNextField(id){
+  var el=document.getElementById(id); if(!el) return;
+  el.focus(); if(el.select) try{ el.select(); }catch(e){}
+}
+function wireDoneField(id, action, hint){
+  var el=document.getElementById(id); if(!el) return;
+  el.setAttribute("enterkeyhint",hint||"next");
+  function done(ev){ if(ev) ev.preventDefault(); action(el); }
+  el.addEventListener("beforeinput",function(ev){ if(isDoneInput(ev)) done(ev); });
+  el.addEventListener("keydown",function(ev){
+    if(isDoneKey(ev)) done(ev);
+    else if(ev.key==="Escape"){ ev.preventDefault(); el.blur(); }
+  });
+}
+var ferieFieldOrder=["feriePregresse","ferieSpettanza","ferieExfest","ferieGodute"];
+ferieFieldOrder.forEach(function(id,idx){
+  var el=document.getElementById(id); if(!el) return;
+  el.addEventListener("input",function(){ el.removeAttribute("aria-invalid"); el.classList.remove("invalid"); });
+  el.addEventListener("change",function(){ saveFerieSettingsFromFields(id); });
+  wireDoneField(id,function(){
+    if(!saveFerieSettingsFromFields(id)){ focusNextField(id); return; }
+    if(idx<ferieFieldOrder.length-1) focusNextField(ferieFieldOrder[idx+1]);
+    else el.blur();
+  }, idx<ferieFieldOrder.length-1?"next":"done");
+});
+wireDoneField("opName",function(){ autosaveOperatorFromFields(); focusNextField("opMatr"); });
+wireDoneField("opMatr",function(el){ document.getElementById("btnOpSave").click(); if(document.activeElement===el) el.blur(); },"done");
+wireDoneField("driveEmail",function(el){ el.dispatchEvent(new Event("change",{bubbles:true})); el.blur(); },"done");
+wireDoneField("wSearch",function(el){ renderWeights(); el.blur(); },"search");
+wireDoneField("edCode",function(){ focusNextField("edWeight"); });
+wireDoneField("edWeight",function(el){ document.getElementById("btnSaveWeight").click(); if(document.activeElement===el) el.blur(); },"done");
+wireDoneField("edNewPeriod",function(el){ document.getElementById("btnAddPeriod").click(); if(document.activeElement===el) el.blur(); },"done");
+wireDoneField("msCode",function(){ fillMontaAdmin(); focusNextField("msText"); });
+wireDoneField("msText",function(el){ document.getElementById("btnSaveMonta").click(); if(document.activeElement===el) el.blur(); },"done");
+wireDoneField("pinChangeNew",function(){ focusNextField("pinChangeNew2"); });
+wireDoneField("edPeriod",function(){ focusNextField("edCode"); });
+wireDoneField("msPeriod",function(){ focusNextField("msCode"); });
+wireDoneField("wPeriod",function(){ focusNextField("wSearch"); });
 function renderKpis(){
   var t=totalStats();
   var el=document.getElementById("kpiSaldo");
@@ -2821,6 +3457,7 @@ function renderKpis(){
   var malattia=countMalattiaDays();
   document.getElementById("kpiMalattia").textContent = malattia;
   document.getElementById("kpiMalattiaCell").setAttribute("aria-label", "Giorni di malattia segnati: "+malattia);
+  renderFerieCounter();
   /* Quadratino a fianco a nome e matricola: esattamente le 8 righe
      del quadratino del Riepilogo (Giorni, Ticket, Diaria, STRD a
      mano, Contatore da turno · non fa saldo, Saldo totale, Saldo
@@ -2859,9 +3496,7 @@ function renderKpis(){
       curMonth=i; monthChosenByUser=true; renderAll();
       /* cambiando mese si parte dall'inizio del mese, non dalla
          stessa altezza di pagina del mese di prima */
-      var dl=document.getElementById("dayList");
-      if(dl) window.scrollTo(0, Math.max(0,
-        dl.getBoundingClientRect().top+window.scrollY-110));
+      scrollElementIntoPlace(document.getElementById("dayList"),0);
     });
     pills.appendChild(b);
   });
@@ -2983,6 +3618,7 @@ function hideOpDeleteConfirm(){
   if(box) box.classList.add("hidden");
 }
 function renderOperator(){
+  fillFerieFields(); renderFerieCounter();
   renderLastExport();
   renderDrive();
   updateOpDraftHint();
@@ -3260,7 +3896,7 @@ function saveSimilarAnyway(){
 }
 function addOperator(){
   var id=makeProfileId();
-  profiles.push({id:id, name:"", matricola:"", note:""});
+  profiles.push({id:id, name:"", matricola:"", note:"", ferie:normalizeFerieSettings(null)});
   entriesByProfile[id]={};
   activeProfileId=id; syncFromActive(); saveProfiles(); saveEntries();
   fillOpFields(); renderOperator(); renderAll();
@@ -3325,7 +3961,7 @@ function deleteOperator(){
   lsSet(LS.altri, periodBeforeAltri);
   if(!profiles.length){
     var id=makeProfileId();
-    profiles.push({id:id, name:"", matricola:"", note:""});
+    profiles.push({id:id, name:"", matricola:"", note:"", ferie:normalizeFerieSettings(null)});
     entriesByProfile[id]={};
   }
   activeProfileId=profiles[0].id; syncFromActive(); saveProfiles(); saveEntries();
@@ -3600,16 +4236,19 @@ function renderDays(){
     var turnoChevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     var row=document.createElement("div");
     row.id="day-"+key;
-    row.className="day"+((dow===0||dow===6)?" weekend":"")+((e&&(e.turno||strdMin||strdTurno||dayBuses.length||dayNote.trim()))?" filled":"")+(key===TARGET_KEY?" today":"");
+    var isRedDay=(dow===0 || isCalendarHoliday(key));
+    row.className="day"+((dow===0||dow===6)?" weekend":"")+(isRedDay?" festivo-day":"")+((e&&(e.turno||strdMin||strdTurno||dayBuses.length||dayNote.trim()))?" filled":"")+(key===TARGET_KEY?" today":"");
     row.innerHTML =
-      '<div class="datebox"><span class="dnum">'+d+'</span><span class="dow">'+DOW_IT[dow]+'</span><span class="full">'+M.short+' 2027</span>'+(key===TARGET_KEY&&TODAY_IN_RANGE?'<span class="todaybadge">Oggi</span>':"")+(isFestivoLavorato(key,period,turno)?'<span class="festbadge">Festivo lavorato</span>':"")+'</div>'+
+      '<div class="datebox"><span class="dnum">'+d+'</span><span class="dow">'+DOW_IT[dow]+'</span><span class="full">'+M.short+' 2027</span>'+(key===TARGET_KEY&&TODAY_IN_RANGE?'<span class="todaybadge">Oggi</span>':"")+'</div>'+
       '<div class="fields">'+
         '<div><label class="flabel">Periodo</label><select data-f="period" aria-label="Periodo del '+d+" "+M.n+'">'+buildPeriodOptions(period)+'</select></div>'+
         '<div class="turnowrap"><div class="turnolabrow"><label class="flabel" for="turno-'+key+'">Turno</label>'+(dtBadge?'<span class="dtbadge">'+dtBadge+'</span>':"")+'</div><div class="turnofield">'+
-          '<input type="text" id="turno-'+key+'" data-f="turno" data-code="'+esc(turno)+'" data-label="'+esc(turnoLabel)+'" value="'+esc(turnoLabel)+'" placeholder="Scrivi numero turno, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="turnopanel-'+key+'" aria-label="Turno del '+d+" "+M.n+(dtBadge?", "+dtBadge:"")+': scrivi il numero o apri l\'elenco con la freccia" />'+
+          '<input type="text" id="turno-'+key+'" data-f="turno" data-code="'+esc(turno)+'" data-label="'+esc(turnoLabel)+'" value="'+esc(turnoLabel)+'" placeholder="Numero turno" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="turnopanel-'+key+'" aria-label="Turno del '+d+" "+M.n+(dtBadge?", "+dtBadge:"")+': scrivi il numero o apri l\'elenco con la freccia" />'+
           '<button type="button" class="turnoarrow" data-f="turnoArrow" aria-expanded="false" aria-controls="turnopanel-'+key+'" aria-label="Apri elenco turno del '+d+" "+M.n+'">'+turnoChevron+'</button></div>'+
           '<div class="bussuggest turnosuggest turnopanel hidden" id="turnopanel-'+key+'" data-f="turnoSuggest" role="listbox" aria-label="Elenco turno del '+d+" "+M.n+'"></div></div>'+
       '</div>'+
+      (isFestivoLavorato(key,period,turno)?'<div class="festrow"><span class="festbadge">Festivo lavorato</span></div>':"")+
+      (montaSmontaText(period,turno)?'<div class="montastrip'+(isRedDay?' festivo':'')+'" aria-label="Monta Smonta">'+esc(montaSmontaText(period,turno))+'</div>':"")+
       '<div class="quickwrap">'+
         '<div class="quick" aria-label="Scelte rapide">'+
           '<button data-q="RIPOSO" aria-pressed="'+(turno==="RIPOSO")+'">Riposo</button><button data-q="FERIE" aria-pressed="'+(turno==="FERIE")+'">Ferie</button><button data-q="MALATTIA" aria-pressed="'+(turno==="MALATTIA")+'">Malattia</button><button data-q="ALTRI">Altri Turni</button>'+
@@ -3620,7 +4259,7 @@ function renderDays(){
           '<span class="flabel">Autobus</span>'+
           (chips? '<div class="buschips">'+chips+'</div>' : "")+
           '<div class="busrow">'+
-            '<input type="text" data-f="busNew" placeholder="Es. 34.121" inputmode="numeric" autocomplete="off" aria-label="Codice autobus del '+d+" "+M.n+'" />'+
+            '<input type="text" data-f="busNew" placeholder="Matricola autobus" inputmode="numeric" autocomplete="off" aria-label="Codice autobus del '+d+" "+M.n+'" />'+
             '<button type="button" class="btn" data-f="busAdd">Aggiungi</button>'+
           '</div>'+
           '<div class="bussuggest hidden" data-f="busSuggest" aria-label="Suggerimenti matricola autobus"></div>'+
@@ -3636,7 +4275,7 @@ function renderDays(){
         '<div class="strdwrap">'+
           '<span class="strd"><label class="strdlab" for="strd-'+key+'">Eccedenza<span class="strdsub">fa saldo</span></label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9:.-]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Eccedenza del '+d+" "+M.n+': ore e minuti, fa saldo" /></span>'+
           '<span class="strdturno turnowrap"><label class="strdlab" for="strdturno-'+key+'">Turno di straordinario<span class="strdsub">codice PA · a parte</span></label><span class="turnofield">'+
-          '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero, es. 129" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno di straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
+          '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero turno" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno di straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
           '<button type="button" class="turnoarrow" data-f="strdTurnoArrow" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Apri elenco turno di straordinario del '+d+" "+M.n+'">'+turnoChevron+'</button></span>'+
           '<div class="bussuggest turnosuggest turnopanel hidden" id="strdturnopanel-'+key+'" data-f="strdTurnoSuggest" role="listbox" aria-label="Elenco turno di straordinario del '+d+" "+M.n+'"></div></span>'+
           '<span class="strdcounter"><span class="strdlab">NON FA MEDIA</span><span class="strdcounterval" data-r="strdTurnoCounter" aria-label="Contatore turno di straordinario del '+d+" "+M.n+': '+fmtDur(strdTurnoPesoVal||0)+', non fa media">'+fmtDur(strdTurnoPesoVal||0)+'</span></span>'+
@@ -3771,6 +4410,8 @@ function renderDays(){
         if(badge) badge.remove();
         var fest=dayRow.querySelector(".festbadge");
         if(fest) fest.remove();
+        var monta=dayRow.querySelector(".montastrip");
+        if(monta) monta.remove();
         dayRow.querySelectorAll("[data-q]").forEach(function(b){
           var q=b.getAttribute("data-q");
           if(q!=="CLEAR" && q!=="ALTRI") b.setAttribute("aria-pressed","false");
@@ -4664,12 +5305,11 @@ function renderSummary(){
     var who=curOperator? (" di <strong>"+esc(curOperator)+"</strong>") : "";
     simple.innerHTML = "Giorni: <strong>"+tt.count+" / "+TOTAL_DAYS+"</strong>"+who+(tt.festCount? "<br />Festivi lavorati: <strong>"+tt.festCount+"</strong>" : "")+"<br />Ticket: <strong>"+tt.ticketCount+"</strong> · Diaria: <strong>"+tt.diariaCount+"</strong>"+(tt.sumStrd? "<br />Eccedenza: <strong>"+fmtDur(tt.sumStrd)+"</strong> (fa saldo)" : "")+(tt.strdTurnoCount? "<br />Turno di straordinario: <strong>"+fmtDur(tt.sumStrdTurno)+"</strong> ("+tt.strdTurnoCount+(tt.strdTurnoCount===1?" turno":" turni")+")" : "")+"<br />Saldo totale: <strong>"+((tt.count||tt.sumStrd||tt.sumStrdTurno||tt.festCount)?fmtDur(tt.saldo):"—")+"</strong> · Media al giorno: <strong>"+(tt.count?fmtClock(tt.media):"—")+"</strong>";
   }
-  var tbody=document.querySelector("#sumTable tbody"); tbody.innerHTML="";
-  var prog=0, progHas=false;
+  var prog=0, progHas=false, tableRows="";
   MONTHS.forEach(function(M,i){
     var s=monthStats(i); prog+=s.saldo;
     if(s.count||s.sumStrd||s.sumStrdTurno||s.festCount) progHas=true;
-    var card=document.createElement("div"); card.className="sumcard";
+    var card=document.createElement("div"); card.className="sumcard month";
     card.innerHTML="<h3>"+M.n+"</h3><dl>"+
       "<dt>Giorni</dt><dd>"+s.count+"</dd>"+
       (s.festCount? "<dt>Festivi lavorati</dt><dd>"+s.festCount+"</dd>" : "")+
@@ -4681,23 +5321,11 @@ function renderSummary(){
       "<dt>Saldo progressivo</dt><dd>"+(progHas?fmtDur(prog):"—")+"</dd>"+
       "<dt>Media al giorno</dt><dd>"+(s.count?fmtClock(s.media):"—")+"</dd></dl>";
     grid.appendChild(card);
-    var tr=document.createElement("tr");
-    tr.innerHTML="<td>"+M.n+"</td>"+
-      '<td data-l="Giorni">'+s.count+"</td>"+
-      '<td data-l="Festivi lavorati">'+(s.festCount?s.festCount:"—")+"</td>"+
-      '<td data-l="Ticket">'+s.ticketCount+"</td>"+
-      '<td data-l="Diaria">'+s.diariaCount+"</td>"+
-      '<td data-l="Somma pesi">'+(s.count?fmtDur(s.sumPeso):"—")+"</td>"+
-      '<td data-l="Eccedenza">'+fmtDur(s.sumStrd)+"</td>"+
-      '<td data-l="Turno di straordinario">'+fmtDur(s.sumStrdTurno)+"</td>"+
-      '<td data-l="Saldo mese">'+((s.count||s.sumStrd||s.sumStrdTurno||s.festCount)?fmtDur(s.saldo):"—")+"</td>"+
-      '<td data-l="Saldo progressivo">'+(progHas?fmtDur(prog):"—")+"</td>"+
-      '<td data-l="Media al giorno">'+(s.count?fmtClock(s.media):"—")+"</td>";
-    tbody.appendChild(tr);
+    tableRows+="<tr><td>"+M.n+"</td><td>"+s.count+"</td><td>"+s.festCount+"</td><td>"+s.ticketCount+"</td><td>"+s.diariaCount+"</td><td>"+fmtDur(s.sumStrd)+"</td><td>"+fmtDur(s.sumStrdTurno)+"</td><td>"+((s.count||s.sumStrd||s.sumStrdTurno||s.festCount)?fmtDur(s.saldo):"—")+"</td><td>"+(progHas?fmtDur(prog):"—")+"</td><td>"+(s.count?fmtClock(s.media):"—")+"</td></tr>";
   });
   var s1=semesterStats(0,5), s2=semesterStats(6,11);
   [["Totale 1° semestre (gen – giu)",s1,SEM1_DAYS],["Totale 2° semestre (lug – dic)",s2,SEM2_DAYS]].forEach(function(pair){
-    var sc=document.createElement("div"); sc.className="sumcard";
+    var sc=document.createElement("div"); sc.className="sumcard semester";
     sc.innerHTML="<h3>"+pair[0]+"</h3><dl>"+
       "<dt>Giorni</dt><dd>"+pair[1].count+" / "+pair[2]+"</dd>"+
       (pair[1].festCount? "<dt>Festivi lavorati</dt><dd>"+pair[1].festCount+"</dd>" : "")+
@@ -4721,19 +5349,9 @@ function renderSummary(){
     "<dt>Saldo totale</dt><dd>"+((t.count||t.sumStrd||t.sumStrdTurno||t.festCount)?fmtDur(t.saldo):"—")+"</dd>"+
     "<dt>Media al giorno</dt><dd>"+(t.count?fmtClock(t.media):"—")+"</dd></dl>";
   grid.appendChild(card);
-  var tr=document.createElement("tr");
-  tr.innerHTML="<td><strong>Totale</strong></td>"+
-    '<td data-l="Giorni"><strong>'+t.count+"</strong></td>"+
-    '<td data-l="Festivi lavorati"><strong>'+(t.festCount?t.festCount:"—")+"</strong></td>"+
-    '<td data-l="Ticket"><strong>'+t.ticketCount+"</strong></td>"+
-    '<td data-l="Diaria"><strong>'+t.diariaCount+"</strong></td>"+
-    '<td data-l="Somma pesi"><strong>'+(t.count?fmtDur(t.sumPeso):"—")+"</strong></td>"+
-    '<td data-l="Eccedenza"><strong>'+fmtDur(t.sumStrd)+"</strong></td>"+
-    '<td data-l="Turno di straordinario"><strong>'+fmtDur(t.sumStrdTurno)+"</strong></td>"+
-    '<td data-l="Saldo totale"><strong>'+((t.count||t.sumStrd||t.sumStrdTurno||t.festCount)?fmtDur(t.saldo):"—")+"</strong></td>"+
-    '<td data-l="Saldo progressivo"><strong>'+((t.count||t.sumStrd||t.sumStrdTurno||t.festCount)?fmtDur(t.saldo):"—")+"</strong></td>"+
-    '<td data-l="Media al giorno"><strong>'+(t.count?fmtClock(t.media):"—")+"</strong></td>";
-  tbody.appendChild(tr);
+  var tw=document.createElement("div"); tw.className="sumtablewrap";
+  tw.innerHTML="<table class=\"sumtable\"><thead><tr><th>Mese</th><th>Giorni</th><th>Festivi lavorati</th><th>Ticket</th><th>Diaria</th><th>Eccedenza</th><th>Turno di straordinario</th><th>Saldo mese</th><th>Saldo progressivo</th><th>Media al giorno</th></tr></thead><tbody>"+tableRows+"</tbody><tfoot><tr><td>Totale anno 2027</td><td>"+t.count+" / "+TOTAL_DAYS+"</td><td>"+t.festCount+"</td><td>"+t.ticketCount+"</td><td>"+t.diariaCount+"</td><td>"+fmtDur(t.sumStrd)+"</td><td>"+fmtDur(t.sumStrdTurno)+"</td><td>"+((t.count||t.sumStrd||t.sumStrdTurno||t.festCount)?fmtDur(t.saldo):"—")+"</td><td>—</td><td>"+(t.count?fmtClock(t.media):"—")+"</td></tr></tfoot></table>";
+  grid.appendChild(tw);
 }
 /* ---------- rendering: pesi ---------- */
 /* Etichetta con la versione delle tabelle in uso: si aggiorna a
@@ -4744,7 +5362,7 @@ function renderSummary(){
    diversi senza motivo */
 function renderTablesVersionLabel(){
   var el=document.getElementById("appVersionInfo");
-  if(el) el.textContent="app del 19 dicembre 2026, tabelle versione "+tablesVersion;
+  if(el) el.textContent="tabelle versione "+tablesVersion;
 }
 function renderWeights(){
   var sel=document.getElementById("wPeriod");
@@ -4784,6 +5402,7 @@ function focusSelectSuppressed(){ return monoNow()<suppressFocusSelectUntil; }
    torna a quello sopra o sotto. Cambiando mese il giorno ricordato non
    c'è più e non si corregge niente, come prima. */
 function renderAll(preserveTyped){
+  try{ renderFerieCounter(); }catch(err){}
   var list=document.getElementById("dayList");
   var giorni=document.getElementById("view-giorni");
   var anchorId="", anchorTop=0;
@@ -4832,7 +5451,7 @@ function renderAll(preserveTyped){
     var el=document.getElementById(anchorId);
     if(el){
       var delta=el.getBoundingClientRect().top-anchorTop;
-      if(delta) window.scrollBy(0,delta);
+      if(delta) scrollHostBy(el,delta);
     }
   }
   if(focusSel){
@@ -5159,18 +5778,62 @@ document.getElementById("btnBusAdminRestore").addEventListener("click",function(
   busList=sortBuses(Object.keys(merged));
   tablesLocalChanges=true; saveTables(); saveBuses(); renderBusAdmin();
 });
+
+function montaAdminCode(){
+  var raw=String(document.getElementById("msCode").value||"").trim().toUpperCase();
+  return /^CAPL_[123]$/.test(raw)?raw:normalizeTurnoCode(raw);
+}
+function fillMontaAdmin(){
+  var p=document.getElementById("msPeriod"), c=document.getElementById("msCode"), t=document.getElementById("msText");
+  if(!p||!c||!t||document.activeElement===t) return;
+  var code=montaAdminCode();
+  t.value=(code && MONTA_SMONTA[p.value] && MONTA_SMONTA[p.value][code]) || "";
+}
+function montaAdminError(msg){
+  var e=document.getElementById("msErr");
+  if(e){ e.textContent=msg||""; e.classList.toggle("hidden",!msg); }
+}
+document.getElementById("msPeriod").addEventListener("change",fillMontaAdmin);
+document.getElementById("msCode").addEventListener("input",fillMontaAdmin);
+document.getElementById("btnSaveMonta").addEventListener("click",function(){
+  if(!adminUnlocked) return;
+  var period=document.getElementById("msPeriod").value;
+  var code=montaAdminCode();
+  var text=String(document.getElementById("msText").value||"").replace(/\s+/g," ").trim();
+  var exists=!!(WEIGHTS[period] && WEIGHTS[period][code]!==undefined);
+  if(!exists || isFixed0630(code) || isCalc0630(code)){ montaAdminError("Codice non presente nel Periodo."); return; }
+  if(!text || text.length>180 || /[<>&"']/.test(text)){ montaAdminError("Scritta non valida."); return; }
+  if(!MONTA_SMONTA[period]) MONTA_SMONTA[period]={};
+  MONTA_SMONTA[period][code]=text;
+  montaAdminError("");
+  afterTablesChanged();
+});
+document.getElementById("btnDelMonta").addEventListener("click",function(){
+  if(!adminUnlocked) return;
+  var period=document.getElementById("msPeriod").value;
+  var code=montaAdminCode();
+  var exists=!!(WEIGHTS[period] && WEIGHTS[period][code]!==undefined);
+  if(!exists || isFixed0630(code) || isCalc0630(code)){ montaAdminError("Codice non presente nel Periodo."); return; }
+  if(!MONTA_SMONTA[period]) MONTA_SMONTA[period]={};
+  MONTA_SMONTA[period][code]="NESSUN CAMBIO";
+  document.getElementById("msText").value="NESSUN CAMBIO";
+  montaAdminError("");
+  afterTablesChanged();
+});
 /* ---------- editor tabelle (solo sbloccato) ---------- */
 function syncPeriodSelects(){
-  var wSel=document.getElementById("wPeriod"), eSel=document.getElementById("edPeriod");
-  var wCur=wSel.value, eCur=eSel.value;
-  [wSel,eSel].forEach(function(sel){ sel.innerHTML=""; });
+  var wSel=document.getElementById("wPeriod"), eSel=document.getElementById("edPeriod"), mSel=document.getElementById("msPeriod");
+  var wCur=wSel.value, eCur=eSel.value, mCur=mSel?mSel.value:"";
+  [wSel,eSel,mSel].forEach(function(sel){ if(sel) sel.innerHTML=""; });
   PERIODS.forEach(function(p){
-    [wSel,eSel].forEach(function(sel){
+    [wSel,eSel,mSel].forEach(function(sel){ if(!sel) return;
       var o=document.createElement("option"); o.value=p; o.textContent=PERIOD_LABEL[p]||p; sel.appendChild(o);
     });
   });
   if(wCur && WEIGHTS[wCur]) wSel.value=wCur;
   if(eCur && WEIGHTS[eCur]) eSel.value=eCur;
+  if(mSel && mCur && WEIGHTS[mCur]) mSel.value=mCur;
+  if(typeof fillMontaAdmin==="function") fillMontaAdmin();
 }
 function afterTablesChanged(){
   /* modifica fatta a mano in Modifica: resta finché nel file centrale
@@ -5433,12 +6096,17 @@ function parseCentralTables(parsed, requireComplete){
   }
   /* impronta del PIN amministratore gia' deciso: se c'e' deve essere
      valida, altrimenti il file non viene applicato per niente */
+  var montaSmonta=null;
+  if(parsed.montaSmonta!==undefined && parsed.montaSmonta!==null){
+    montaSmonta=validMontaSmontaData(parsed.montaSmonta);
+    if(!montaSmonta) return null;
+  }
   var pin=null;
   if(parsed.adminPin!==undefined && parsed.adminPin!==null){
     pin=validAdminPinData(parsed.adminPin);
     if(!pin) return null;
   }
-  return {versione:versione, weights:weights, labels:labels, buses:buses, calendario:calendario, adminPin:pin};
+  return {versione:versione, weights:weights, labels:labels, buses:buses, calendario:calendario, adminPin:pin, montaSmonta:montaSmonta};
 }
 function applyCentralTables(data){
   /* solo tabelle più nuove, oppure lo stesso file aggiornato senza
@@ -5468,7 +6136,7 @@ function applyCentralTables(data){
     renderTablesVersionLabel();
     return "locali";
   }
-  var before=JSON.stringify({w:WEIGHTS, l:PERIOD_LABEL, b:busList, c:currentCalendar(), p:adminPin});
+  var before=JSON.stringify({w:WEIGHTS, l:PERIOD_LABEL, b:busList, c:currentCalendar(), p:adminPin, m:MONTA_SMONTA});
   var oldPinJson=JSON.stringify(adminPin);
   if(data.versione>tablesVersion){
     /* Versione più alta: il file centrale è completo e sostituisce
@@ -5500,6 +6168,7 @@ function applyCentralTables(data){
        tutto, così le matricole tolte spariscono dai suggerimenti.
        Campo autobus assente dal file: l'elenco resta com'è. */
     if(data.buses) busList=data.buses.slice();
+    if(data.montaSmonta) MONTA_SMONTA=cloneJson(data.montaSmonta);
     /* PIN: il file centrale piu' nuovo e' la verita' anche per
        l'impronta del PIN gia' deciso. Se il file non ne contiene
        nessuna, resta il PIN in vigore: non si riapre mai nessuna
@@ -5528,6 +6197,7 @@ function applyCentralTables(data){
         PERIOD_LABEL[p]=oldLabelsSame[p];
     });
     busList=data.buses.slice();
+    if(data.montaSmonta) MONTA_SMONTA=cloneJson(data.montaSmonta);
     if(data.adminPin && !adminPinPending){
       adminPin=validAdminPinData(data.adminPin);
       adminPinPending=false;
@@ -5568,6 +6238,12 @@ function applyCentralTables(data){
       adminPinPending=false;
     }
   }
+  if(data.montaSmonta && data.versione===tablesVersion && !(data.calendario && data.buses && data.buses.length && STANDARD_PERIODS.every(function(p){ return !!data.weights[p]; }))){
+    Object.keys(data.montaSmonta).forEach(function(p){
+      if(!MONTA_SMONTA[p]) MONTA_SMONTA[p]={};
+      Object.keys(data.montaSmonta[p]).forEach(function(c){ MONTA_SMONTA[p][c]=data.montaSmonta[p][c]; });
+    });
+  }
   /* calendario: arriva con una versione più alta, o con lo stesso
      file completo ripubblicato (sopra). Da un file parziale a
      stessa versione resta quello in uso. */
@@ -5576,7 +6252,7 @@ function applyCentralTables(data){
   if(data.versione>tablesExportedVersion) tablesExportedVersion=data.versione;
   tablesLocalChanges=false;
   saveTables(); saveBuses();
-  var after=JSON.stringify({w:WEIGHTS, l:PERIOD_LABEL, b:busList, c:currentCalendar(), p:adminPin});
+  var after=JSON.stringify({w:WEIGHTS, l:PERIOD_LABEL, b:busList, c:currentCalendar(), p:adminPin, m:MONTA_SMONTA});
   var pinChanged=JSON.stringify(adminPin)!==oldPinJson;
   /* PIN cambiato dal file centrale mentre l'area era aperta: si
      richiude, cosi' resta aperta solo con il PIN in vigore */
@@ -5742,7 +6418,7 @@ document.getElementById("btnExportTables").addEventListener("click",function(){
      PIN gia' deciso: mai il PIN in chiaro. */
   tablesExportedVersion=Math.max(tablesVersion, tablesExportedVersion)+1;
   saveTables();
-  var central={versione:tablesExportedVersion, labels:labels, weights:data, buses:busList, calendario:currentCalendar()};
+  var central={versione:tablesExportedVersion, labels:labels, weights:data, montaSmonta:cloneJson(MONTA_SMONTA), buses:busList, calendario:currentCalendar()};
   if(adminPin) central.adminPin=adminPin;
   var blob=new Blob([JSON.stringify(central,null,2)],{type:"application/json;charset=utf-8"});
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tabelle.json";
@@ -5806,6 +6482,7 @@ document.getElementById("fileTables").addEventListener("change",function(){
       "Codici: "+totalCodes+" ("+newCodes+(newCodes===1?" nuovo":" nuovi")+", "+changedWeights+(changedWeights===1?" peso cambiato":" pesi cambiati")+")",
       data.buses ? ("Autobus: "+data.buses.length+" ("+newBuses+(newBuses===1?" nuovo":" nuovi")+")") : "Autobus: non nel file",
       calendarLine,
+      data.montaSmonta ? "Monta / Smonta: nel file" : "Monta / Smonta: non nel file",
       data.adminPin ? "PIN amministratore: nel file, sostituisce quello in uso su questo telefono" : "PIN amministratore: non nel file, resta quello in uso",
       hasVersion ? ("Versione file: "+data.versione+" · in uso: "+tablesVersion+(data.versione<=tablesVersion?" (non più nuova)":"")) : "Versione: non nel file",
       "I giorni inseriti restano e si ricalcolano."
@@ -5827,6 +6504,12 @@ document.getElementById("fileTables").addEventListener("change",function(){
         busList=sortBuses(Object.keys(mergedBuses)); saveBuses();
       }
       if(data.calendario) applyCalendarData(data.calendario);
+      if(data.montaSmonta){
+        Object.keys(data.montaSmonta).forEach(function(p){
+          if(!MONTA_SMONTA[p]) MONTA_SMONTA[p]={};
+          Object.keys(data.montaSmonta[p]).forEach(function(c){ MONTA_SMONTA[p][c]=data.montaSmonta[p][c]; });
+        });
+      }
       if(data.adminPin){ adminPin=validAdminPinData(data.adminPin); adminPinPending=true; }
       if(hasVersion && data.versione>tablesVersion) tablesVersion=data.versione;
       if(hasVersion && data.versione>tablesExportedVersion) tablesExportedVersion=data.versione;
@@ -5841,6 +6524,7 @@ document.getElementById("btnResetTables").addEventListener("click",function(){
   if(!adminUnlocked) return;
   askConfirm("Ripristinare tabelle, autobus e calendario originali?\nI giorni inseriti restano.", function(){
     WEIGHTS=JSON.parse(DEFAULT_TABLES_JSON);
+    MONTA_SMONTA=JSON.parse(JSON.stringify(DEFAULT_MONTA_SMONTA));
     PERIODS=Object.keys(WEIGHTS);
     PERIOD_LABEL={};
     Object.keys(DEFAULT_PERIOD_LABEL||{}).forEach(function(k){ PERIOD_LABEL[k]=DEFAULT_PERIOD_LABEL[k]; });
@@ -6335,12 +7019,20 @@ function buildExportCsv(){
       rows.forEach(function(r,i){ if(i>0) r.push(i===1 ? delVal : ""); });
     }
   }
+  if(rows.length===1 && normalizeFerieSettings(curFerie).configured){
+    var onlyFerie=[curOperator||"", curMatricola||"", "", "", "", "", "", "", "", "", "", "", "", ""];
+    if(hasNoteCol) onlyFerie.push(curNote||"");
+    rows.push(onlyFerie); rowManual.push("");
+  }
   if(rows.length===1) return null;
   /* ordine in fondo al file: ... Giorni_cancellati (se ci sono
      cancellazioni, con la sua intestazione), poi Periodo_manuale;
      ogni riga ha lo stesso numero di colonne dell'intestazione */
   rows[0].push("Periodo_manuale");
   rows.forEach(function(r,i){ if(i>0) r.push(rowManual[i]||""); });
+  var ferieOut=normalizeFerieSettings(curFerie);
+  rows[0].push("Ferie_pregresse","Ferie_spettanza","Ferie_godute","Ferie_exfest");
+  rows.forEach(function(r,i){ if(i>0) r.push(ferieOut.configured?ferieOut.pregresse:"",ferieOut.configured?ferieOut.spettanza:"",ferieOut.configured?ferieOut.godute:"",ferieOut.configured?ferieOut.exfest:""); });
   return rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
 }
 document.getElementById("btnCsv").addEventListener("click",function(){
@@ -6592,7 +7284,8 @@ function driveLocalHasData(){
   return Object.keys(entries||{}).some(function(k){
       return entryHasSomething(k, entries[k]); }) ||
     Object.keys(deletedDays()).length>0 ||
-    !!String(curNote||"").trim();
+    !!String(curNote||"").trim() ||
+    normalizeFerieSettings(curFerie).configured;
 }
 function renderDrive(){
   var emailEl=document.getElementById("driveEmail");
@@ -7957,7 +8650,7 @@ function driveCsvDays(csv){
   if(!rows.length) return {days:{}, meta:{operatore:"",matricola:"",nota:""}, bad:false, deleted:{}};
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
-  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","periodoturnostraordinario","giornicancellati","periodomanuale"].forEach(function(name){
+  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","periodoturnostraordinario","giornicancellati","periodomanuale","feriepregresse","feriespettanza","feriegodute","ferieexfest"].forEach(function(name){
     var i=head.indexOf(name); if(i>=0) idx[name]=i;
   });
   var startRow=1;
@@ -7979,7 +8672,7 @@ function driveCsvDays(csv){
     var info=periodFromImportInfo(raw, date);
     return info.recognized ? info.period : "?"+raw.toLowerCase();
   };
-  var days={}, meta={operatore:"",matricola:"",nota:""}, bad=false, deleted={};
+  var days={}, meta={operatore:"",matricola:"",nota:"",ferie:""}, bad=false, deleted={};
   for(var ri=startRow; ri<rows.length; ri++){
     var r=rows[ri];
     var rowOp=cleanText(cell(r,"operatore")).toUpperCase();
@@ -7989,6 +8682,11 @@ function driveCsvDays(csv){
     if(!meta.operatore) meta.operatore=rowOp;
     if(!meta.matricola) meta.matricola=rowMatr;
     if(!meta.nota) meta.nota=cleanText(cell(r,"notapersona") || cell(r,"nota")).toUpperCase();
+    var ferieVals=[cell(r,"feriepregresse"),cell(r,"feriespettanza"),cell(r,"feriegodute"),cell(r,"ferieexfest")];
+    if(ferieVals.some(function(v){ return v!==""; })){
+      var ferieParsed=(ferieInt(ferieVals[0])!==null&&ferieInt(ferieVals[2])!==null&&(ferieVals[3]===""||ferieInt(ferieVals[3])!==null)&&(ferieVals[1]==="25"||ferieVals[1]==="26")) ? ferieVals[0]+"|"+ferieVals[1]+"|"+ferieVals[2]+"|"+(ferieVals[3]===""?"4":ferieVals[3]) : "";
+      if(!ferieParsed || (meta.ferie && meta.ferie!==ferieParsed)) bad=true; else meta.ferie=ferieParsed;
+    }
     cell(r,"giornicancellati").split(/\s+/).forEach(function(tok){
       if(!tok) return;
       var m=/^(\d{4}-\d{2}-\d{2})@(\d+)$/.exec(tok);
@@ -8067,6 +8765,7 @@ function mergeDriveCsvs(parts){
     if(parsed.meta.operatore) meta.operatore=parsed.meta.operatore;
     if(parsed.meta.matricola) meta.matricola=parsed.meta.matricola;
     if(parsed.meta.nota) meta.nota=parsed.meta.nota;
+    if(parsed.meta.ferie) meta.ferie=parsed.meta.ferie;
     Object.keys(parsed.deleted||{}).forEach(function(k){
       /* cancellazione con orologio sfasato in avanti: non può
          essere dopo il salvataggio del file che la porta, quindi
@@ -8109,7 +8808,7 @@ function mergeDriveCsvs(parts){
        matrKey(pp.meta.matricola)===matrKey(curMatricola))
       meta.matricola=pp.meta.matricola;
   });
-  var rows=[["Operatore","Matricola","Nota_giorno","Data","Giorno","Periodo","Turno","Peso","Differenza","Eccedenza","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario","Nota_persona","Giorni_cancellati","Periodo_manuale"]];
+  var rows=[["Operatore","Matricola","Nota_giorno","Data","Giorno","Periodo","Turno","Peso","Differenza","Eccedenza","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario","Nota_persona","Giorni_cancellati","Periodo_manuale","Ferie_pregresse","Ferie_spettanza","Ferie_godute","Ferie_exfest"]];
   var delVal=Object.keys(deleted).sort().map(function(k){ return k+"@"+deleted[k]; }).join(" ");
   var keys=Object.keys(days).sort();
   var label=function(pk){
@@ -8123,10 +8822,10 @@ function mergeDriveCsvs(parts){
     var date=new Date(+parts[0], (+parts[1])-1, +parts[2]);
     rows.push([meta.operatore, meta.matricola, f[6]||"", k, DOW_IT[date.getDay()],
       label(f[0]), f[1]||"", "", "", (+f[2]?fmtStrd(+f[2]):""), f[3]||"", f[4]||"", "0",
-      label(f[5]), meta.nota, idx===0?delVal:"", f[7]==="1"?"Sì":""]);
+      label(f[5]), meta.nota, idx===0?delVal:"", f[7]==="1"?"Sì":""].concat(meta.ferie?meta.ferie.split("|"):["","","",""]));
   });
   if(!keys.length)
-    rows.push([meta.operatore, meta.matricola, "", "", "", "", "", "", "", "", "", "", "0", "", meta.nota, delVal, ""]);
+    rows.push([meta.operatore, meta.matricola, "", "", "", "", "", "", "", "", "", "", "0", "", meta.nota, delVal, ""].concat(meta.ferie?meta.ferie.split("|"):["","","",""]));
   return rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
 }
 /* Doppioni Drive in conflitto tra loro: stesso giorno diverso,
@@ -8163,18 +8862,20 @@ function drivePartsConflict(parts){
     if(!parsed || parsed.bad) return true;
     parsedList.push(parsed);
   }
-  var names={}, matrs={}, notes={}, allMatr=true;
+  var names={}, matrs={}, notes={}, feries={}, allMatr=true;
   parsedList.forEach(function(parsed){
     if(parsed.meta.operatore) names[driveNameWords(parsed.meta.operatore)]=1;
     if(parsed.meta.matricola) matrs[matrKey(parsed.meta.matricola)]=1;
     else allMatr=false;
     if(parsed.meta.nota) notes[parsed.meta.nota]=1;
+    if(parsed.meta.ferie) feries[parsed.meta.ferie]=1;
   });
   if(Object.keys(matrs).length>1) return true;
   /* nota personale diversa nelle copie: unirle sceglierebbe una
      nota e butterebbe l'altra in silenzio, quindi è un conflitto
      come lo stesso giorno scritto in modo diverso */
   if(Object.keys(notes).length>1) return true;
+  if(Object.keys(feries).length>1) return true;
   if(Object.keys(names).length>1 &&
      !(allMatr && Object.keys(matrs).length===1)) return true;
   var dayFp={};
@@ -8251,6 +8952,7 @@ function driveSaveWouldLose(remoteCsv, localCsv, remoteModifiedMs){
      driveNameWords(remote.meta.operatore)!==driveNameWords(local.meta.operatore)) return true;
   if(remote.meta.matricola && matr(remote.meta.matricola)!==matr(local.meta.matricola)) return true;
   if(remote.meta.nota && remote.meta.nota!==local.meta.nota) return true;
+  if(remote.meta.ferie && remote.meta.ferie!==local.meta.ferie) return true;
   /* cancellazione registrata nella copia ma non qui (o piu' vecchia
      qui): salvarci sopra la farebbe sparire e un terzo apparecchio
      vecchio potrebbe rimettere il giorno. Conta come da non perdere:
@@ -8279,6 +8981,7 @@ function driveCsvDiffers(remoteCsv, localCsv, remoteModifiedMs){
   if(driveSaveWouldLose(remoteCsv, localCsv, remoteModifiedMs)) return true;
   var remote=driveCsvDays(remoteCsv), local=driveCsvDays(localCsv);
   if(!remote || !local) return true;
+  if(local.meta.ferie && local.meta.ferie!==remote.meta.ferie) return true;
   var localExtra=Object.keys(local.days).some(function(k){
     return !driveDayFpEq(remote.days[k], local.days[k]);
   });
@@ -8307,6 +9010,7 @@ function driveIdentityValidated(parsed){
 function driveParsedIdenticalDays(a, b){
   if(!a || !b || a.bad || b.bad) return false;
   if(a.meta.nota && b.meta.nota && a.meta.nota!==b.meta.nota) return false;
+  if(a.meta.ferie && b.meta.ferie && a.meta.ferie!==b.meta.ferie) return false;
   var aKeys=Object.keys(a.days), bKeys=Object.keys(b.days);
   if(aKeys.length!==bKeys.length) return false;
   for(var i=0;i<aKeys.length;i++)
@@ -8344,6 +9048,7 @@ function driveAdoptTombstonesIfDaysEqual(remoteCsv, localCsv,
      matrKey(remote.meta.matricola)!==matrKey(local.meta.matricola))
     return false;
   if(remote.meta.nota && remote.meta.nota!==local.meta.nota) return false;
+  if(remote.meta.ferie && remote.meta.ferie!==local.meta.ferie) return false;
   var remoteKeys=Object.keys(remote.days);
   if(remoteKeys.length!==Object.keys(local.days).length) return false;
   for(var i=0;i<remoteKeys.length;i++)
@@ -8408,6 +9113,9 @@ function adoptDriveMeta(remoteParsed){
   if(!String(ap.matricola||"").trim() && remoteParsed.meta.matricola){
     ap.matricola=remoteParsed.meta.matricola; changed=true;
   }
+  if(!normalizeFerieSettings(ap.ferie).configured && remoteParsed.meta.ferie){
+    ap.ferie=parseFerieSettingsKey(remoteParsed.meta.ferie); changed=true;
+  }
   if(changed){
     syncFromActive(); saveProfiles(); fillOpFields(); renderOperator();
   }
@@ -8423,6 +9131,7 @@ function driveMergeDisjoint(remoteCsv, localCsv, remoteModifiedMs){
   if(remote.meta.matricola && local.meta.matricola &&
      matr(remote.meta.matricola)!==matr(local.meta.matricola)) return null;
   if(remote.meta.nota && local.meta.nota && remote.meta.nota!==local.meta.nota) return null;
+  if(remote.meta.ferie && local.meta.ferie && remote.meta.ferie!==local.meta.ferie) return null;
   var extra=false, conflict=false;
   Object.keys(remote.days).forEach(function(k){
     if(local.days[k]===undefined){
@@ -8777,9 +9486,11 @@ function driveCheckOverwriteInner(token, s, csv, interactive, target){
          Ci si ferma/unisce solo per cancellazioni da conservare o
          giorni rimessi sull'altro apparecchio dopo la cancellazione */
       var metaMissing=(remote.meta.nota && !local.meta.nota) ||
-        (remote.meta.matricola && !local.meta.matricola);
+        (remote.meta.matricola && !local.meta.matricola) ||
+        (remote.meta.ferie && !local.meta.ferie);
       var metaConflict=(remote.meta.nota && local.meta.nota &&
           remote.meta.nota!==local.meta.nota) ||
+        (remote.meta.ferie && local.meta.ferie && remote.meta.ferie!==local.meta.ferie) ||
         (remote.meta.matricola && local.meta.matricola &&
           matrKey(remote.meta.matricola)!==matrKey(local.meta.matricola));
       if(metaConflict) return guard(true);
@@ -10719,7 +11430,7 @@ function driveCheckRetrySoon(delayMs){
     driveCheckOnOpen();
   }, delayMs || 45*1000);
 }
-function driveCheckOnOpen(){
+function driveCheckOnOpen(){ return;
   if(!DRIVE_CLIENT_ID || document.hidden) return;
   if(driveBusy || driveChecking){
     /* salvataggio, ripristino o controllo già in corso (anche
@@ -11416,6 +12127,9 @@ function applyImportNow(includeConflicts, p, dr){
     if(!ap.name && p.name){ ap.name=p.name; nameFilled=true; }
     if(!ap.matricola && p.matricola){ ap.matricola=p.matricola; nameFilled=true; }
     if(!ap.note && p.note){ ap.note=p.note; nameFilled=true; }
+    if(p.ferie && (includeConflicts || !normalizeFerieSettings(ap.ferie).configured)){
+      ap.ferie=parseFerieSettingsKey(p.ferie); nameFilled=true;
+    }
     if(nameFilled){ syncFromActive(); saveProfiles(); fillOpFields(); renderOperator(); }
   }
   periodBeforeAltriPrune();
@@ -11466,8 +12180,8 @@ function applyImportNow(includeConflicts, p, dr){
   if(p.outsideCount) warnTail+=" "+p.outsideCount+(p.outsideCount===1?" riga fuori dal 2027 non è stata importata.":" righe fuori dal 2027 non sono state importate.");
   if(p.periodChangeCount) warnTail+=" Periodo cambiato: "+p.periodChangeCount+(p.periodChangeCount===1?" giorno.":" giorni.");
   if(!added && !replaced && !removed){
-    toast(driveRestored ? "Copia Drive ripristinata" :
-      (skipped ? "Nessun giorno importato" : "Nessun giorno nuovo")+warnTail);
+    toast(p.ferie ? "Ferie importate" : (driveRestored ? "Copia Drive ripristinata" :
+      (skipped ? "Nessun giorno importato" : "Nessun giorno nuovo"))+warnTail);
     return;
   }
   var msg=added ? ("Importati "+added+" "+giorniWord(added)+" nuovi") : "";
@@ -11488,7 +12202,7 @@ function startImport(text){
   if(!rows.length){ pendingDriveRestore=null; toast("File non valido"); return; }
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
-  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario","giornicancellati","periodomanuale"].forEach(function(name){
+  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario","giornicancellati","periodomanuale","feriepregresse","feriespettanza","feriegodute","ferieexfest"].forEach(function(name){
     var i=head.indexOf(name); if(i>=0) idx[name]=i;
   });
   var startRow=1;
@@ -11499,7 +12213,7 @@ function startImport(text){
     startRow=0;
   }
   var cell=function(r,name){ var i=idx[name]; return i===undefined ? "" : csvUnfield(String(r[i]===undefined?"":r[i]).trim()); };
-  var imported={}, importedDeleted={}, name="", matricola="", note="", valid=0;
+  var imported={}, importedDeleted={}, name="", matricola="", note="", valid=0, importedFerie="", invalidFerieCount=0;
   var outsideCount=0, outsideExamples=[], periodChangeCount=0, periodChangeExamples=[], unknownCount=0, unknownExamples=[];
   var duplicateCount=0, duplicateExamples=[], invalidTurnoCount=0, invalidTurnoExamples=[], invalidBusCount=0, invalidBusExamples=[], unknownBusCount=0, unknownBusExamples=[], invalidStrdTurnoCount=0, invalidStrdTurnoExamples=[], unknownStrdTurnoCount=0, unknownStrdTurnoExamples=[], invalidStrdCount=0, invalidStrdExamples=[];
   var invalidDeletedCount=0, strdPeriodUnknownCount=0, strdPeriodUnknownExamples=[];
@@ -11518,6 +12232,11 @@ function startImport(text){
        viene sparsa sui giorni. La Nota del giorno è Nota_giorno,
        una per giornata. */
     if(!note) note=cleanText(cell(r,"notapersona") || cell(r,"nota"));
+    var ferieValsImp=[cell(r,"feriepregresse"),cell(r,"feriespettanza"),cell(r,"feriegodute"),cell(r,"ferieexfest")];
+    if(ferieValsImp.some(function(v){ return v!==""; })){
+      var ferieKeyImp=(ferieInt(ferieValsImp[0])!==null&&ferieInt(ferieValsImp[2])!==null&&(ferieValsImp[3]===""||ferieInt(ferieValsImp[3])!==null)&&(ferieValsImp[1]==="25"||ferieValsImp[1]==="26")) ? ferieValsImp[0]+"|"+ferieValsImp[1]+"|"+ferieValsImp[2]+"|"+(ferieValsImp[3]===""?"4":ferieValsImp[3]) : "";
+      if(!ferieKeyImp || (importedFerie && importedFerie!==ferieKeyImp)) invalidFerieCount++; else importedFerie=ferieKeyImp;
+    }
     cell(r,"giornicancellati").split(/\s+/).forEach(function(tok){
       if(!tok) return;
       var m=/^(\d{4}-\d{2}-\d{2})@(\d+)$/.exec(tok);
@@ -11748,6 +12467,11 @@ function startImport(text){
       (strdPeriodUnknownExamples.length? ": "+strdPeriodUnknownExamples.join("; ") : "")+
       ". Il valore viene ricavato come nei file vecchi.");
   }
+  if(invalidFerieCount){
+    warnings.push("ATTENZIONE — Impostazioni Ferie non valide nel file: non importate."); importedFerie="";
+  } else if(importedFerie && normalizeFerieSettings(curFerie).configured && importedFerie!==ferieSettingsKey(curFerie)){
+    warnings.push("ATTENZIONE — Impostazioni Ferie diverse da quelle attuali: con «Sì, sostituisci» vengono sostituite.");
+  }
   if(invalidDeletedCount){
     warnings.push("ATTENZIONE — "+invalidDeletedCount+
       (invalidDeletedCount===1?" cancellazione scritta male":" cancellazioni scritte male")+
@@ -11797,7 +12521,7 @@ function startImport(text){
       (pendingDriveRestore ? " nella copia Drive: ripristinando " : " nel file: importando ")+
       (resurrectCount===1?"torna":"tornano")+".");
   }
-  if(!valid && !Object.keys(importedDeleted).length){
+  if(!valid && !Object.keys(importedDeleted).length && !importedFerie){
     if(warnings.length){
       pendingImport={infoOnly:true, fresh:{}, conflicts:{}, profileId:importProfileId,
         text:text, version:dataVersion};
@@ -11855,7 +12579,7 @@ function startImport(text){
       if(entryHasSomething(k, entries[k]) && !imported[k]) localOnly.push(k);
     });
   }
-  pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note,
+  pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note, ferie:importedFerie,
                  outsideCount:outsideCount, periodChangeCount:periodChangeCount,
                  profileId:importProfileId, deleted:importedDeleted,
                  deleteApply:deleteApply, localOnly:localOnly,
@@ -11880,13 +12604,14 @@ function startImport(text){
     parts.push("Giorni presenti qui ma non nella copia Drive: "+localOnly.length+
       ". Restano qui, non vengono tolti.");
   }
-  if(!nFresh && !nConf && !nDelete && !localOnly.length){
+  if(importedFerie) parts.push("Impostazioni Ferie da importare.");
+  if(!nFresh && !nConf && !nDelete && !localOnly.length && !importedFerie){
     parts.push("Nessun giorno nuovo da importare.");
   }
   document.getElementById("importConfirmText").textContent=parts.join("\n\n");
-  document.getElementById("btnImportYes").textContent=(nConf||nDelete)? "Sì, sostituisci" : "Sì, importa";
+  document.getElementById("btnImportYes").textContent=(nConf||nDelete||(importedFerie&&normalizeFerieSettings(curFerie).configured&&importedFerie!==ferieSettingsKey(curFerie)))? "Sì, sostituisci" : "Sì, importa";
   document.getElementById("btnImportYes").classList.remove("hidden");
-  document.getElementById("btnImportOnlyNew").classList.toggle("hidden", !(nConf||nDelete));
+  document.getElementById("btnImportOnlyNew").classList.toggle("hidden", !(nConf||nDelete||(importedFerie&&normalizeFerieSettings(curFerie).configured&&importedFerie!==ferieSettingsKey(curFerie))));
   document.getElementById("btnImportNo").textContent="Annulla";
   var box=document.getElementById("importConfirm");
   box.classList.remove("hidden");
@@ -11983,6 +12708,7 @@ function reloadExternalState(){
     var parsedT=parseCentralTables(storedTables, false);
     if(parsedT && Object.keys(parsedT.weights).length){
       WEIGHTS=cloneJson(parsedT.weights); PERIODS=Object.keys(WEIGHTS);
+      if(parsedT.montaSmonta) MONTA_SMONTA=cloneJson(parsedT.montaSmonta);
       Object.keys(parsedT.labels||{}).forEach(function(p){ PERIOD_LABEL[p]=parsedT.labels[p]; });
       if(parsedT.calendario) applyCalendarData(parsedT.calendario);
       if(typeof storedTables.versione==="number") tablesVersion=storedTables.versione;
@@ -12242,8 +12968,7 @@ window.addEventListener("pageshow",function(){ strdPageHiding=false; });
     if(el){
       /* giorno di oggi in vista senza che la barra contatori copra
          «Azzera mese» sopra il primo giorno del mese */
-      var y=el.getBoundingClientRect().top+window.scrollY-252;
-      window.scrollTo(0, Math.max(0,y));
+      scrollElementIntoPlace(el,172);
     }
   }
   autoGoToToday();
@@ -12287,5 +13012,6 @@ window.addEventListener("pageshow",function(){ strdPageHiding=false; });
   });
 })();
 </script>
-</body>
+
+<script id="stickybar-fix-js">(()=>{const bar=document.querySelector('.stickybar');if(!bar||bar.dataset.stickyFix)return;bar.dataset.stickyFix='1';const ph=document.createElement('div');ph.setAttribute('aria-hidden','true');ph.style.display='none';bar.after(ph);const screen=bar.closest('.screen');let natural=null,raf=0,safeTop=0;function measureSafe(){const p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(p);safeTop=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove()}function offset(){return (screen&&innerWidth>440)?42:(8+safeTop)}function measure(){const was=bar.classList.contains('is-fixed');if(was){bar.classList.remove('is-fixed');bar.style.cssText='';ph.style.display='none'}const r=bar.getBoundingClientRect(),cs=getComputedStyle(bar),mt=parseFloat(cs.marginTop)||0,mb=parseFloat(cs.marginBottom)||0,sc=screen?screen.scrollTop:scrollY,base=screen?screen.getBoundingClientRect().top:0;natural={top:r.top-base+sc-mt,height:r.height,mt,mb};if(was)update()}function update(){raf=0;if(!natural)measure();const sc=screen?screen.scrollTop:scrollY,off=offset();if(sc>natural.top-off){const host=screen?screen.getBoundingClientRect():null;ph.style.display='block';ph.style.height=(natural.height+natural.mt+natural.mb)+'px';const pr=ph.getBoundingClientRect();bar.classList.add('is-fixed');bar.style.top=(host?off:off)+'px';bar.style.left=(host?pr.left-host.left:pr.left)+'px';bar.style.width=pr.width+'px'}else{bar.classList.remove('is-fixed');bar.style.cssText='';ph.style.display='none'}}function queue(){if(!raf)raf=requestAnimationFrame(update)}addEventListener('scroll',queue,{passive:true,capture:true});document.addEventListener('scroll',queue,{passive:true,capture:true});addEventListener('resize',()=>{measureSafe();natural=null;queue()});new ResizeObserver(()=>{if(!bar.classList.contains('is-fixed'))natural=null;queue()}).observe(document.body);measureSafe();measure();queue();setTimeout(()=>{measureSafe();natural=null;queue()},300)})();</script></body>
 </html>
