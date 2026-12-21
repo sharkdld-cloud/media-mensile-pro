@@ -677,12 +677,12 @@
   .sumtable th:first-child,.sumtable td:first-child{text-align:left;font-weight:800;white-space:normal;overflow-wrap:break-word}
   .sumtable thead th{color:var(--muted);font-size:clamp(10.5px,1.1vw,12.5px);line-height:1.15;white-space:normal;overflow-wrap:break-word;vertical-align:bottom}
   .sumtable th:nth-child(1),.sumtable td:nth-child(1){width:13%}
-  .sumtable th:nth-child(2),.sumtable td:nth-child(2){width:7%}
-  .sumtable th:nth-child(3),.sumtable td:nth-child(3){width:11%}
+  .sumtable th:nth-child(2),.sumtable td:nth-child(2){width:10%}
+  .sumtable th:nth-child(3),.sumtable td:nth-child(3){width:9%}
   .sumtable th:nth-child(4),.sumtable td:nth-child(4){width:7%}
   .sumtable th:nth-child(5),.sumtable td:nth-child(5){width:7%}
   .sumtable th:nth-child(6),.sumtable td:nth-child(6){width:10%}
-  .sumtable th:nth-child(7),.sumtable td:nth-child(7){width:13%}
+  .sumtable th:nth-child(7),.sumtable td:nth-child(7){width:12%}
   .sumtable th:nth-child(8),.sumtable td:nth-child(8){width:9%}
   .sumtable th:nth-child(9),.sumtable td:nth-child(9){width:12%}
   .sumtable th:nth-child(10),.sumtable td:nth-child(10){width:11%}
@@ -1051,6 +1051,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Finisci di scrivere:</strong> per l'Eccedenza finisci il valore e tocca fuori dal campo prima di cambiare giorno o persona o chiudere l'app: un valore a metà (il 3 di 30) non si salva e alla riapertura torna quello di prima. 6 o 600 = 06:00, 06 = 00:06, 30 = 00:30, 60 = 01:00, 180 = 03:00, 123 = 01:23. «30.00» non si accetta perché può essere 30 minuti di un foglio di calcolo o 30 ore: scrivi 30 per 30 minuti, 30:00 per 30 ore (03.00 invece sono tre ore). La Nota del giorno invece si salva mentre scrivi. Tieni aperta <strong>una sola scheda</strong> dell'app: se sono due, chiudi quella vecchia e ricarica quella rimasta prima di scrivere.</li>
         <li><strong>Mettere un turno:</strong> scrivi il numero nel campo Turno o Turno di straordinario (1 = PA001, 12 = PA012, 129 = PA129), poi tocca il suggerimento oppure premi «Fatto» sulla tastiera: il turno si seleziona e la tastiera si chiude. Se restano più suggerimenti, tocca quello giusto.</li>
         <li><strong>Togliere un valore:</strong> svuota il campo Turno, Eccedenza o Turno di straordinario. Se stai cercando un turno scrivendo il numero e cancelli i numeri della ricerca, il turno già salvato resta: per toglierlo cancella il codice salvato stesso. <strong>Azzera giorno</strong> cancella solo quel giorno, <strong>Azzera mese</strong> tutti i giorni del mese aperto: entrambi chiedono conferma prima. L'<strong>Eccedenza</strong> fa saldo insieme al turno o all'assenza del giorno: da sola, senza turno, resta segnata ma non fa saldo, media né giorni, e comincia a contare quando compili il giorno. Il <strong>Turno di straordinario</strong> sta a parte nel contatore <strong>NON FA MEDIA</strong>.</li>
+        <li><strong>Ferie:</strong> Pregresse, Spettanza ed ExFEST mostrano quanto resta e scendono da soli segnando Ferie nei giorni; Godute mostra da solo il totale delle Ferie segnate. Correggi Godute a mano solo per Ferie già prese e non segnate nei giorni. Il Congedo festivo (X) non scala le Ferie.</li>
         <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Su un apparecchio già con i tuoi giorni l'app non chiede il ripristino all'apertura: usa «Ripristina copia da Drive» solo a mano quando vuoi. Su un apparecchio nuovo senza giorni, dopo mail e permesso Google, propone una volta la copia della stessa persona. Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria. Nelle festività comandate lavorate Ticket e Diaria contano in base al turno principale, mentre turno ed Eccedenza non fanno saldo né media.</li>
         <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
@@ -11436,7 +11437,7 @@ function driveCheckRetrySoon(delayMs){
     driveCheckOnOpen();
   }, delayMs || 45*1000);
 }
-function driveCheckOnOpen(){ return;
+function driveCheckOnOpen(){
   if(!DRIVE_CLIENT_ID || document.hidden) return;
   if(driveBusy || driveChecking){
     /* salvataggio, ripristino o controllo già in corso (anche
