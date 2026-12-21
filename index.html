@@ -3348,7 +3348,7 @@ function countExfestDays(){
   return Object.keys(entries).filter(function(k){ return entries[k] && normalizeTurnoCode(entries[k].turno)==="CONGEDO FESTIVO"; }).length;
 }
 function currentFerieCounter(){ return ferieCounter(curFerie,countFerieDays(),countExfestDays()); }
-var lastFeriePregresseShown=null,lastFerieExfestShown=null,lastFerieSpettanzaShown=null;
+var lastFeriePregresseShown=null,lastFerieExfestShown=null,lastFerieSpettanzaShown=null,lastFerieGoduteShown=null;
 function fillFerieSpettanzaField(residue,base,force){
   var el=document.getElementById("ferieSpettanza"); if(!el) return;
   if(document.activeElement===el && !force) return;
@@ -3365,9 +3365,9 @@ function fillFerieSpettanzaField(residue,base,force){
 }
 function fillFerieFields(forceSpettanza,forceAll){
   var f=normalizeFerieSettings(curFerie), c=currentFerieCounter();
-  [["feriePregresse",c.residuePregresse],["ferieExfest",c.residueExfest],["ferieGodute",f.godute]].forEach(function(pair){
+  [["feriePregresse",c.residuePregresse],["ferieExfest",c.residueExfest],["ferieGodute",f.godute+c.inserted]].forEach(function(pair){
     var el=document.getElementById(pair[0]);
-    if(el && (forceAll || document.activeElement!==el)){ el.value=pair[1]; el.removeAttribute("aria-invalid"); el.classList.remove("invalid"); if(pair[0]==="feriePregresse") lastFeriePregresseShown=pair[1]; if(pair[0]==="ferieExfest") lastFerieExfestShown=pair[1]; }
+    if(el && (forceAll || document.activeElement!==el)){ el.value=pair[1]; el.removeAttribute("aria-invalid"); el.classList.remove("invalid"); if(pair[0]==="feriePregresse") lastFeriePregresseShown=pair[1]; if(pair[0]==="ferieExfest") lastFerieExfestShown=pair[1]; if(pair[0]==="ferieGodute") lastFerieGoduteShown=pair[1]; }
   });
   fillFerieSpettanzaField(c.residueCurrent,f.spettanza,!!forceSpettanza);
 }
@@ -3381,12 +3381,18 @@ function renderFerieCounter(forceSpettanza,forceAll){
 function saveFerieSettingsFromFields(changedId){
   var ap=activeProfile(); if(!ap) return false;
   var shownPre=ferieInt(document.getElementById("feriePregresse").value);
-  var god=ferieInt(document.getElementById("ferieGodute").value);
+  var shownGod=ferieInt(document.getElementById("ferieGodute").value);
   var rawSpett=document.getElementById("ferieSpettanza").value;
   var shownEx=ferieInt(document.getElementById("ferieExfest").value);
   var oldSettings=normalizeFerieSettings(ap.ferie), oldPre=oldSettings.pregresse, oldEx=oldSettings.exfest, pre=oldPre, ex=oldEx;
+  /* Godute mostra il totale: Ferie segnate nei giorni + eventuali
+     godute fuori dai giorni. La base salvata resta solo la parte
+     fuori dai giorni, così le Ferie segnate non contano due volte.
+     Correggendo il totale a mano si ricalcola quella base. */
+  var god=(changedId==="ferieGodute" && shownGod!==lastFerieGoduteShown)
+    ? Math.max(0,shownGod-countFerieDays()) : oldSettings.godute;
   var spett=rawSpett==="residuo"?oldSettings.spettanza:Number(rawSpett);
-  if(shownPre===null||god===null||shownEx===null||(spett!==25&&spett!==26)){
+  if(shownPre===null||shownGod===null||shownEx===null||(spett!==25&&spett!==26)){
     var bad=document.getElementById(changedId);
     toast("Ferie: campo vuoto o non valido, valore precedente conservato");
     fillFerieFields(true,true);
