@@ -4040,52 +4040,35 @@ function strdTurnoFieldLabel(period, key, code, savedPeriod){
   return code;
 }
 /* Elenco completo Turno, aperto dalla freccia dello stesso campo:
-   — Turno — per togliere, poi i codici di quel Periodo dal primo in
-   poi, senza doppioni. Nei Periodi normali e in Festivo solo i turni
-   PA di quel Periodo: il turno già inserito, se è Malattia, Riposo,
-   Ferie o un'altra assenza (o un codice tolto dalle tabelle), resta
-   visibile nel campo chiuso e rientra nell'elenco aperto insieme
-   alle alternative di Altri turni (CAPL_1/2/3 compresi, CAPL_4
-   fuori), così dalla freccia si può cambiare scelta senza perdere
-   il giorno già inserito. */
+   — Turno — per togliere, poi solo le voci della sezione scelta.
+   Festivo e Periodi normali mostrano solo i PA di quel Periodo;
+   Altri turni mostra solo assenze/alternative stabilite e
+   CAPL_1/2/3 (CAPL_4 fuori). Nessuna mescolanza tra sezioni:
+   una scelta già inserita si sostituisce dentro la sua sezione. */
 function turnoListItems(period, key, savedCode){
   var items=[{code:"", label:"— Turno —", peso:null}];
   var seen={"":1};
-  function add(codes, pesoPeriod){
-    codes.forEach(function(c){
-      c=normalizeTurnoCode(c);
-      if(!c || seen[c]) return;
-      var peso=pesoOf(pesoPeriod,c);
-      if(peso===null) peso=pesoOf("Altri_Turni",c);
-      if(peso===null) return;
-      seen[c]=1;
-      items.push({code:c, label:turnoDisplay(c), peso:peso});
-    });
+  var codes=codesForPeriod(period);
+  if(period==="Altri_Turni"){
+    /* CAPL_1/2/3 subito dopo DM/DI/DS, visibili e raggiungibili
+       con rotella/tocco senza scorrere fino in fondo. */
+    var capl=["CAPL_1","CAPL_2","CAPL_3"].filter(function(c){ return codes.indexOf(c)>=0; });
+    if(capl.length){
+      codes=codes.filter(function(c){ return capl.indexOf(c)<0; });
+      var dsAt=codes.indexOf("DS");
+      codes.splice(dsAt>=0?dsAt+1:codes.length,0,capl[0],capl[1],capl[2]);
+      codes=codes.filter(Boolean);
+    }
   }
-  var altri=codesForPeriod("Altri_Turni");
-  /* CAPL_1/2/3 subito dopo DM/DI/DS, non in fondo alla lista:
-     devono vedersi e raggiungersi senza scorrere fino in fondo
-     (sul PC la rotella non sempre scendeva nel pannello). */
-  var capl=["CAPL_1","CAPL_2","CAPL_3"].filter(function(c){ return altri.indexOf(c)>=0; });
-  if(capl.length){
-    altri=altri.filter(function(c){ return capl.indexOf(c)<0; });
-    var dsAt=altri.indexOf("DS");
-    altri.splice(dsAt>=0?dsAt+1:altri.length,0,capl[0],capl[1],capl[2]);
-    altri=altri.filter(Boolean);
-  }
-  var paPeriod=period;
-  if(period==="Altri_Turni")
-    paPeriod=(key && periodBeforeAltriGet(key)) || (key && suggestedPeriodForKey(key)) || "";
-  var pa=paPeriod && paPeriod!=="Altri_Turni" ? codesForPeriod(paPeriod) : [];
-  /* Con un'assenza già inserita (Legge 104 e simili) le alternative
-     di Altri turni, CAPL_1/2/3 compresi, stanno prima dei PA: la
-     freccia deve farle vedere subito, senza dover ripassare dal
-     tasto Altri Turni. CAPL_4 resta fuori, come stabilito. */
-  if(period==="Altri_Turni" || (savedCode && !/^PA\d+$/.test(normalizeTurnoCode(savedCode)))){
-    add(altri,"Altri_Turni"); add(pa,paPeriod);
-  }else{
-    add(pa,paPeriod); add(altri,"Altri_Turni");
-  }
+  codes.forEach(function(c){
+    c=normalizeTurnoCode(c);
+    if(!c || seen[c]) return;
+    var peso=pesoOf(period,c);
+    if(peso===null && period==="Altri_Turni" && ["DM","DI","DS"].indexOf(c)>=0) peso=REF_MIN;
+    if(peso===null) return;
+    seen[c]=1;
+    items.push({code:c, label:turnoDisplay(c), peso:peso});
+  });
   return items;
 }
 /* Elenco completo Turno straordinario, aperto dalla freccia dello
@@ -4585,15 +4568,38 @@ function renderDays(){
            Turno ordinario, Turno di straordinario e per la
            chiusura del campo senza Invio (blur qui sotto). */
         function donePickButton(){
-          if(mode!=="suggest" || sug.classList.contains("hidden")) return null;
-          var digits=String(inp.value||"").replace(/\D/g,"");
-          if(!digits) return null;
+          if(sug.classList.contains("hidden")) return null;
           var picks=sug.querySelectorAll("[data-turno-pick]");
+          if(!picks.length) return null;
+          /* voce evidenziata con le frecce della tastiera */
+          if(document.activeElement && sug.contains(document.activeElement) &&
+             document.activeElement.getAttribute("data-turno-pick")!==null)
+            return document.activeElement;
+          var raw=String(inp.value||"").trim();
+          var digits=raw.replace(/\D/g,"");
+          function norm(v){
+            return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+              .toUpperCase().replace(/[^A-Z0-9]/g,"");
+          }
+          var wanted=norm(raw);
           for(var i=0;i<picks.length;i++){
             var code=picks[i].getAttribute("data-turno-pick")||"";
             if(!code) continue;
-            if(parseInt(code.slice(2),10)===parseInt(digits,10))
+            var label=picks[i].querySelector("span") ? picks[i].querySelector("span").textContent : "";
+            /* codice PA esatto, anche senza zeri: 1, 12, 129 */
+            if(/^PA\d+$/.test(code) && digits && /^\d+$/.test(raw) &&
+               parseInt(code.slice(2),10)===parseInt(digits,10))
               return picks[i];
+            /* voce esatta della sezione, per esempio Congedo festivo,
+               Legge 104 o CAPL_2: Invio/Fatto la conferma */
+            if(wanted && (wanted===norm(code) || wanted===norm(label)))
+              return picks[i];
+          }
+          /* elenco aperto e campo sulla scelta già inserita:
+             Invio conferma la voce evidenziata */
+          if(mode==="list" && raw && raw===savedLabel()){
+            var sel=sug.querySelector('[aria-selected="true"]');
+            if(sel) return sel;
           }
           return null;
         }
@@ -4845,6 +4851,12 @@ function renderDays(){
           }
         });
         sug.addEventListener("keydown",function(ev){
+          if(isDoneKey(ev)){
+            ev.preventDefault();
+            var btn=donePickButton();
+            if(btn){ donePick=true; btn.click(); }
+            return;
+          }
           if(ev.key!=="ArrowDown" && ev.key!=="ArrowUp" && ev.key!=="Escape") return;
           ev.preventDefault();
           if(ev.key==="Escape"){ hide(true); inp.focus(); return; }
