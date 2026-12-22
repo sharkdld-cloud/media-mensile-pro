@@ -11093,7 +11093,8 @@ function maybeAutoDrive(presetToken, presetEmail, presetProfileId){
     delete driveAutoTriedByProfile[autoProfileId];
     if(tries<=3) scheduleAutoDriveRetry(autoProfileId, 60000);
     else if(tries<=6) scheduleAutoDriveRetry(autoProfileId, 5*60000);
-    else scheduleAutoDriveRetry(autoProfileId, 15*60000);
+    /* dopo sei riprove si ferma con app aperta: riparte alla
+       prossima apertura o ripresa vera, senza ricerche ripetute */
     return saved;
   });
 }
@@ -11516,10 +11517,11 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
    Ripristina a mano e la protezione sul salvataggio.
    Se invece la copia su Drive è quella conosciuta, o qui ci sono
    già tutti i suoi giorni, si passa alla copia automatica scaduta
-   come prima. Al massimo un controllo ogni cinque minuti per
+   come prima. Al massimo un controllo ogni trenta minuti per
    persona, mai mentre si sta scrivendo in un campo o con una
    conferma già aperta. */
 var driveCheckRetryTimers={};
+var driveCheckErrorRetries={};
 /* Conferma di ripristino già aperta in un'altra scheda: questa
    scheda non ne apre una seconda per la stessa persona. Il
    segnaposto scade da solo in pochi minuti; se nel frattempo i
@@ -11804,8 +11806,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
-          lastDriveCheckByProfile[profileId]=0;
-          driveCheckRetrySoon();
+          driveCheckRetrySoon(30*60*1000);
           return;
         }
         var ae=document.activeElement;
@@ -11813,8 +11814,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
-          lastDriveCheckByProfile[profileId]=0;
-          driveCheckRetrySoon();
+          driveCheckRetrySoon(30*60*1000);
           return;
         }
         /* proposta solo senza giorni locali (cancello sopra):
@@ -11837,8 +11837,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
-          lastDriveCheckByProfile[profileId]=0;
-          driveCheckRetrySoon();
+          driveCheckRetrySoon(30*60*1000);
           return;
         }
         var mod=driveTimeMs(candidate.modifiedTime);
@@ -11922,8 +11921,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
           saveCheckState({fileId:String(candidate.id||""),
             conflictModified:String(candidate.modifiedTime||"")});
           renderDrive();
-          lastDriveCheckByProfile[profileId]=0;
-          driveCheckRetrySoon();
+          driveCheckRetrySoon(30*60*1000);
         } else {
           /* domanda mostrata: segnata subito come già proposta,
              così chiudendo l'app senza rispondere la stessa
@@ -11958,7 +11956,8 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
         saveDriveStateFor(profileId,{autoError:drive403Message(err, "Copia automatica")});
       renderDrive();
       lastDriveCheckByProfile[profileId]=monoNow()-15*60*1000;
-      driveCheckRetrySoon(15*60*1000);
+      if((driveCheckErrorRetries[profileId]=(driveCheckErrorRetries[profileId]||0)+1)<=2)
+        driveCheckRetrySoon(15*60*1000);
       return;
     }
     if(err && err.driveStale){
@@ -11976,7 +11975,8 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
          senza finestre Google: se l'account viene sistemato, il
          controllo riparte; il salvataggio a mano resta sempre
          possibile col tasto */
-      driveCheckRetrySoon(15*60*1000);
+      if((driveCheckErrorRetries[profileId]=(driveCheckErrorRetries[profileId]||0)+1)<=2)
+        driveCheckRetrySoon(15*60*1000);
       return;
     }
     /* senza rete o permesso non dato in silenzio: nessun avviso e
@@ -11988,7 +11988,8 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
     /* riprova da solo tra poco più di un minuto, senza aspettare
        che l'app venga ripresa: se la rete torna, il controllo e
        la copia automatica ripartono */
-    driveCheckRetrySoon(70*1000);
+    if((driveCheckErrorRetries[profileId]=(driveCheckErrorRetries[profileId]||0)+1)<=2)
+      driveCheckRetrySoon(70*1000);
     if(stillMine() && !emailDraftBlocksImport()){
       driveCheckAutoSave=true;
       var autoPromise2=maybeAutoDrive();
