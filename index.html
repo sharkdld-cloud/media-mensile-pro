@@ -4063,6 +4063,16 @@ function turnoListItems(period, key, savedCode){
     });
   }
   var altri=codesForPeriod("Altri_Turni");
+  /* CAPL_1/2/3 subito dopo DM/DI/DS, non in fondo alla lista:
+     devono vedersi e raggiungersi senza scorrere fino in fondo
+     (sul PC la rotella non sempre scendeva nel pannello). */
+  var capl=["CAPL_1","CAPL_2","CAPL_3"].filter(function(c){ return altri.indexOf(c)>=0; });
+  if(capl.length){
+    altri=altri.filter(function(c){ return capl.indexOf(c)<0; });
+    var dsAt=altri.indexOf("DS");
+    altri.splice(dsAt>=0?dsAt+1:altri.length,0,capl[0],capl[1],capl[2]);
+    altri=altri.filter(Boolean);
+  }
   var paPeriod=period;
   if(period==="Altri_Turni")
     paPeriod=(key && periodBeforeAltriGet(key)) || (key && suggestedPeriodForKey(key)) || "";
@@ -4678,6 +4688,14 @@ function renderDays(){
             return '<button type="button" role="option" aria-selected="'+(it.code===saved)+'" data-turno-pick="'+esc(it.code)+'"><span>'+esc(it.label)+'</span>'+(it.peso===null?"":'<small>'+esc(fmtStrd(it.peso))+'</small>')+'</button>';
           }).join("");
           sug.classList.add("turnolist");
+          if(!sug.getAttribute("data-wheel")){
+            sug.setAttribute("data-wheel","1");
+            sug.addEventListener("wheel",function(ev){
+              /* rotella PC: scorre l'elenco, non la pagina sotto */
+              sug.scrollTop+=ev.deltaY;
+              ev.preventDefault();
+            },{passive:false});
+          }
           sug.classList.remove("hidden");
           setExpanded(true);
           flipSuggest(sug);
