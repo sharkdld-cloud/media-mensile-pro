@@ -171,7 +171,7 @@
   /* Elenchi e suggerimenti stanno sopra la pagina, non dentro il flusso:
      aprendoli e chiudendoli i giorni sotto non si spostano e la pagina
      non salta al giorno sopra o sotto mentre si seleziona. */
-  .bussuggest{position:absolute;left:0;right:0;top:100%;z-index:15;margin-top:4px;max-height:min(340px,50dvh);overflow-y:auto;overflow-x:hidden;border:1px solid var(--accent);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+  .bussuggest{position:absolute;left:0;right:0;top:100%;z-index:15;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin-top:4px;max-height:min(340px,50dvh);overflow-y:auto;overflow-x:hidden;border:1px solid var(--accent);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
   .bussuggest.flip{top:auto;bottom:100%;margin-top:0;margin-bottom:4px}
   .bussuggest button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:800;font-variant-numeric:tabular-nums;text-align:left;padding:10px 14px;cursor:pointer;min-height:48px}
   .bussuggest button:last-child{border-bottom:0}
@@ -648,7 +648,7 @@
   }
 
   /* Contenimento definitivo badge festivo: colonna data fissa */
-  .day{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}.day:has(.turnopanel:not(.hidden)){overflow:visible;position:relative;z-index:30}.turnopanel{z-index:31}
+  .day{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}.day:has(.bussuggest:not(.hidden)){overflow:visible;position:relative;z-index:60}.turnopanel{z-index:61}
   .day>*{min-width:0;max-width:100%}
   .datebox{box-sizing:border-box;overflow:hidden}
   .festbadge{display:block;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal}
@@ -4141,11 +4141,30 @@ function closeTurnoPanel(panel){
 function flipSuggest(panel){
   if(!panel || panel.classList.contains("hidden")) return;
   panel.classList.remove("flip");
-  var r=panel.getBoundingClientRect();
-  var vh=(window.visualViewport && window.visualViewport.height) ||
-    window.innerHeight || 0;
-  if(vh && r.bottom>vh-8 && r.top>Math.min(r.height||300, vh/2))
+  panel.style.maxHeight="";
+  var wrap=panel.parentElement;
+  if(!wrap) return;
+  var wr=wrap.getBoundingClientRect();
+  var vv=window.visualViewport;
+  var viewTop=vv ? vv.offsetTop : 0;
+  var viewBottom=viewTop+((vv && vv.height) || window.innerHeight || 0);
+  if(!viewBottom) return;
+  /* spazio vero sotto e sopra il campo, tastiera compresa:
+     l'elenco si apre dal lato con più spazio e la sua altezza
+     non supera mai quello spazio, così resta intero in vista e
+     si scorre dentro (CAPL_1/2/3 raggiungibili anche in fondo
+     alla lista). Prima si ribaltava sopra con altezza piena e
+     finiva tagliato sotto la barra contatori: si vedeva solo
+     una piccola trasparenza sopra il campo. */
+  var below=viewBottom-wr.bottom-12;
+  var above=wr.top-viewTop-12;
+  var desired=Math.min(340, Math.max(180, (viewBottom-viewTop)/2));
+  if(below<desired && above>below){
     panel.classList.add("flip");
+    panel.style.maxHeight=Math.max(140, Math.min(desired, above))+"px";
+  }else{
+    panel.style.maxHeight=Math.max(140, Math.min(desired, below))+"px";
+  }
 }
 /* tastiera che si apre/chiude o telefono ruotato dopo l'apertura
    dell'elenco: il pannello si ribalta di nuovo e resta in vista */
