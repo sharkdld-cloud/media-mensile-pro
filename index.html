@@ -648,7 +648,7 @@
   }
 
   /* Contenimento definitivo badge festivo: colonna data fissa */
-  .day{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+  .day{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}.day:has(.turnopanel:not(.hidden)){overflow:visible;position:relative;z-index:30}.turnopanel{z-index:31}
   .day>*{min-width:0;max-width:100%}
   .datebox{box-sizing:border-box;overflow:hidden}
   .festbadge{display:block;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal}
@@ -958,7 +958,7 @@ nav.tabs{margin-bottom:6px}
           <dt>Diaria</dt><dd id="miniDiaria">0</dd>
           <dt>Eccedenza</dt><dd id="miniStrd">0:00</dd>
           <dt>Turno di straordinario</dt><dd id="miniTotTurno">0:00</dd>
-          <dt>Saldo totale</dt><dd id="miniSaldo">—</dd>
+          <dt>Saldo mese</dt><dd id="miniSaldo">—</dd>
           <dt>Saldo progressivo</dt><dd id="miniProgressivo">—</dd>
           <dt>Media/giorno</dt><dd id="miniMedia">—</dd>
         </dl>
@@ -997,8 +997,8 @@ nav.tabs{margin-bottom:6px}
   </section>
 
   <div class="stickybar" role="region" aria-label="Contatori sempre visibili">
-    <div class="cell"><div class="lab">Saldo totale</div><div class="val" id="kpiSaldo">—</div></div>
-    <div class="cell"><div class="lab">Media al giorno</div><div class="val" id="kpiMedia">—</div></div>
+    <div class="cell"><div class="lab">Saldo semestre</div><div class="val" id="kpiSaldo">—</div></div>
+    <div class="cell"><div class="lab">Media semestre</div><div class="val" id="kpiMedia">—</div></div>
     <div class="cell"><div class="lab">Giorni inseriti</div><div class="val" id="kpiGiorni">0 <small>/ 365</small></div></div>
     <div class="cell" id="kpiMalattiaCell" aria-label="Giorni di malattia segnati: 0"><div class="lab">Malattia</div><div class="val" id="kpiMalattia">0</div></div>
     <div class="cell" id="kpiFerieCell" aria-label="Ferie residue: 26"><div class="lab">Ferie residue</div><div class="val" id="kpiFerie">26</div></div>
@@ -1054,12 +1054,12 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Ferie:</strong> Pregresse, Spettanza ed ExFEST mostrano quanto resta e scendono da soli segnando Ferie nei giorni; Godute mostra da solo il totale delle Ferie segnate. Correggi Godute a mano solo per Ferie già prese e non segnate nei giorni. Il Congedo festivo (X) non scala le Ferie.</li>
         <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Su un apparecchio già con i tuoi giorni l'app non chiede il ripristino all'apertura: usa «Ripristina copia da Drive» solo a mano quando vuoi. Su un apparecchio nuovo senza giorni, dopo mail e permesso Google, propone una volta la copia della stessa persona. Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria. Nelle festività comandate lavorate Ticket e Diaria contano in base al turno principale, mentre turno ed Eccedenza non fanno saldo né media.</li>
-        <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario, Saldo totale, Saldo progressivo e Media/giorno. Si aggiorna da solo a ogni giorno inserito. Il Saldo progressivo arriva fino al mese aperto: cambiando mese cambia anche lui, il Saldo totale invece è di tutto l'anno. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
+        <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario e Saldo mese sono del mese aperto. Saldo progressivo e Media/giorno sono del semestre fino al mese aperto e ripartono da zero a luglio. Anche saldo, media e giorni nella barra sempre visibile sono del semestre. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
         <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 21 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 22 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -3454,39 +3454,42 @@ wireDoneField("edPeriod",function(){ focusNextField("edCode"); });
 wireDoneField("msPeriod",function(){ focusNextField("msCode"); });
 wireDoneField("wPeriod",function(){ focusNextField("wSearch"); });
 function renderKpis(){
-  var t=totalStats();
+  var semStart=curMonth<6?0:6;
+  var t=semesterStats(semStart,curMonth);
+  var month=monthStats(curMonth);
   var el=document.getElementById("kpiSaldo");
   var hasCounted=!!(t.count||t.sumStrd||t.sumStrdTurno||t.festCount);
   el.textContent=hasCounted?fmtDur(t.saldo):"—";
   el.className="val"+(hasCounted?(t.saldo>0?" pos":(t.saldo<0?" neg":"")):"");
   document.getElementById("kpiMedia").textContent = t.count? fmtClock(t.media) : "—";
-  document.getElementById("kpiGiorni").innerHTML = t.count + ' <small>/ '+TOTAL_DAYS+'</small>';
+  document.getElementById("kpiGiorni").innerHTML = t.count + ' <small>/ '+(curMonth<6?SEM1_DAYS:SEM2_DAYS)+'</small>';
   var malattia=countMalattiaDays();
   document.getElementById("kpiMalattia").textContent = malattia;
   document.getElementById("kpiMalattiaCell").setAttribute("aria-label", "Giorni di malattia segnati: "+malattia);
   renderFerieCounter();
   /* Quadratino a fianco a nome e matricola: esattamente le 8 righe
      del quadratino del Riepilogo (Giorni, Ticket, Diaria, STRD a
-     mano, Contatore da turno · non fa saldo, Saldo totale, Saldo
-     progressivo, Media/giorno), con gli stessi numeri totali del
-     Riepilogo (totalStats qui sopra, nessuna copia del calcolo) e
-     la stessa scrittura: Saldo totale "—" finché non c'è niente
-     contato, Saldo progressivo "—" finché non c'è niente contato
-     (a fine anno è il saldo totale), Media/giorno "—" senza giorni contati.
+     mano, Contatore da turno · non fa saldo, Saldo mese, Saldo
+     progressivo, Media/giorno). Giorni, Ticket, Diaria, Eccedenza,
+     Turno di straordinario e Saldo mese sono del mese aperto e si
+     azzerano cambiando mese; Saldo progressivo e Media/giorno sono
+     del semestre fino al mese aperto e ripartono da zero a luglio.
+     La barra mostra saldo, media e giorni dello stesso semestre.
+     Il Riepilogo resta invariato, con mesi, semestri e totale anno.
      Festivi lavorati e Malattia qui non ci sono: restano nel
      Riepilogo e nella barra in alto. Aggiornato a ogni renderKpis
      come gli altri contatori. */
   var miniSaldo=document.getElementById("miniSaldo");
   if(miniSaldo){
-    document.getElementById("miniGiorni").textContent=t.count;
-    document.getElementById("miniTicket").textContent=t.ticketCount;
-    document.getElementById("miniDiaria").textContent=t.diariaCount;
-    document.getElementById("miniStrd").textContent=fmtDur(t.sumStrd);
-    document.getElementById("miniTotTurno").textContent=fmtDur(t.sumStrdTurno);
-    miniSaldo.textContent=(t.count||t.sumStrd||t.sumStrdTurno||t.festCount)?fmtDur(t.saldo):"—";
-    miniSaldo.className=(t.count||t.sumStrd||t.sumStrdTurno||t.festCount?(t.saldo>0?"pos":(t.saldo<0?"neg":"")):"");
+    document.getElementById("miniGiorni").textContent=month.count;
+    document.getElementById("miniTicket").textContent=month.ticketCount;
+    document.getElementById("miniDiaria").textContent=month.diariaCount;
+    document.getElementById("miniStrd").textContent=fmtDur(month.sumStrd);
+    document.getElementById("miniTotTurno").textContent=fmtDur(month.sumStrdTurno);
+    miniSaldo.textContent=(month.count||month.sumStrd||month.sumStrdTurno||month.festCount)?fmtDur(month.saldo):"—";
+    miniSaldo.className=(month.count||month.sumStrd||month.sumStrdTurno||month.festCount?(month.saldo>0?"pos":(month.saldo<0?"neg":"")):"");
     var progMini=0, progMiniHas=false;
-    for(var pm=0; pm<=curMonth; pm++){ var ps=monthStats(pm); progMini+=ps.saldo; if(ps.count||ps.sumStrd||ps.sumStrdTurno||ps.festCount) progMiniHas=true; }
+    for(var pm=semStart; pm<=curMonth; pm++){ var ps=monthStats(pm); progMini+=ps.saldo; if(ps.count||ps.sumStrd||ps.sumStrdTurno||ps.festCount) progMiniHas=true; }
     document.getElementById("miniProgressivo").textContent=progMiniHas?fmtDur(progMini):"—";
     document.getElementById("miniMedia").textContent=t.count?fmtClock(t.media):"—";
   }
@@ -4028,14 +4031,38 @@ function strdTurnoFieldLabel(period, key, code, savedPeriod){
    poi, senza doppioni. Nei Periodi normali e in Festivo solo i turni
    PA di quel Periodo: il turno già inserito, se è Malattia, Riposo,
    Ferie o un'altra assenza (o un codice tolto dalle tabelle), resta
-   visibile nel campo chiuso ma non rientra nell'elenco aperto. Le
-   assenze si scelgono solo in Altri turni, dove stanno nell'elenco e
-   restano selezionate in modo visibile. */
-function turnoListItems(period){
+   visibile nel campo chiuso e rientra nell'elenco aperto insieme
+   alle alternative di Altri turni (CAPL_1/2/3 compresi, CAPL_4
+   fuori), così dalla freccia si può cambiare scelta senza perdere
+   il giorno già inserito. */
+function turnoListItems(period, key, savedCode){
   var items=[{code:"", label:"— Turno —", peso:null}];
-  codesForPeriod(period).forEach(function(c){
-    items.push({code:c, label:turnoDisplay(c), peso:pesoOf(period,c)});
-  });
+  var seen={"":1};
+  function add(codes, pesoPeriod){
+    codes.forEach(function(c){
+      c=normalizeTurnoCode(c);
+      if(!c || seen[c]) return;
+      var peso=pesoOf(pesoPeriod,c);
+      if(peso===null) peso=pesoOf("Altri_Turni",c);
+      if(peso===null) return;
+      seen[c]=1;
+      items.push({code:c, label:turnoDisplay(c), peso:peso});
+    });
+  }
+  var altri=codesForPeriod("Altri_Turni");
+  var paPeriod=period;
+  if(period==="Altri_Turni")
+    paPeriod=(key && periodBeforeAltriGet(key)) || (key && suggestedPeriodForKey(key)) || "";
+  var pa=paPeriod && paPeriod!=="Altri_Turni" ? codesForPeriod(paPeriod) : [];
+  /* Con un'assenza già inserita (Legge 104 e simili) le alternative
+     di Altri turni, CAPL_1/2/3 compresi, stanno prima dei PA: la
+     freccia deve farle vedere subito, senza dover ripassare dal
+     tasto Altri Turni. CAPL_4 resta fuori, come stabilito. */
+  if(period==="Altri_Turni" || (savedCode && !/^PA\d+$/.test(normalizeTurnoCode(savedCode)))){
+    add(altri,"Altri_Turni"); add(pa,paPeriod);
+  }else{
+    add(pa,paPeriod); add(altri,"Altri_Turni");
+  }
   return items;
 }
 /* Elenco completo Turno straordinario, aperto dalla freccia dello
@@ -4365,8 +4392,17 @@ function renderDays(){
         var chosenPeriod=pSel.value, restored=false;
         if(FIXED_CODES.indexOf(code)>=0 && chosenPeriod==="Altri_Turni" && periodBeforeAltriGet(key)){
           chosenPeriod=periodBeforeAltriGet(key); restored=true;
+        }else if(/^PA\d+$/.test(code) && chosenPeriod==="Altri_Turni" && periodBeforeAltriGet(key)){
+          chosenPeriod=periodBeforeAltriGet(key); restored=true;
+        }else if(code && chosenPeriod!=="Altri_Turni" &&
+                 pesoOf(chosenPeriod,code)===null && pesoOf("Altri_Turni",code)!==null){
+          /* CAPL e le altre voci solo di Altri turni: il giorno passa
+             ad Altri turni ricordando il Periodo di prima, così dalla
+             freccia si può tornare ai PA di quel Periodo */
+          periodBeforeAltriSet(key, chosenPeriod);
+          chosenPeriod="Altri_Turni"; restored=true;
         }
-        periodBeforeAltriClear(key);
+        if(chosenPeriod!=="Altri_Turni") periodBeforeAltriClear(key);
         var cur=getEntry(key, chosenPeriod);
         cur.period=chosenPeriod; if(restored) cur.periodManual=true; cur.turno=code; entries[key]=cur; commitEntry(key,cur,wasMeaningful); renderAll();
       }
@@ -4779,10 +4815,10 @@ function renderDays(){
       }
       wireTurnoField(tInp, tArrow, tSug,
         function(){ return pSel.value; },
-        function(){ return turnoListItems(pSel.value); },
+        function(){ return turnoListItems(pSel.value, key, savedTurnoCode()); },
         function(code, fromList){
           if(!code) return true; /* — Turno — toglie il turno */
-          if(fromList) return codesForPeriod(pSel.value).indexOf(code)>=0 && pesoOf(pSel.value,code)!==null;
+          if(fromList) return turnoListItems(pSel.value, key, savedTurnoCode()).some(function(it){ return it.code===code; });
           return /^PA\d+$/.test(code) && pesoOf(pSel.value,code)!==null;
         },
         applyTurnoChoice,
