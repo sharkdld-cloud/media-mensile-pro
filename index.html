@@ -975,7 +975,7 @@ nav.tabs{margin-bottom:6px}
       <h3>Ferie</h3>
       <div class="feriefields">
         <div><label class="flabel" for="feriePregresse">Pregresse</label><input type="number" id="feriePregresse" value="0" min="0" max="999" step="1" inputmode="numeric" /></div>
-        <div><label class="flabel" for="ferieSpettanza">Spettanza</label><select id="ferieSpettanza"><option value="25">25 spettanza</option><option value="26" selected>26 spettanza</option></select></div>
+        <div><label class="flabel" for="ferieSpettanza">Spettanza</label><select id="ferieSpettanza"><option value="25">25</option><option value="26" selected>26</option></select></div>
         <div><label class="flabel" for="ferieExfest">ExFEST</label><input type="number" id="ferieExfest" value="4" min="0" max="999" step="1" inputmode="numeric" /></div>
         <div><label class="flabel" for="ferieGodute">Godute</label><input type="number" id="ferieGodute" value="0" min="0" max="999" step="1" inputmode="numeric" /></div>
       </div>
@@ -3367,13 +3367,17 @@ var lastFeriePregresseShown=null,lastFerieExfestShown=null,lastFerieSpettanzaSho
 function fillFerieSpettanzaField(residue,base,force){
   var el=document.getElementById("ferieSpettanza"); if(!el) return;
   if(document.activeElement===el && !force) return;
-  var opt=document.getElementById("ferieSpettanzaResiduo");
+  var other=(base===26?25:26);
+  el.innerHTML="";
   if(residue===base){
-    if(opt) opt.remove();
+    el.innerHTML='<option value="25">25</option><option value="26">26</option>';
     el.value=String(base);
   }else{
-    if(!opt){ opt=document.createElement("option"); opt.id="ferieSpettanzaResiduo"; opt.value="residuo"; el.insertBefore(opt,el.firstChild); }
-    opt.textContent=residue+" restano";
+    var cur=document.createElement("option");
+    cur.id="ferieSpettanzaResiduo"; cur.value="residuo"; cur.textContent=String(residue);
+    var alt=document.createElement("option");
+    alt.value=String(other); alt.textContent=String(other);
+    el.appendChild(cur); el.appendChild(alt);
     el.value="residuo";
   }
   lastFerieSpettanzaShown=residue;
