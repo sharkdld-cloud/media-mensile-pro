@@ -975,7 +975,7 @@ nav.tabs{margin-bottom:6px}
       <h3>Ferie</h3>
       <div class="feriefields">
         <div><label class="flabel" for="feriePregresse">Pregresse</label><input type="number" id="feriePregresse" value="0" min="0" max="999" step="1" inputmode="numeric" /></div>
-        <div><label class="flabel" for="ferieSpettanza">Spettanza</label><select id="ferieSpettanza"><option value="25">25</option><option value="26" selected>26</option></select></div>
+        <div><label class="flabel" for="ferieSpettanza">Spettanza</label><select id="ferieSpettanza"><option value="25">25 spettanza</option><option value="26" selected>26 spettanza</option></select></div>
         <div><label class="flabel" for="ferieExfest">ExFEST</label><input type="number" id="ferieExfest" value="4" min="0" max="999" step="1" inputmode="numeric" /></div>
         <div><label class="flabel" for="ferieGodute">Godute</label><input type="number" id="ferieGodute" value="0" min="0" max="999" step="1" inputmode="numeric" /></div>
       </div>
@@ -3373,7 +3373,7 @@ function fillFerieSpettanzaField(residue,base,force){
     el.value=String(base);
   }else{
     if(!opt){ opt=document.createElement("option"); opt.id="ferieSpettanzaResiduo"; opt.value="residuo"; el.insertBefore(opt,el.firstChild); }
-    opt.textContent=String(residue);
+    opt.textContent=residue+" restano";
     el.value="residuo";
   }
   lastFerieSpettanzaShown=residue;
@@ -7596,10 +7596,23 @@ var driveLockLost=false;
    tagliate a questa); in automatico è più stretto e poi si
    riprova da sola. */
 var driveLockDeadlineMs=0;
-function driveTimeoutError(){
+function driveTimeoutError(reason){
   var err=new Error("drive_timeout");
   err.driveTimeout=true;
+  err.driveTimeoutReason=reason||"operation";
   return err;
+}
+function driveTimeoutMessage(err, action){
+  var reason=err && err.driveTimeoutReason;
+  if(reason==="lock")
+    return action+": l'altra scheda sta ancora lavorando su Drive. Riprova tra poco.";
+  if(reason==="storage")
+    return action+": questo browser non permette il controllo tra schede per Drive. Chiudi le altre schede dell'app e riprova.";
+  if(reason==="google")
+    return action+": Google non ha risposto in tempo. Controlla la rete e riprova.";
+  if(reason==="permission")
+    return action+": la finestra Google è rimasta aperta troppo a lungo. Riprova.";
+  return action+": Drive non ha finito in tempo. Controlla la rete e riprova.";
 }
 function driveLockLostError(){
   var err=new Error("drive_lock_lost");
@@ -7645,7 +7658,7 @@ function driveFetch(url, opts, timeoutMs){
   var ms=timeoutMs||30000;
   if(driveLockDeadlineMs){
     var leftMs=driveLockDeadlineMs-Date.now();
-    if(leftMs<=0) return Promise.reject(driveTimeoutError());
+    if(leftMs<=0) return Promise.reject(driveTimeoutError("operation"));
     if(ms>leftMs) ms=leftMs;
   }
   var deadline=Date.now()+ms;
@@ -7668,7 +7681,7 @@ function driveFetch(url, opts, timeoutMs){
               driveUnregisterRequest(req);
             }
             return Promise.reject(driveLockLost
-              ? driveLockLostError() : driveTimeoutError());
+              ? driveLockLostError() : driveTimeoutError("google"));
           }
           var left=Math.max(1, deadline-Date.now());
           var bodyTimer=null;
@@ -7684,7 +7697,7 @@ function driveFetch(url, opts, timeoutMs){
             new Promise(function(resolve,reject){
               bodyTimer=setTimeout(function(){
                 if(req){ try{ req.abort(); }catch(e){} }
-                reject(driveLockLost ? driveLockLostError() : driveTimeoutError());
+                reject(driveLockLost ? driveLockLostError() : driveTimeoutError("google"));
               }, left);
             })
           ]).then(function(v){
@@ -7693,14 +7706,14 @@ function driveFetch(url, opts, timeoutMs){
             /* corpo arrivato dopo la scadenza: non vale per
                segnare permesso, copia o stato come riusciti */
             if(Date.now()>=deadline)
-              throw driveLockLost ? driveLockLostError() : driveTimeoutError();
+              throw driveLockLost ? driveLockLostError() : driveTimeoutError("google");
             return v;
           }, function(e){
             if(bodyTimer) clearTimeout(bodyTimer);
             if(req) driveUnregisterRequest(req);
             if(driveLockLost) throw driveLockLostError();
             if(Date.now()>=deadline || (e && e.name==="AbortError"))
-              throw driveTimeoutError();
+              throw driveTimeoutError("google");
             throw e;
           });
         };
@@ -7718,14 +7731,14 @@ function driveFetch(url, opts, timeoutMs){
       if(Date.now()>=deadline){
         try{ controller.abort(); }catch(e){}
         driveUnregisterRequest(reqA);
-        throw driveLockLost ? driveLockLostError() : driveTimeoutError();
+        throw driveLockLost ? driveLockLostError() : driveTimeoutError("google");
       }
       return wrapBody(r, reqA);
     }, function(e){
       clearTimeout(timer); driveUnregisterRequest(reqA);
       if(driveLockLost) throw driveLockLostError();
       if(e && (e.name==="AbortError" || controller.signal.aborted))
-        throw driveTimeoutError();
+        throw driveTimeoutError("google");
       throw e;
     });
   }
@@ -7751,7 +7764,7 @@ function driveFetch(url, opts, timeoutMs){
     });
     xhr.onload=function(){
       if(Date.now()>=deadline){
-        done(reject, driveLockLost ? driveLockLostError() : driveTimeoutError());
+        done(reject, driveLockLost ? driveLockLostError() : driveTimeoutError("google"));
         return;
       }
       var textBody=String(xhr.responseText||"");
@@ -7774,7 +7787,7 @@ function driveFetch(url, opts, timeoutMs){
       else done(reject, new Error("drive_network"));
     };
     xhr.onabort=function(){
-      done(reject, driveLockLost ? driveLockLostError() : driveTimeoutError());
+      done(reject, driveLockLost ? driveLockLostError() : driveTimeoutError("google"));
     };
     try{ xhr.send(opts.body||null); }
     catch(e){ done(reject, e); }
@@ -7789,7 +7802,7 @@ function loadGoogleIdentity(){
     sc.src="https://accounts.google.com/gsi/client";
     sc.async=true;
     var timer=setTimeout(function(){
-      gisLoadPromise=null; reject(driveTimeoutError());
+      gisLoadPromise=null; reject(driveTimeoutError("google"));
     }, 20000);
     sc.onload=function(){ clearTimeout(timer); resolve(); };
     sc.onerror=function(){ clearTimeout(timer); gisLoadPromise=null; reject(new Error("gis")); };
@@ -7828,12 +7841,12 @@ function driveAccessToken(s, interactive, silentNone, userinfoRetried){
     });
   if(!driveLockDeadlineMs) return tokenPromise;
   var tokenLeftMs=driveLockDeadlineMs-Date.now();
-  if(tokenLeftMs<=0) return Promise.reject(driveTimeoutError());
+  if(tokenLeftMs<=0) return Promise.reject(driveTimeoutError("operation"));
   return Promise.race([
     tokenPromise,
     new Promise(function(resolve,reject){
       setTimeout(function(){
-        reject(driveLockLost ? driveLockLostError() : driveTimeoutError());
+        reject(driveLockLost ? driveLockLostError() : driveTimeoutError("operation"));
       }, tokenLeftMs);
     })
   ]);
@@ -7868,7 +7881,7 @@ function driveAccessTokenInner(s, interactive, silentNone){
          per sempre: dopo tre minuti l'operazione si ferma e il
          lucchetto si libera */
       var timer=setTimeout(function(){
-        if(settled) return; settled=true; reject(driveTimeoutError());
+        if(settled) return; settled=true; reject(driveTimeoutError("permission"));
       }, interactive ? 180000 : 20000);
       var done=function(fn,v){ if(settled) return; settled=true; clearTimeout(timer); fn(v); };
       var client=window.google.accounts.oauth2.initTokenClient({
@@ -7962,7 +7975,7 @@ function driveAccessTokenInner(s, interactive, silentNone){
       if(driveLockLost ||
          (tokenDeadline && Date.now()>=tokenDeadline) ||
          (driveLockDeadlineMs && Date.now()>=driveLockDeadlineMs))
-        throw driveLockLost ? driveLockLostError() : driveTimeoutError();
+        throw driveLockLost ? driveLockLostError() : driveTimeoutError("operation");
       if(!tokenStillMine()){
         var errStale=new Error("drive_stale_mail");
         errStale.driveStale="mail";
@@ -10501,6 +10514,7 @@ var driveCheckAutoSave=false;
    scheda chiusa di colpo non blocca le altre per sempre. */
 var DRIVE_LOCK_KEY="mmpub.driveLock.v1";
 var driveLocalLockToken="";
+var driveLocalLockFailure="lock";
 /* lucchetto di riserva sovrascritto dall'altra scheda: si viene a
    saperlo subito, non solo alla prossima richiesta Drive */
 window.addEventListener("storage",function(ev){
@@ -10518,17 +10532,26 @@ function driveLocalLockRead(){
 }
 function driveLocalLockTry(){
   var cur=driveLocalLockRead();
-  if(cur && cur.tabId!==tabId && Date.now()-cur.at<60000) return false;
+  if(cur && cur.tabId!==tabId && Date.now()-cur.at<60000){
+    driveLocalLockFailure="lock"; return false;
+  }
   driveLocalLockToken=tabId+"-"+Date.now().toString(36)+
     Math.floor(Math.random()*999999999).toString(36);
   try{
     window.localStorage.setItem(DRIVE_LOCK_KEY,
       JSON.stringify({tabId:tabId, token:driveLocalLockToken, at:Date.now()}));
-  }catch(e){ return false; }
+  }catch(e){ driveLocalLockFailure="storage"; return false; }
   var after=driveLocalLockRead();
-  return !!(after && after.token===driveLocalLockToken);
+  if(!after || after.token!==driveLocalLockToken){
+    driveLocalLockFailure="lock"; return false;
+  }
+  driveLocalLockFailure="lock";
+  return true;
 }
 function driveWithLocalLock(wait, fn, kind){
+  /* distingue lucchetto non preso da operazione eseguita che
+     restituisce false per un rifiuto legittimo già spiegato */
+  var notAcquired={driveLocalLockNotAcquired:true};
   var attempt=function(left){
     if(driveLocalLockTry()){
       /* verifica dopo un attimo: se l'altra scheda ha scritto il
@@ -10538,8 +10561,8 @@ function driveWithLocalLock(wait, fn, kind){
         .then(function(){
           var cur=driveLocalLockRead();
           if(!cur || cur.token!==driveLocalLockToken){
-            if(!wait) return false;
-            if(left<=0) return false;
+            if(!wait) return notAcquired;
+            if(left<=0) return notAcquired;
             return new Promise(function(resolve){ setTimeout(resolve, 700); })
               .then(function(){ return attempt(left-1); });
           }
@@ -10551,7 +10574,7 @@ function driveWithLocalLock(wait, fn, kind){
             .then(function(){
               var cur2=driveLocalLockRead();
               if(!cur2 || cur2.token!==driveLocalLockToken){
-                if(!wait || left<=0) return false;
+                if(!wait || left<=0) return notAcquired;
                 return new Promise(function(resolve){ setTimeout(resolve, 700); })
                   .then(function(){ return attempt(left-1); });
               }
@@ -10564,7 +10587,7 @@ function driveWithLocalLock(wait, fn, kind){
               }).then(function(){
                 var cur3=driveLocalLockRead();
                 if(!cur3 || cur3.token!==driveLocalLockToken){
-                  if(!wait || left<=0) return false;
+                  if(!wait || left<=0) return notAcquired;
                   return new Promise(function(resolve){ setTimeout(resolve, 700); })
                     .then(function(){ return attempt(left-1); });
                 }
@@ -10573,8 +10596,9 @@ function driveWithLocalLock(wait, fn, kind){
             });
         });
     }
-    if(!wait) return Promise.resolve(false);
-    if(left<=0) return Promise.resolve(false);
+    if(!wait) return Promise.resolve(notAcquired);
+    if(driveLocalLockFailure==="storage") return Promise.resolve(notAcquired);
+    if(left<=0) return Promise.resolve(notAcquired);
     return new Promise(function(resolve){ setTimeout(resolve, 700); })
       .then(function(){ return attempt(left-1); });
   };
@@ -10582,7 +10606,7 @@ function driveWithLocalLock(wait, fn, kind){
       /* ultimo controllo sincrono subito prima di partire */
       var curFinal=driveLocalLockRead();
       if(!curFinal || curFinal.token!==driveLocalLockToken){
-        if(!wait || !left) return false;
+        if(!wait || !left) return notAcquired;
         return new Promise(function(resolve){ setTimeout(resolve, 700); })
           .then(function(){ return attempt(left-1); });
       }
@@ -10621,7 +10645,10 @@ function driveWithLocalLock(wait, fn, kind){
      Il lucchetto vale 60 secondi con rinnovo ogni secondo: una scheda
      sospesa dal telefono per meno di un minuto non lo perde */
   return attempt(wait ? 260 : 0).then(function(v){
-    if(wait && v===false) throw driveTimeoutError();
+    if(v===notAcquired){
+      if(wait) throw driveTimeoutError(driveLocalLockFailure||"lock");
+      return false;
+    }
     return v;
   });
 }
@@ -10679,7 +10706,7 @@ function driveWithLock(wait, fn, kind){
         lockTimer=setTimeout(function(){
           if(started) return;
           lockWaitTimedOut=true;
-          reject(driveTimeoutError());
+          reject(driveTimeoutError("lock"));
         }, 180000);
       })
     ]);
@@ -10688,10 +10715,10 @@ function driveWithLock(wait, fn, kind){
       if(lockTimer){ clearTimeout(lockTimer); lockTimer=null; }
       if(started) throw err;
       if(lockWaitTimedOut || (wait && err && err.name==="AbortError"))
-        throw driveTimeoutError();
+        throw driveTimeoutError("lock");
       /* lucchetto del browser non disponibile qui: si usa quello
          di riserva, mai salvare senza lucchetto tra due schede */
-      return driveWithLocalLock(wait, fn);
+      return driveWithLocalLock(wait, fn, kind);
     });
 }
 var driveSaveQueued=false;
@@ -10720,7 +10747,7 @@ function saveToDrive(interactive, presetToken, silentToken, quiet, touchSnap, pr
   var waitTimer=interactive ? setTimeout(function(){
     var btn=document.getElementById("btnDriveSave");
     if(btn && driveSaveQueued && !driveBusy)
-      btn.textContent="In attesa dell'altra scheda…";
+      btn.textContent="In attesa di Drive…";
   }, 3000) : null;
   return driveWithLock(!!interactive, function(){
     return saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSnap, presetInfo);
@@ -11073,9 +11100,12 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
     } else if(err && err.driveAccountMismatch){
       if(interactive) toast("Account Google diverso: hai scelto "+(err.verifiedEmail||"un altro account")+", ma nel campo c'è "+err.expectedEmail+". Copia non salvata.");
       else markAutoError("Copia automatica non riuscita: in Google risulta un altro account. Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e scegli la mail scritta qui.");
-    } else if(err && (err.driveTimeout || err.driveLockLost)){
-      if(interactive) toast("Copia non salvata: Google o la rete non hanno risposto in tempo. Riprova tra poco.");
-      else markAutoError("Copia automatica non riuscita: Google o la rete non hanno risposto in tempo. Riprova da sola; se resta così, tocca «Salva copia su Drive ora».");
+    } else if(err && err.driveTimeout){
+      if(interactive) toast(driveTimeoutMessage(err,"Copia non salvata"));
+      else markAutoError(driveTimeoutMessage(err,"Copia automatica non riuscita")+" Riprova da sola; se resta così, tocca «Salva copia su Drive ora».");
+    } else if(err && err.driveLockLost){
+      if(interactive) toast("Copia non salvata: un'altra scheda ha preso il controllo di Drive. Riprova tra poco.");
+      else markAutoError("Copia automatica non riuscita: un'altra scheda ha preso il controllo di Drive. Riprova da sola.");
     } else if(interactive) toast("Copia su Drive non riuscita. Riprova.");
     else if(!(err && (err.driveConflict || err.driveStale)))
       markAutoError("Copia automatica non riuscita (permesso Google o rete). Riprova da sola; se resta così, tocca «Salva copia su Drive ora» e ridai il permesso.");
@@ -11299,7 +11329,7 @@ function restoreFromDrive(){
   var waitTimer=setTimeout(function(){
     var btn=document.getElementById("btnDriveRestore");
     if(btn && driveRestoreQueued && !driveBusy)
-      btn.textContent="In attesa dell'altra scheda…";
+      btn.textContent="In attesa di Drive…";
   }, 3000);
   return driveWithLock(true, function(){ return restoreFromDriveLocked(touchSnap); }, "manual-restore")
     .then(function(v){ clearTimeout(waitTimer); driveRestoreQueued=false; setDriveBusy(false); renderDrive(); return v; },
@@ -11585,8 +11615,10 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
       setDriveBusy(false);
       return restoreFromDriveLocked(touchSnap, true);
     }
-    else if(err && (err.driveTimeout || err.driveLockLost))
-      toast("Ripristino non fatto: Google o la rete non hanno risposto in tempo. Riprova tra poco.");
+    else if(err && err.driveTimeout)
+      toast(driveTimeoutMessage(err,"Ripristino non fatto"));
+    else if(err && err.driveLockLost)
+      toast("Ripristino non fatto: un'altra scheda ha preso il controllo di Drive. Riprova tra poco.");
     else toast("Ripristino da Drive non riuscito. Riprova.");
     return false;
   });
@@ -12147,13 +12179,17 @@ document.querySelectorAll("[data-drive-freq]").forEach(function(b){
 document.getElementById("btnDriveSave").addEventListener("click",function(){
   saveToDrive(true).catch(function(err){
     if(err && err.driveTimeout)
-      toast("Copia non salvata: l'altra scheda sta ancora lavorando su Drive. Riprova tra poco.");
+      toast(driveTimeoutMessage(err,"Copia non salvata"));
+    else if(err && err.driveLockLost)
+      toast("Copia non salvata: un'altra scheda ha preso il controllo di Drive. Riprova tra poco.");
   });
 });
 document.getElementById("btnDriveRestore").addEventListener("click",function(){
   restoreFromDrive().catch(function(err){
     if(err && err.driveTimeout)
-      toast("Ripristino non fatto: l'altra scheda sta ancora lavorando su Drive. Riprova tra poco.");
+      toast(driveTimeoutMessage(err,"Ripristino non fatto"));
+    else if(err && err.driveLockLost)
+      toast("Ripristino non fatto: un'altra scheda ha preso il controllo di Drive. Riprova tra poco.");
   });
 });
 /* ---------- Importa: rilegge il file di Esporta e ripristina i giorni

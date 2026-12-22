@@ -14,7 +14,7 @@
 /* nome cache legato alla versione: a ogni pubblicazione con
    cambiamenti dell'app va alzato, così le cache vecchie
    vengono cancellate all'attivazione */
-var CACHE = "media-mensile-pro-v32-20261222";
+var CACHE = "media-mensile-pro-v33-20261222";
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = IN_ASSETS ? "../" : "./";
 /* precache solo file presenti nel pacchetto pubblicato: pagina,
@@ -70,30 +70,6 @@ self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   var url;
   try { url = new URL(event.request.url); } catch (e) { return; }
-  /* caratteri Google: rete prima, così una versione nuova dei
-     caratteri non resta nascosta per sempre da una copia in
-     cache senza scadenza; senza rete vale la copia in cache e
-     la pagina resta con la sua scritta, senza spostarsi */
-  if (url.hostname === "fonts.googleapis.com" ||
-      url.hostname === "fonts.gstatic.com") {
-    event.respondWith(
-      fetch(event.request).then(function (resp) {
-        if (resp && (resp.ok || resp.type === "opaque")) {
-          var copy = resp.clone();
-          caches.open(CACHE).then(function (cache) {
-            return cache.put(event.request, copy);
-          }).catch(function () {});
-        }
-        return resp;
-      }).catch(function () {
-        return caches.match(event.request).then(function (hit) {
-          if (hit) return hit;
-          throw new Error("offline");
-        });
-      })
-    );
-    return;
-  }
   /* solo i file dell'app stessa: tabelle centrali, Drive e Google
      devono sempre rispondere dal vivo, mai dalla cache */
   if (url.origin !== self.location.origin) return;
