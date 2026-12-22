@@ -196,6 +196,7 @@
   .turnosuggest button{font-size:19px}
   .turnosuggest button span,.turnosuggest button small{white-space:nowrap}
   .turnosuggest button[aria-selected="true"]{background:var(--accent-soft)}
+  .bussuggest button.highlighted{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
   .turnosuggest .more{border-top:0;font-size:14.5px;line-height:1.35;padding:10px 14px}
   /* elenco completo nello stesso campo: si scorre dentro il riquadro */
   .turnolist{max-height:320px;overflow-y:auto}
@@ -4534,6 +4535,13 @@ function renderDays(){
         var restoreGuardUntil=0; /* dopo una ricerca cancellata il codice salvato torna selezionato: un Backspace extra subito dopo (o tenuto premuto) non deve deselezionarlo */
         var donePick=false; /* scelta fatta con «Fatto»: la tastiera si chiude, il fuoco non torna nel campo */
         var keepPanelOnBlur=false; /* «Fatto» con più suggerimenti: tastiera chiusa, suggerimenti restano da toccare */
+        var highlightedPick=null; /* voce evidenziata con mouse o frecce: Invio/Fatto seleziona lei */
+        function setHighlightedPick(btn){
+          highlightedPick=btn||null;
+          sug.querySelectorAll("[data-turno-pick]").forEach(function(b){
+            b.classList.toggle("highlighted", b===highlightedPick);
+          });
+        }
         /* lo stato sta anche sul campo: se un ridisegno (altra scheda,
            tabelle centrali) sostituisce il campo mentre cerchi, la
            ricerca resta ricerca e svuotarla non deseleziona il turno */
@@ -4551,7 +4559,7 @@ function renderDays(){
           arrow.setAttribute("aria-expanded", open?"true":"false");
         }
         function hide(restore){
-          mode="";
+          mode=""; highlightedPick=null;
           sug.classList.add("hidden"); sug.innerHTML=""; sug.classList.remove("turnolist");
           setExpanded(false);
           if(restore) inp.value=savedLabel();
@@ -4575,6 +4583,8 @@ function renderDays(){
           if(document.activeElement && sug.contains(document.activeElement) &&
              document.activeElement.getAttribute("data-turno-pick")!==null)
             return document.activeElement;
+          if(highlightedPick && sug.contains(highlightedPick))
+            return highlightedPick;
           var raw=String(inp.value||"").trim();
           var digits=raw.replace(/\D/g,"");
           function norm(v){
@@ -4636,6 +4646,8 @@ function renderDays(){
         function wirePicks(fromList){
           sug.querySelectorAll("[data-turno-pick]").forEach(function(btn){
             btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
+            btn.addEventListener("mouseenter",function(){ setHighlightedPick(btn); });
+            btn.addEventListener("focus",function(){ setHighlightedPick(btn); });
             btn.addEventListener("click",function(){
               var viaDone=donePick; donePick=false;
               /* elenco sostituito da un ridisegno mentre era aperto:
@@ -4681,6 +4693,12 @@ function renderDays(){
               return '<button type="button" role="option" aria-selected="false" data-turno-pick="'+esc(m.code)+'"><span>'+esc(m.code)+'</span><small>'+esc(fmtStrd(m.peso))+'</small></button>';
             }).join("");
             wirePicks(false);
+            var exactBtn=null;
+            sug.querySelectorAll("[data-turno-pick]").forEach(function(b){
+              var c=b.getAttribute("data-turno-pick")||"";
+              if(/^PA\d+$/.test(c) && parseInt(c.slice(2),10)===parseInt(digits,10)) exactBtn=b;
+            });
+            setHighlightedPick(exactBtn);
           }
           sug.classList.remove("hidden");
           setExpanded(true);
@@ -4709,6 +4727,7 @@ function renderDays(){
           /* l'elenco si apre sul turno già scelto, se sta in questo
              elenco; altrimenti dall'inizio, da PA001 in poi */
           var sel=saved? sug.querySelector('[aria-selected="true"]') : null;
+          setHighlightedPick(sel);
           if(sel){
             sug.scrollTop=Math.max(0, sel.getBoundingClientRect().top - sug.getBoundingClientRect().top + sug.scrollTop - 8);
           } else {
@@ -4783,6 +4802,9 @@ function renderDays(){
                questo blur è del campo vecchio, non un'uscita */
             if(!document.contains(inp)) return;
             if(document.activeElement===inp) return;
+            /* fuoco passato a una voce dell'elenco con le frecce:
+               non è un'uscita, Invio selezionerà l'evidenziata */ 
+            if(document.activeElement && sug.contains(document.activeElement)) return;
             /* «Fatto» con più suggerimenti: tastiera chiusa,
                suggerimenti ancora aperti da toccare */
             if(keepPanelOnBlur){ keepPanelOnBlur=false; return; }
@@ -4837,9 +4859,16 @@ function renderDays(){
             var picks=sug.querySelectorAll("[data-turno-pick]");
             if(picks.length){
               var startPick=null;
-              for(var pi=0;pi<picks.length;pi++){
-                if(picks[pi].getAttribute("aria-selected")==="true"){
-                  startPick=picks[pi]; break;
+              if(highlightedPick && sug.contains(highlightedPick)){
+                var hi=Array.prototype.indexOf.call(picks,highlightedPick);
+                var ni=ev.key==="ArrowDown" ? Math.min(picks.length-1,hi+1)
+                                            : Math.max(0,hi-1);
+                startPick=picks[ni];
+              } else {
+                for(var pi=0;pi<picks.length;pi++){
+                  if(picks[pi].getAttribute("aria-selected")==="true"){
+                    startPick=picks[pi]; break;
+                  }
                 }
               }
               if(!startPick){
@@ -4869,7 +4898,12 @@ function renderDays(){
         arrow.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
         arrow.addEventListener("click",function(){
           if(mode==="list" && !sug.classList.contains("hidden")) hide(true);
-          else { setTypedSearch(false); inp.value=savedLabel(); showList(); }
+          else {
+            setTypedSearch(false); inp.value=savedLabel(); showList();
+            /* fuoco nel campo: frecce e Invio devono arrivare qui,
+               non restare sulla pagina (solo il click selezionava) */
+            try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
+          }
         });
         arrow.addEventListener("keydown",function(ev){
           if(ev.key==="Escape") hide(true);
@@ -5268,31 +5302,76 @@ function renderDays(){
           if(nb){ try{ nb.focus({preventScroll:true}); }catch(e){ nb.focus(); } }
         }
       }
-      function hideSuggest(){ bSug.classList.add("hidden"); bSug.innerHTML=""; }
+      var busHighlighted=null;
+      function hideSuggest(){ bSug.classList.add("hidden"); bSug.innerHTML=""; busHighlighted=null; }
+      function setBusHighlighted(btn){
+        busHighlighted=btn||null;
+        bSug.querySelectorAll("[data-bus-pick]").forEach(function(b){
+          b.classList.toggle("highlighted", b===busHighlighted);
+          b.setAttribute("aria-selected", b===busHighlighted ? "true" : "false");
+        });
+      }
+      function confirmBus(){
+        /* Invio/Fatto e Aggiungi: se c'è un suggerimento evidenziato
+           (mouse o frecce) si seleziona lui; se il numero è parziale
+           ma ci sono suggerimenti si prende il primo evidenziato,
+           mai l'errore «341 non valido» con 34.111-34.120 a video */
+        var picks=bSug.querySelectorAll("[data-bus-pick]");
+        if(!bSug.classList.contains("hidden") && picks.length){
+          var btn=(busHighlighted && bSug.contains(busHighlighted)) ? busHighlighted : picks[0];
+          addBusValue(btn.getAttribute("data-bus-pick"));
+          return;
+        }
+        addBusValue(bInp.value);
+      }
       function showSuggest(){
         var cur=getEntry(key, pSel.value);
         var matches=busSuggestions(bInp.value, cur.buses||[]);
         if(!matches.length){ hideSuggest(); return; }
         var shown=matches.slice(0,12);
         bSug.innerHTML=shown.map(function(b){
-          return '<button type="button" data-bus-pick="'+esc(b)+'"><span>'+esc(b)+'</span></button>';
+          return '<button type="button" role="option" aria-selected="false" data-bus-pick="'+esc(b)+'"><span>'+esc(b)+'</span></button>';
         }).join("")+(matches.length>shown.length? '' : "");
         bSug.classList.remove("hidden");
         flipSuggest(bSug);
         bSug.querySelectorAll("[data-bus-pick]").forEach(function(btn){
           btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
+          btn.addEventListener("mouseenter",function(){ setBusHighlighted(btn); });
+          btn.addEventListener("focus",function(){ setBusHighlighted(btn); });
           btn.addEventListener("click",function(){ addBusValue(btn.getAttribute("data-bus-pick")); });
         });
+        var busPicks=bSug.querySelectorAll("[data-bus-pick]");
+        var busExact=null;
+        busPicks.forEach(function(b){
+          if(b.getAttribute("data-bus-pick")===String(bInp.value||"").trim()) busExact=b;
+        });
+        setBusHighlighted(busExact || busPicks[0] || null);
       }
       bInp.addEventListener("input",showSuggest);
       bInp.addEventListener("focus",showSuggest);
-      bInp.addEventListener("blur",function(){ setTimeout(hideSuggest,200); });
-      row.querySelector('[data-f="busAdd"]').addEventListener("click",function(){ addBusValue(bInp.value); });
+      bInp.addEventListener("blur",function(){ setTimeout(function(){
+        if(document.activeElement && bSug.contains(document.activeElement)) return;
+        hideSuggest();
+      },200); });
+      row.querySelector('[data-f="busAdd"]').addEventListener("click",function(){ confirmBus(); });
       bInp.addEventListener("beforeinput",function(ev){
-        if(isDoneInput(ev)){ ev.preventDefault(); addBusValue(bInp.value); }
+        if(isDoneInput(ev)){ ev.preventDefault(); confirmBus(); }
       });
       bInp.addEventListener("keydown",function(ev){
-        if(isDoneKey(ev)){ ev.preventDefault(); addBusValue(bInp.value); }
+        if(isDoneKey(ev)){ ev.preventDefault(); confirmBus(); return; }
+        if(ev.key==="ArrowDown" || ev.key==="ArrowUp"){
+          ev.preventDefault();
+          if(bSug.classList.contains("hidden")) showSuggest();
+          var bp=bSug.querySelectorAll("[data-bus-pick]");
+          if(bp.length){
+            var bi=busHighlighted ? Array.prototype.indexOf.call(bp,busHighlighted) : -1;
+            var bn=ev.key==="ArrowDown" ? Math.min(bp.length-1,bi+1)
+                                        : Math.max(0,(bi<0?bp.length:bi)-1);
+            setBusHighlighted(bp[bn]);
+            if(bp[bn].scrollIntoView) bp[bn].scrollIntoView({block:"nearest"});
+          }
+          return;
+        }
         if(ev.key==="Escape"){ hideSuggest(); }
       });
       row.querySelectorAll("[data-bus-del]").forEach(function(btn){
