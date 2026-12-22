@@ -3329,6 +3329,19 @@ function refreshTodayFromClock(){
 setInterval(function(){
   if(document.hidden) return;
   refreshTodayFromClock();
+  /* App lasciata aperta a lungo: nessuna ricerca Drive periodica.
+     Solo se la copia automatica scelta (settimanale o mensile) è
+     scaduta nel frattempo parte il salvataggio dovuto, una volta;
+     le riprove dopo un errore restano ai loro tempi larghi. */
+  if(typeof maybeAutoDrive==="function" && typeof driveState==="function" &&
+     typeof driveDue==="function" && typeof activeProfile==="function"){
+    var apDue=activeProfile();
+    if(apDue && !(typeof driveAutoRetryTimers!=="undefined" && driveAutoRetryTimers[apDue.id])){
+      var sDue=driveState();
+      if(sDue.connected && sDue.email && driveDue(sDue, new Date(correctedNowMs())))
+        maybeAutoDrive();
+    }
+  }
 }, 60000);
 /* ---------- rendering: contatori + mesi ---------- */
 /* Giorni di Malattia segnati nell'anno dalla persona attiva:
@@ -6381,28 +6394,58 @@ function loadCentralTables(){
    app recenti, tornata in primo piano, ripristinata dal browser o
    rete tornata): il file centrale si ricontrolla subito, come
    all'apertura, senza dover chiudere e riaprire l'app. */
+/* Solo ripresa vera: app rimasta nascosta almeno un minuto,
+   ripristino dal browser, evento resume del telefono o rete
+   tornata dopo essere mancata. Il semplice ritorno del fuoco
+   sulla finestra PC (clic su un'altra finestra e ritorno, app
+   sempre aperta e visibile) non rilancia nessuna ricerca Drive:
+   prima focus, visibility, pageshow e timer periodico facevano
+   uscire il simbolo Drive più volte in pochi minuti. */
+var appHiddenSince=0;
+var lastResumeCheckAt=0;
+var appWasOffline=false;
 function checkCentralTablesOnResume(){
   if(document.hidden) return;
+  var nowResume=monoNow();
+  if(lastResumeCheckAt && nowResume-lastResumeCheckAt<15000) return;
+  lastResumeCheckAt=nowResume;
   /* ripresa dopo mezzanotte o dopo una correzione dell'orologio:
      il giorno di oggi si ricontrolla subito, senza aspettare il
      timer del minuto */
   if(typeof refreshTodayFromClock==="function") refreshTodayFromClock();
   loadCentralTables();
-  /* Drive come WhatsApp anche alla ripresa: prima si guarda se
-     l'altro apparecchio ha salvato una copia più recente da
+  /* Drive come WhatsApp anche alla ripresa vera: prima si guarda
+     se l'altro apparecchio ha salvato una copia più recente da
      ripristinare qui, poi la copia automatica scaduta si salva
      da sola, senza dover chiudere e riaprire l'app */
   driveCheckOnOpen();
 }
-document.addEventListener("visibilitychange", checkCentralTablesOnResume);
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ appHiddenSince=monoNow(); return; }
+  var hiddenFor=appHiddenSince ? monoNow()-appHiddenSince : 0;
+  appHiddenSince=0;
+  if(hiddenFor>=60000) checkCentralTablesOnResume();
+});
 document.addEventListener("resume", checkCentralTablesOnResume);
 window.addEventListener("pageshow", function(ev){
   if(ev && ev.persisted) checkCentralTablesOnResume();
 });
-window.addEventListener("focus", checkCentralTablesOnResume);
+window.addEventListener("focus", function(){
+  /* fuoco tornato con app sempre visibile: nessuna ricerca.
+     Se invece l'app era nascosta da almeno un minuto e il
+     visibilitychange non è ancora arrivato, è ripresa vera. */
+  if(appHiddenSince && monoNow()-appHiddenSince>=60000){
+    appHiddenSince=0;
+    checkCentralTablesOnResume();
+  }
+});
+window.addEventListener("offline", function(){ appWasOffline=true; });
 window.addEventListener("online", function(){
-  /* rete tornata: i tentativi falliti senza rete non contano più,
-     controllo Drive e copia automatica ripartono subito */
+  if(!appWasOffline) return;
+  appWasOffline=false;
+  /* rete tornata dopo essere mancata: i tentativi falliti senza
+     rete non contano più, controllo Drive e copia automatica
+     ripartono subito, una volta sola */
   driveAutoTriedByProfile={}; driveAutoRetries={};
   lastDriveCheckByProfile={};
   checkCentralTablesOnResume();
@@ -11495,7 +11538,7 @@ function driveCheckOnOpen(){
     return;
   }
   var now=monoNow();
-  if(lastDriveCheckByProfile[ap.id] && now-lastDriveCheckByProfile[ap.id] < 5*60*1000){
+  if(lastDriveCheckByProfile[ap.id] && now-lastDriveCheckByProfile[ap.id] < 30*60*1000){
     /* controllo già fatto da poco: la copia automatica scaduta non
        deve aspettare il prossimo controllo per riprovare */
     maybeAutoDrive();
@@ -11865,6 +11908,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
       if(!emailDraftBlocksImport())
         saveDriveStateFor(profileId,{autoError:drive403Message(err, "Copia automatica")});
       renderDrive();
+      lastDriveCheckByProfile[profileId]=monoNow()-15*60*1000;
       driveCheckRetrySoon(15*60*1000);
       return;
     }
@@ -11891,7 +11935,7 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
        circa alla prossima ripresa, e la copia automatica scaduta
        tenta lo stesso in silenzio con la protezione solita. */
     if(lastDriveCheckByProfile[profileId])
-      lastDriveCheckByProfile[profileId]=monoNow()-4*60*1000;
+      lastDriveCheckByProfile[profileId]=monoNow()-29*60*1000;
     /* riprova da solo tra poco più di un minuto, senza aspettare
        che l'app venga ripresa: se la rete torna, il controllo e
        la copia automatica ripartono */
@@ -11904,12 +11948,9 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
     }
   });
 }
-/* app aperta in primo piano a lungo: controllo Drive periodico,
-   senza aspettare chiusura e riapertura (il controllo stesso ha
-   il suo limite di cinque minuti per persona) */
-setInterval(function(){
-  if(!document.hidden) driveCheckOnOpen();
-}, 10*60*1000);
+/* Nessun controllo Drive periodico con app aperta in primo piano:
+   la ricerca su Drive parte solo all'apertura, alla ripresa vera
+   o quando la copia automatica scelta è scaduta. */
 document.getElementById("driveEmail").addEventListener("input",function(){
   var boundMail=this.getAttribute("data-profile-id");
   if(boundMail && (!activeProfile() || boundMail!==activeProfile().id)){
