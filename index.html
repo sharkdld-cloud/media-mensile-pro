@@ -1055,7 +1055,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Ferie:</strong> Pregresse, Spettanza ed ExFEST mostrano quanto resta e scendono da soli segnando Ferie nei giorni; Godute mostra da solo il totale delle Ferie segnate. Correggi Godute a mano solo per Ferie già prese e non segnate nei giorni. Il Congedo festivo (X) non scala le Ferie.</li>
         <li><strong>Copia su Drive:</strong> nella finestra Google scegli lo stesso account della mail scritta qui, con la mail verificata da Google: la mail scritta da sola non basta, soprattutto con un omonimo. Scrivi anche la matricola: distingue due persone con lo stesso nome sulla stessa mail. Se la copia automatica non riesce, riprova da sola mentre l'app è aperta e alla prossima apertura: controlla «Ultima copia su Drive» e, se è urgente, salva a mano. Su un apparecchio già con i tuoi giorni l'app non chiede il ripristino all'apertura: usa «Ripristina copia da Drive» solo a mano quando vuoi. Su un apparecchio nuovo senza giorni, dopo mail e permesso Google, propone una volta la copia della stessa persona. Se su Drive ci sono copie doppie senza conflitti, l'app le unisce da sola; se lo stesso giorno, il nome, la matricola o la nota personale sono scritti in modo diverso nelle copie, si ferma e lo dice: non decide in silenzio e non butta niente. Solo salvando a mano dall'apparecchio con i giorni giusti e confermando la sostituzione resta una copia sola.</li>
         <li><strong>Ticket e Diaria:</strong> la scritta accanto al Turno dice se quel turno, in quel Periodo, dà Ticket o Diaria. I contatori Ticket e Diaria stanno nel quadratino in alto, accanto a nome e matricola, e nel Riepilogo. Conta solo il turno principale: il Turno di straordinario non fa Ticket né Diaria. Nelle festività comandate lavorate Ticket e Diaria contano in base al turno principale, mentre turno ed Eccedenza non fanno saldo né media.</li>
-        <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario e Saldo mese sono del mese aperto. Saldo progressivo e Media/giorno sono del semestre fino al mese aperto e ripartono da zero a luglio. Anche saldo, media e giorni nella barra sempre visibile sono del semestre. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
+        <li><strong>Quadratino in alto:</strong> Giorni, Ticket, Diaria, Eccedenza, Turno di straordinario e Saldo mese sono del mese aperto. Saldo progressivo e Media/giorno sono del semestre fino al mese aperto e ripartono da zero a luglio. Anche saldo, media e giorni nella barra sempre visibile sono del semestre. Nel Riepilogo ogni mese resta separato e il Saldo progressivo riparte da zero a luglio. I giorni di Malattia stanno nella barra sempre visibile, sotto il nome.</li>
         <li><strong>Nota del giorno libera:</strong> in «Nota del giorno» (Promemoria) puoi scrivere quello che vuoi: si salva mentre scrivi, non cambia saldo, media, Ticket o Diaria, resta nel giorno e va anche in Esporta e nella copia Drive.</li>
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
@@ -3489,7 +3489,8 @@ function renderKpis(){
      azzerano cambiando mese; Saldo progressivo e Media/giorno sono
      del semestre fino al mese aperto e ripartono da zero a luglio.
      La barra mostra saldo, media e giorni dello stesso semestre.
-     Il Riepilogo resta invariato, con mesi, semestri e totale anno.
+     Nel Riepilogo i mesi restano separati e il Saldo progressivo
+     riparte da zero a luglio, con semestri e totale anno invariati.
      Festivi lavorati e Malattia qui non ci sono: restano nel
      Riepilogo e nella barra in alto. Aggiornato a ogni renderKpis
      come gli altri contatori. */
@@ -5491,6 +5492,11 @@ function renderSummary(){
   }
   var prog=0, progHas=false, tableRows="";
   MONTHS.forEach(function(M,i){
+    /* Saldo progressivo per semestre anche nel Riepilogo: a luglio
+       riparte da zero (luglio = solo saldo di luglio), come
+       quadratino e barra. Mesi separati, semestri e totale anno
+       invariati. */
+    if(i===6){ prog=0; progHas=false; }
     var s=monthStats(i); prog+=s.saldo;
     if(s.count||s.sumStrd||s.sumStrdTurno||s.festCount) progHas=true;
     var card=document.createElement("div"); card.className="sumcard month";
