@@ -8,6 +8,7 @@
 <link rel="manifest" href="assets/manifest.json" />
 <link rel="icon" sizes="192x192" href="assets/icon-192.svg" />
 <link rel="icon" sizes="512x512" href="assets/icon-512.svg" />
+<link rel="shortcut icon" href="assets/icon-192.svg" />
 <meta name="description" content="App per inserire i turni di lavoro e calcolare saldo e media mensile, dal 1° gennaio al 31 dicembre 2027." />
 <!-- Niente type dichiarato sulle icone: il formato può cambiare
      senza che il collegamento diventi sbagliato. -->
@@ -175,7 +176,7 @@
   .bussuggest.flip{top:auto;bottom:100%;margin-top:0;margin-bottom:4px}
   .bussuggest button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:800;font-variant-numeric:tabular-nums;text-align:left;padding:10px 14px;cursor:pointer;min-height:48px}
   .bussuggest button:last-child{border-bottom:0}
-  .bussuggest button:hover,.bussuggest button:focus{background:var(--accent-soft)}
+  .bussuggest button:focus{background:var(--accent-soft)}
   .bussuggest button small{color:var(--muted);font-weight:600}
   .bussuggest .more{padding:8px 14px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
   /* Un solo campo Turno / Turno straordinario: a sinistra si scrive il
@@ -195,7 +196,6 @@
      codice a sinistra e peso del Periodo a destra */
   .turnosuggest button{font-size:19px}
   .turnosuggest button span,.turnosuggest button small{white-space:nowrap}
-  .turnosuggest button[aria-selected="true"]{background:var(--accent-soft)}
   .bussuggest button.highlighted{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
   .turnosuggest .more{border-top:0;font-size:14.5px;line-height:1.35;padding:10px 14px}
   /* elenco completo nello stesso campo: si scorre dentro il riquadro */
@@ -249,13 +249,13 @@
      I numeri sono
      gli stessi totali del Riepilogo e si aggiornano da soli a
      ogni renderKpis. */
-  .namegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"fields mini" "btns btns";gap:8px;align-items:start}
+  .namegrid{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr);grid-template-areas:"fields mini" "btns btns";gap:8px;align-items:start}
   .namegrid>.opfields{grid-area:fields;min-width:0}
   .namegrid>#opDraftHint{grid-column:1/-1;margin:0;color:var(--neg);font-weight:700}
   .namegrid>.opbtns{grid-area:btns;margin-top:0}
-  .minisum{grid-area:mini;min-width:0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:9px 11px;box-shadow:var(--shadow)}
-  .minisum dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13.5px;line-height:1.35}
-  .minisum dt{color:var(--muted);min-width:0}
+  .minisum{grid-area:mini;min-width:0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:9px 9px;box-shadow:var(--shadow)}
+  .minisum dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;font-size:11.5px;line-height:1.3}
+  .minisum dt{color:var(--muted);min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none}.minisum dt:last-of-type{white-space:nowrap}
   .minisum dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .minisum dd.pos{color:var(--pos)} .minisum dd.neg{color:var(--neg)}
   @media (min-width:640px){
@@ -383,7 +383,7 @@
     #opName,#opMatr{font-size:15.5px;padding:9px 8px}
     .minisum{padding:7px 8px;border-radius:12px}
     .minisum dl{font-size:12px;line-height:1.32;gap:1px 5px}
-    .minisum dt{white-space:normal;overflow-wrap:break-word}
+    .minisum dt{white-space:normal;overflow-wrap:normal;word-break:normal}
     .day{padding:10px 11px;border-radius:14px;grid-template-columns:50px 1fr;gap:5px 10px}
     .days{gap:7px}
     .datebox .dnum{font-size:30px}
@@ -740,7 +740,7 @@
   }
   @media (max-width:639px){
     .namebox{padding:8px}
-    .namegrid{grid-template-columns:minmax(0,1fr) 124px;gap:6px}
+    .namegrid{grid-template-columns:minmax(0,1fr) 142px;gap:6px}
     .minisum{padding:6px 7px}
     .minisum dl{font-size:11.5px;gap:1px 4px}
     .opbtns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -857,7 +857,7 @@
     header.top{padding-top:calc(5px + env(safe-area-inset-top,0px))}
     .top h1{font-size:24px}
     .namebox{padding:7px}
-    .namegrid{grid-template-columns:minmax(0,1fr) 120px;gap:5px}
+    .namegrid{grid-template-columns:minmax(0,1fr) 142px;gap:5px}
     .opchip{min-height:44px}
     .opfields input{min-height:44px}
     .opbtns .btn,.opbtns #btnOpSave{min-height:44px}
@@ -950,7 +950,7 @@ nav.tabs{margin-bottom:6px}
     <div class="namegrid">
       <div class="opfields">
         <div><label class="flabel" for="opName">Nome e cognome</label><input type="text" id="opName" placeholder="Nome e cognome" autocomplete="off" /></div>
-        <div><label class="flabel" for="opMatr">Matricola</label><input type="text" id="opMatr" placeholder="Scrivi qui la matricola" autocomplete="off" /></div>
+        <div><label class="flabel" for="opMatr">Matricola</label><input type="text" id="opMatr" placeholder="Matricola" autocomplete="off" /></div>
       </div>
       <div class="minisum" role="region" aria-label="Contatori totali">
         <dl>
@@ -1060,7 +1060,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 22 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 23 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -3136,6 +3136,18 @@ document.addEventListener("keydown",function(ev){
     strdOutsideExit={id:ae.id, raw:String(ae.value||""), confirmed:true};
   }
 },true);
+/* Invio su un tasto a fuoco lo attiva sempre, anche con tastiere
+   che mandano solo keyCode 13: Persona, Mese, Riposo/Ferie/
+   Malattia/Altri Turni, schede e ogni altro tasto. Le voci degli
+   elenchi Turno/Autobus restano gestite dai loro pannelli. */
+document.addEventListener("keydown",function(ev){
+  var ae=document.activeElement;
+  if(!isDoneKey(ev) || !ae || ae.tagName!=="BUTTON" || ae.disabled) return;
+  if(ae.getAttribute("data-turno-pick")!==null ||
+     ae.getAttribute("data-bus-pick")!==null) return;
+  ev.preventDefault();
+  ae.click();
+},true);
 /* Un tocco su un altro elemento può ridisegnare subito la giornata
    (altro giorno, mese, tasto rapido): se il browser o la sequenza
    dei gesti non ha ancora mandato blur/change, il valore finito si
@@ -3363,10 +3375,15 @@ function countExfestDays(){
   return Object.keys(entries).filter(function(k){ return entries[k] && normalizeTurnoCode(entries[k].turno)==="CONGEDO FESTIVO"; }).length;
 }
 function currentFerieCounter(){ return ferieCounter(curFerie,countFerieDays(),countExfestDays()); }
-var lastFeriePregresseShown=null,lastFerieExfestShown=null,lastFerieSpettanzaShown=null,lastFerieGoduteShown=null;
+var lastFeriePregresseShown=null,lastFerieExfestShown=null,lastFerieSpettanzaShown=null,lastFerieSpettanzaBaseShown=null,lastFerieGoduteShown=null;
 function fillFerieSpettanzaField(residue,base,force){
   var el=document.getElementById("ferieSpettanza"); if(!el) return;
-  if(document.activeElement===el && !force) return;
+  /* col campo a fuoco non si ridisegna a vuoto, ma se residuo o
+     base sono cambiati (frecce senza uscire dal campo, poi Feria
+     inserita subito) la scritta scala subito, senza ricaricare */
+  if(document.activeElement===el && !force &&
+     lastFerieSpettanzaShown===residue &&
+     lastFerieSpettanzaBaseShown===base) return;
   var other=(base===26?25:26);
   el.innerHTML="";
   if(residue===base){
@@ -3381,6 +3398,7 @@ function fillFerieSpettanzaField(residue,base,force){
     el.value="residuo";
   }
   lastFerieSpettanzaShown=residue;
+  lastFerieSpettanzaBaseShown=base;
 }
 function fillFerieFields(forceSpettanza,forceAll){
   var f=normalizeFerieSettings(curFerie), c=currentFerieCounter();
@@ -4338,7 +4356,7 @@ function renderDays(){
         '<span class="cell"><span class="lab">Peso del turno</span><span class="num" data-r="peso">'+(peso===null?"—":fmtClock(peso))+'</span></span>'+
         '<span class="cell"><span class="lab">Differenza</span><span class="num '+(diff===null?"":(diff>0?"pos":(diff<0?"neg":"")))+'" data-r="diff">'+(diff===null?"—":fmtDur(diff))+'</span></span>'+
         '<div class="strdwrap">'+
-          '<span class="strd"><label class="strdlab" for="strd-'+key+'">Eccedenza<span class="strdsub">fa saldo</span></label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[0-9:.-]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Eccedenza del '+d+" "+M.n+': ore e minuti, fa saldo" /></span>'+
+          '<span class="strd"><label class="strdlab" for="strd-'+key+'">Eccedenza<span class="strdsub">fa saldo</span></label><input id="strd-'+key+'" data-f="strd" type="text" inputmode="numeric" pattern="[\\-0-9:.]*" enterkeyhint="done" autocomplete="off" value="'+(strdMin?esc(fmtStrd(strdMin)):"")+'" placeholder="00:00" aria-label="Eccedenza del '+d+" "+M.n+': ore e minuti, fa saldo" /></span>'+
           '<span class="strdturno turnowrap"><label class="strdlab" for="strdturno-'+key+'">Turno di straordinario<span class="strdsub">codice PA · a parte</span></label><span class="turnofield">'+
           '<input type="text" id="strdturno-'+key+'" data-f="strdTurno" data-code="'+esc(strdTurno)+'" data-label="'+esc(strdTurnoLabel)+'" value="'+esc(strdTurnoLabel)+'" placeholder="Numero turno" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Turno di straordinario del '+d+" "+M.n+", periodo "+esc(PERIOD_LABEL[strdTurnoPeriod(period,key,strdTurnoPeriodo)]||strdTurnoPeriod(period,key,strdTurnoPeriodo))+': scrivi il numero o apri l\'elenco con la freccia" />'+
           '<button type="button" class="turnoarrow" data-f="strdTurnoArrow" aria-expanded="false" aria-controls="strdturnopanel-'+key+'" aria-label="Apri elenco turno di straordinario del '+d+" "+M.n+'">'+turnoChevron+'</button></span>'+
@@ -4541,6 +4559,7 @@ function renderDays(){
         var donePick=false; /* scelta fatta con «Fatto»: la tastiera si chiude, il fuoco non torna nel campo */
         var keepPanelOnBlur=false; /* «Fatto» con più suggerimenti: tastiera chiusa, suggerimenti restano da toccare */
         var highlightedPick=null; /* voce evidenziata con mouse o frecce: Invio/Fatto seleziona lei */
+        var lastPickMouseMoveAt=-1000000000,lastPickMouseX=null,lastPickMouseY=null,lastPickKeyboardAt=-1000000000;
         function setHighlightedPick(btn){
           highlightedPick=btn||null;
           sug.querySelectorAll("[data-turno-pick]").forEach(function(b){
@@ -4651,7 +4670,22 @@ function renderDays(){
         function wirePicks(fromList){
           sug.querySelectorAll("[data-turno-pick]").forEach(function(btn){
             btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
-            btn.addEventListener("mouseenter",function(){ setHighlightedPick(btn); });
+            /* mouse fermo sopra l'elenco mentre si va di tastiera:
+               lo scorrimento sotto il puntatore non deve riportare
+               l'evidenziazione sulla voce sotto il mouse. Torna al
+               mouse solo quando il mouse si muove davvero. */
+            btn.addEventListener("mouseenter",function(){
+              if(lastPickKeyboardAt>lastPickMouseMoveAt) return;
+              setHighlightedPick(btn);
+            });
+            btn.addEventListener("mousemove",function(ev){
+              if(lastPickMouseX!==null &&
+                 Math.abs(ev.clientX-lastPickMouseX)<=1 &&
+                 Math.abs(ev.clientY-lastPickMouseY)<=1) return;
+              lastPickMouseX=ev.clientX; lastPickMouseY=ev.clientY;
+              lastPickMouseMoveAt=monoNow();
+              setHighlightedPick(btn);
+            });
             btn.addEventListener("focus",function(){ setHighlightedPick(btn); });
             btn.addEventListener("click",function(){
               var viaDone=donePick; donePick=false;
@@ -4858,6 +4892,7 @@ function renderDays(){
           if(ev.key==="Escape"){ hide(true); inp.blur(); }
           if(ev.key==="ArrowDown" || ev.key==="ArrowUp"){
             ev.preventDefault();
+            lastPickKeyboardAt=monoNow();
             if(sug.classList.contains("hidden")){
               setTypedSearch(false); inp.value=savedLabel(); showList();
             }
@@ -4871,7 +4906,13 @@ function renderDays(){
                 startPick=picks[ni];
               } else {
                 for(var pi=0;pi<picks.length;pi++){
-                  if(picks[pi].getAttribute("aria-selected")==="true"){
+                  /* a campo vuoto la voce segnaposto (— Turno — /
+                     — Nessuno —) è aria-selected ma non deve essere
+                     la prima evidenziata: la prima Freccia giù va
+                     alla prima voce vera (PA001, o Riposo in
+                     Altri Turni) e Invio seleziona quella */
+                  if(picks[pi].getAttribute("data-turno-pick") &&
+                     picks[pi].getAttribute("aria-selected")==="true"){
                     startPick=picks[pi]; break;
                   }
                 }
@@ -4893,6 +4934,7 @@ function renderDays(){
           }
           if(ev.key!=="ArrowDown" && ev.key!=="ArrowUp" && ev.key!=="Escape") return;
           ev.preventDefault();
+          lastPickKeyboardAt=monoNow();
           if(ev.key==="Escape"){ hide(true); inp.focus(); return; }
           var picks=Array.prototype.slice.call(sug.querySelectorAll("[data-turno-pick]"));
           var idx=picks.indexOf(document.activeElement);
@@ -5308,6 +5350,7 @@ function renderDays(){
         }
       }
       var busHighlighted=null;
+      var lastBusMouseMoveAt=-1000000000,lastBusMouseX=null,lastBusMouseY=null,lastBusKeyboardAt=-1000000000;
       function hideSuggest(){ bSug.classList.add("hidden"); bSug.innerHTML=""; busHighlighted=null; }
       function setBusHighlighted(btn){
         busHighlighted=btn||null;
@@ -5329,9 +5372,14 @@ function renderDays(){
         }
         addBusValue(bInp.value);
       }
-      function showSuggest(){
+      function showSuggest(forceAll){
         var cur=getEntry(key, pSel.value);
-        var matches=busSuggestions(bInp.value, cur.buses||[]);
+        /* prima Freccia giù a campo vuoto: elenco dal primo autobus
+           del parco, come per il Turno; toccando/scrivendo resta
+           come prima, suggerimenti solo dal numero scritto */
+        var matches=(forceAll===true && !String(bInp.value||"").trim())
+          ? busList.filter(function(b){ return (cur.buses||[]).indexOf(b)<0; })
+          : busSuggestions(bInp.value, cur.buses||[]);
         if(!matches.length){ hideSuggest(); return; }
         var shown=matches.slice(0,12);
         bSug.innerHTML=shown.map(function(b){
@@ -5341,7 +5389,18 @@ function renderDays(){
         flipSuggest(bSug);
         bSug.querySelectorAll("[data-bus-pick]").forEach(function(btn){
           btn.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
-          btn.addEventListener("mouseenter",function(){ setBusHighlighted(btn); });
+          btn.addEventListener("mouseenter",function(){
+            if(lastBusKeyboardAt>lastBusMouseMoveAt) return;
+            setBusHighlighted(btn);
+          });
+          btn.addEventListener("mousemove",function(ev){
+            if(lastBusMouseX!==null &&
+               Math.abs(ev.clientX-lastBusMouseX)<=1 &&
+               Math.abs(ev.clientY-lastBusMouseY)<=1) return;
+            lastBusMouseX=ev.clientX; lastBusMouseY=ev.clientY;
+            lastBusMouseMoveAt=monoNow();
+            setBusHighlighted(btn);
+          });
           btn.addEventListener("focus",function(){ setBusHighlighted(btn); });
           btn.addEventListener("click",function(){ addBusValue(btn.getAttribute("data-bus-pick")); });
         });
@@ -5366,11 +5425,17 @@ function renderDays(){
         if(isDoneKey(ev)){ ev.preventDefault(); confirmBus(); return; }
         if(ev.key==="ArrowDown" || ev.key==="ArrowUp"){
           ev.preventDefault();
-          if(bSug.classList.contains("hidden")) showSuggest();
+          lastBusKeyboardAt=monoNow();
+          var justOpened=bSug.classList.contains("hidden");
+          if(justOpened) showSuggest(true);
           var bp=bSug.querySelectorAll("[data-bus-pick]");
           if(bp.length){
             var bi=busHighlighted ? Array.prototype.indexOf.call(bp,busHighlighted) : -1;
-            var bn=ev.key==="ArrowDown" ? Math.min(bp.length-1,bi+1)
+            /* elenco appena aperto dalla prima freccia: resta sulla
+               prima voce vera (giù) o sull'ultima (su), Invio la
+               seleziona; le frecce seguenti si muovono come prima */
+            var bn=justOpened ? (ev.key==="ArrowDown" ? 0 : bp.length-1)
+              : ev.key==="ArrowDown" ? Math.min(bp.length-1,bi+1)
                                         : Math.max(0,(bi<0?bp.length:bi)-1);
             setBusHighlighted(bp[bn]);
             if(bp[bn].scrollIntoView) bp[bn].scrollIntoView({block:"nearest"});
@@ -5451,10 +5516,12 @@ function renderDays(){
               entries[key]=curA; commitEntry(key,curA,wasMeaningful); renderAll();
               /* l'elenco di Altri turni si apre subito nello stesso
                  campo Turno, senza tastiera: si tocca la voce e basta */
-              var arrow=document.querySelector('#day-'+key+' [data-f="turnoArrow"]');
-              var field=document.querySelector('#day-'+key+' [data-f="turno"]');
-              if(arrow) arrow.click();
-              if(field) field.scrollIntoView({behavior:"smooth",block:"nearest"});
+              setTimeout(function(){
+                var arrow=document.querySelector('#day-'+key+' [data-f="turnoArrow"]');
+                var field=document.querySelector('#day-'+key+' [data-f="turno"]');
+                if(arrow) arrow.click();
+                if(field) field.scrollIntoView({behavior:"smooth",block:"nearest"});
+              },80);
             }
             if(turnoAMissing){
               askConfirm(dayLabel+": il turno "+turnoDisplay(turnoA)+" non c'è in Altri turni e verrà tolto.\nContinuare?",
@@ -5570,7 +5637,11 @@ function renderWeights(){
     if(seenW[c]) return; seenW[c]=1;
     if(!q || c.toUpperCase().indexOf(q)>=0 || turnoDisplay(c).toUpperCase().indexOf(q)>=0) codes.push(c);
   });
-  document.getElementById("wCount").innerHTML="<strong>"+esc(PERIOD_LABEL[period]||period)+"</strong> · "+codes.length+(codes.length===1?" codice":" codici");
+  /* Altri turni elenca 22 voci selezionabili, ma 3 (DISP, Permesso
+     Sindacale, Permesso Elettorale) valgono 06:30 senza essere pesi
+     in tabella: si chiamano voci, così i codici in tabella restano
+     644 in tutto e il numero conta le righe mostrate. */
+  document.getElementById("wCount").innerHTML="<strong>"+esc(PERIOD_LABEL[period]||period)+"</strong> · "+codes.length+(period==="Altri_Turni" ? (codes.length===1?" voce":" voci") : (codes.length===1?" codice":" codici"));
   var list=document.getElementById("wList"); list.innerHTML="";
   codes.forEach(function(c){
     var wStr=(isFixed0630(c)||isCalc0630(c))?"06:30":WEIGHTS[period][c];
@@ -7536,11 +7607,11 @@ function renderDrive(){
      un giorno che qui manca, per esempio rimesso sull'altro
      apparecchio dopo una cancellazione fatta qui */
   var conflict=s.conflictModified ? new Date(s.conflictModified) : null;
-  if(conflict && !isNaN(conflict.getTime()) && !driveLocalHasData()){
+  if(conflict && !isNaN(conflict.getTime())){
     statusEl.className="drivestatus warn";
-    statusEl.textContent="Attenzione: su Drive c'è una copia salvata il "+
-      fmtDriveDate(conflict)+", forse da un altro apparecchio. Da qui non è stata sostituita: "+
-      "tocca «Ripristina copia da Drive» per portarla qui. "+lastText+".";
+    statusEl.textContent="Attenzione: su Drive c'è una copia più recente, salvata il "+
+      fmtDriveDate(conflict)+", diversa da questo apparecchio. La copia automatica si è fermata e non l'ha sostituita: "+
+      "tocca «Ripristina copia da Drive» per portarla qui, oppure «Salva copia su Drive ora» se sono giusti i giorni di questo apparecchio. "+lastText+".";
   } else {
     statusEl.className="drivestatus";
     /* dopo un ripristino su un apparecchio nuovo la copia su Drive
@@ -9532,7 +9603,8 @@ function rememberDriveConflict(target){
      senza risposta): il salvataggio resta bloccato dalla
      protezione, ma l'avviso di ripristinarla non ricompare a
      ogni apertura finché quella copia non cambia */
-  if(driveStateFor(driveActiveProfileId).declinedModified &&
+  if(!driveLocalHasData() &&
+     driveStateFor(driveActiveProfileId).declinedModified &&
      driveStateFor(driveActiveProfileId).declinedModified===
        String(target.modifiedTime||"")) return;
   saveDriveStateFor(driveActiveProfileId,{fileId:String(target.id||""),
@@ -11895,17 +11967,16 @@ function driveCheckOnOpenLocked(ap, s, now, tokenRetried){
         }
         if(driveLocalHasData()){
           /* apparecchio già usato dalla persona attiva: copia
-             diversa o più recente non fa uscire domanda né avviso
-             automatico, oggi o domani. La copia viene segnata
-             come già vista, così la protezione sul salvataggio
-             resta senza avviso permanente: la copia automatica
+             diversa o più recente non fa uscire domanda automatica.
+             Sotto i tasti resta scritto il motivo, senza popup:
+             la copia automatica
              non sostituisce questa copia diversa e sconosciuta.
              Ripristina e Salva restano a mano coi loro tasti e
              con le conferme solite. */
           if(st2.declinedModified!==String(candidate.modifiedTime||"") ||
-             st2.conflictModified)
+             st2.conflictModified!==String(candidate.modifiedTime||""))
             saveCheckState({fileId:String(candidate.id||""),
-              conflictModified:"",
+              conflictModified:String(candidate.modifiedTime||""),
               declinedModified:String(candidate.modifiedTime||"")});
           renderDrive();
           return;
