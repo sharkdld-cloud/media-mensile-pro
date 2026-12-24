@@ -4064,14 +4064,14 @@ function strdTurnoFieldLabel(period, key, code, savedPeriod){
   return code;
 }
 /* Elenco completo Turno, aperto dalla freccia dello stesso campo:
-   — Turno — per togliere, poi solo le voci della sezione scelta.
+   solo le voci della sezione scelta, senza segnaposto visibile.
    Festivo e Periodi normali mostrano solo i PA di quel Periodo;
    Altri turni mostra solo assenze/alternative stabilite e
    CAPL_1/2/3 (CAPL_4 fuori). Nessuna mescolanza tra sezioni:
    una scelta già inserita si sostituisce dentro la sua sezione. */
 function turnoListItems(period, key, savedCode){
-  var items=[{code:"", label:"— Turno —", peso:null}];
-  var seen={"":1};
+  var items=[];
+  var seen={};
   var codes=codesForPeriod(period);
   if(period==="Altri_Turni"){
     /* CAPL_1/2/3 subito dopo DM/DI/DS, visibili e raggiungibili
@@ -4096,12 +4096,12 @@ function turnoListItems(period, key, savedCode){
   return items;
 }
 /* Elenco completo Turno straordinario, aperto dalla freccia dello
-   stesso campo: — Nessuno — per togliere, poi solo i turni PA del
+   stesso campo: solo i turni PA del
    Periodo del giorno, dal primo in poi, con il loro peso e senza
    doppioni. Nessuna assenza, come nell'elenco Turno normale. */
 function strdTurnoListItems(period, key, savedPeriod){
   var eff=strdTurnoPeriod(period,key,savedPeriod);
-  var seen={}, items=[{code:"", label:"— Nessuno —", peso:null}];
+  var seen={}, items=[];
   orderedCodes(eff).forEach(function(raw){
     var c=normalizeTurnoCode(raw);
     if(/^PA\d+$/.test(c) && !seen[c]){
@@ -4464,7 +4464,7 @@ function renderDays(){
         var cur=getEntry(key, pSel.value);
         /* il codice si sceglie dall'elenco del suo Periodo: quel
            Periodo resta salvato nel giorno insieme al codice.
-           Togliendo il turno (— Nessuno —) va via anche il suo
+           Togliendo il turno va via anche il suo
            Periodo: nel giorno non resta niente dello straordinario */
         var effPeriod=strdTurnoPeriod(pSel.value, key, cur.strdTurnoPeriodo);
         cur.period=pSel.value; if(!cur.turno) cur.turno=savedTurnoCode();
@@ -4607,6 +4607,11 @@ function renderDays(){
           if(sug.classList.contains("hidden")) return null;
           var picks=sug.querySelectorAll("[data-turno-pick]");
           if(!picks.length) return null;
+          /* mouse mosso dopo le frecce: Invio segue la voce
+             evidenziata a video, non quella col fuoco */
+          if(highlightedPick && sug.contains(highlightedPick) &&
+             lastPickMouseMoveAt>lastPickKeyboardAt)
+            return highlightedPick;
           /* voce evidenziata con le frecce della tastiera */
           if(document.activeElement && sug.contains(document.activeElement) &&
              document.activeElement.getAttribute("data-turno-pick")!==null)
@@ -4748,6 +4753,9 @@ function renderDays(){
           flipSuggest(sug);
         }
         function showList(){
+          /* apertura elenco: il mouse fermo sopra una voce per lo
+             scorrimento non la evidenzia; conta solo se si muove */
+          lastPickKeyboardAt=monoNow();
           closeOtherTurnoPanels(sug);
           var saved=inp.getAttribute("data-code")||"";
           mode="list";
@@ -4811,7 +4819,7 @@ function renderDays(){
                o tenuto premuto mentre la ricerca si svuotava, non
                deseleziona il turno salvato: per toglierlo davvero si
                cancella il codice salvato stesso dopo una pausa, o
-               dalla voce — Turno — dell'elenco */
+               con Azzera giorno */
             setTypedSearch(false);
             hide(false);
             restoreGuardUntil=monoNow()+900;
@@ -4888,8 +4896,7 @@ function renderDays(){
                anche senza zeri davanti (1 -> PA001, 12 -> PA012,
                129 -> PA129) e chiude la tastiera; con più
                suggerimenti e nessun codice esatto non sceglie il
-               primo, e con l'elenco aperto non cancella il turno
-               con la voce — Turno — */
+               primo */
             confirmDone();
             return;
           }
@@ -4910,11 +4917,9 @@ function renderDays(){
                 startPick=picks[ni];
               } else {
                 for(var pi=0;pi<picks.length;pi++){
-                  /* a campo vuoto la voce segnaposto (— Turno — /
-                     — Nessuno —) è aria-selected ma non deve essere
-                     la prima evidenziata: la prima Freccia giù va
-                     alla prima voce vera (PA001, o Riposo in
-                     Altri Turni) e Invio seleziona quella */
+                  /* la prima Freccia giù va alla prima voce vera
+                     (PA001, o Riposo in Altri Turni) e Invio
+                     seleziona quella */
                   if(picks[pi].getAttribute("data-turno-pick") &&
                      picks[pi].getAttribute("aria-selected")==="true"){
                     startPick=picks[pi]; break;
@@ -4964,7 +4969,7 @@ function renderDays(){
         function(){ return pSel.value; },
         function(){ return turnoListItems(tInp.getAttribute("data-altri-list")?"Altri_Turni":pSel.value, key, savedTurnoCode()); },
         function(code, fromList){
-          if(!code) return true; /* — Turno — toglie il turno */
+          if(!code) return true; /* svuotare il campo toglie il turno */
           if(fromList) return turnoListItems(tInp.getAttribute("data-altri-list")?"Altri_Turni":pSel.value, key, savedTurnoCode()).some(function(it){ return it.code===code; });
           return /^PA\d+$/.test(code) && pesoOf(pSel.value,code)!==null;
         },
@@ -4980,7 +4985,7 @@ function renderDays(){
           return strdTurnoListItems(pSel.value, key, cur?cur.strdTurnoPeriodo:"");
         },
         function(code){
-          if(!code) return true; /* — Nessuno — toglie il turno straordinario */
+          if(!code) return true; /* svuotare il campo toglie il turno straordinario */
           var cur=entries[key]||null;
           var eff=strdTurnoPeriod(pSel.value, key, cur?cur.strdTurnoPeriodo:"");
           return /^PA\d+$/.test(code) && pesoOf(eff,code)!==null;
@@ -7044,11 +7049,9 @@ function forgetLastExport(id){
   var map=lastExportMap();
   if(id in map){ delete map[id]; lastExportWrite(map); }
 }
-/* Nome del file esportato: anno dei turni, nome della persona e data
-   e ora della copia, così il file si riconosce subito tra gli altri
-   scaricati. Accenti e segni diventano lettere semplici e trattini
-   bassi; il contenuto del file non cambia, quindi Importa lo rilegge
-   come i file vecchi. */
+/* Nome del file esportato: nome, mese aperto e anno. Accenti e segni
+   diventano lettere semplici e trattini bassi; il contenuto del file
+   non cambia, quindi Importa lo rilegge come i file vecchi. */
 function safeExportName(){
   var name=String(curOperator||"");
   if(name.normalize) name=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -7056,9 +7059,8 @@ function safeExportName(){
   return name || "SENZA_NOME";
 }
 function exportFileName(now){
-  var pad=function(n){ return (n<10?"0":"")+n; };
-  return "Media_Mensile_Pro_2027_"+safeExportName()+"_"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+
-    pad(now.getDate())+"_"+pad(now.getHours())+pad(now.getMinutes())+".csv";
+  var M=MONTHS[curMonth] || MONTHS[0];
+  return safeExportName()+"_"+M.n.toUpperCase()+"_"+M.y+".csv";
 }
 /* Su Drive il file ha sempre lo stesso nome per persona: ogni copia
    aggiorna quel file, senza riempire il Drive di copie vecchie. Le
@@ -11504,12 +11506,18 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
         }
         var candidate=pick.candidate, csv=pick.csv;
         var localCsvRestore=buildExportCsv() || "";
+        var remoteDaysRestore=driveCsvDays(csv);
+        var localDaysRestore=driveCsvDays(localCsvRestore);
+        var remoteDayMissingHere=!!(remoteDaysRestore && localDaysRestore &&
+          Object.keys(remoteDaysRestore.days||{}).some(function(k){
+            return localDaysRestore.days[k]===undefined;
+          }));
         /* giorni già tutti uguali e sola differenza la data di
            una cancellazione più recente nella copia: si adotta
            quella data e la copia diventa conosciuta, avviso via
            subito. Con un doppione non scaricabile non si decide
            in silenzio: sotto si chiede in chiaro */
-        if(!pick.dupDownloadError &&
+        if(!pick.dupDownloadError && !remoteDayMissingHere &&
            (!driveCsvDiffers(csv, localCsvRestore,
              driveTimeMs(candidate.modifiedTime)) ||
             driveAdoptTombstonesIfDaysEqual(csv, localCsvRestore,
@@ -11555,7 +11563,7 @@ function restoreFromDriveLocked(touchSnap, tokenRetried){
           var doStartImport=function(useToken){
             pendingDriveRestore={fileId:String(candidate.id||""),
               modifiedTime:String(candidate.modifiedTime||""), csv:csv,
-              profileId:profileId, email:email, token:useToken,
+              profileId:profileId, email:email, token:useToken, manual:true,
               verifyCandidates:verifyList};
             startImport(csv);
           };
@@ -12826,7 +12834,7 @@ function startImport(text){
   var resurrectCount=0, resurrectKeys={};
   Object.keys(imported).forEach(function(k){
     if(localDel[k]){
-      if(pendingDriveRestore && remoteModMs!==null && effectiveLocalMs(localDel[k])>remoteModMs){
+      if(pendingDriveRestore && !pendingDriveRestore.manual && remoteModMs!==null && effectiveLocalMs(localDel[k])>remoteModMs){
         delete imported[k]; valid--;
       } else { resurrectCount++; resurrectKeys[k]=1; }
     }
