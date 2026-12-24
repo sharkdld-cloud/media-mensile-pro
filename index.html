@@ -910,6 +910,11 @@
     .feriefields .flabel{min-height:0;height:15px;margin:0 0 2px;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.1;letter-spacing:0;white-space:nowrap;overflow:hidden}
     .feriefields input[type="number"],.feriefields select{height:44px;min-height:44px;padding:4px 2px;font-size:15px;border-radius:8px}
   }
+  /* Fluidita scorrimento dito: i giorni fuori schermo non vengono disegnati finche non servono. */
+  .day{content-visibility:auto;contain-intrinsic-size:auto 384px}
+  @media (min-width:640px){.day{contain-intrinsic-size:auto 234px}}
+  /* Elenco aperto: niente contenimento, altrimenti il pannello che esce dalla casella viene tagliato. */
+  .day:has(.turnopanel:not(.hidden)),.day:has(.bussuggest:not(.hidden)){content-visibility:visible}
 </style>
 <style id="stickybar-fix">
 html,body,.wrap{overflow:visible!important}
@@ -13339,5 +13344,5 @@ window.addEventListener("pageshow",function(){ strdPageHiding=false; });
 })();
 </script>
 
-<script id="stickybar-fix-js">(()=>{const bar=document.querySelector('.stickybar');if(!bar||bar.dataset.stickyFix)return;bar.dataset.stickyFix='1';const ph=document.createElement('div');ph.setAttribute('aria-hidden','true');ph.style.display='none';bar.after(ph);const screen=bar.closest('.screen');let natural=null,raf=0,safeTop=0;function measureSafe(){const p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(p);safeTop=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove()}function offset(){return (screen&&innerWidth>440)?42:(8+safeTop)}function measure(){const was=bar.classList.contains('is-fixed');if(was){bar.classList.remove('is-fixed');bar.style.cssText='';ph.style.display='none'}const r=bar.getBoundingClientRect(),cs=getComputedStyle(bar),mt=parseFloat(cs.marginTop)||0,mb=parseFloat(cs.marginBottom)||0,sc=screen?screen.scrollTop:scrollY,base=screen?screen.getBoundingClientRect().top:0;natural={top:r.top-base+sc-mt,height:r.height,mt,mb};if(was)update()}function update(){raf=0;if(!natural)measure();const sc=screen?screen.scrollTop:scrollY,off=offset();if(sc>natural.top-off){const host=screen?screen.getBoundingClientRect():null;ph.style.display='block';ph.style.height=(natural.height+natural.mt+natural.mb)+'px';const pr=ph.getBoundingClientRect();bar.classList.add('is-fixed');bar.style.top=(host?off:off)+'px';bar.style.left=(host?pr.left-host.left:pr.left)+'px';bar.style.width=pr.width+'px'}else{bar.classList.remove('is-fixed');bar.style.cssText='';ph.style.display='none'}}function queue(){if(!raf)raf=requestAnimationFrame(update)}addEventListener('scroll',queue,{passive:true,capture:true});document.addEventListener('scroll',queue,{passive:true,capture:true});addEventListener('resize',()=>{measureSafe();natural=null;queue()});new ResizeObserver(()=>{if(!bar.classList.contains('is-fixed'))natural=null;queue()}).observe(document.body);measureSafe();measure();queue();setTimeout(()=>{measureSafe();natural=null;queue()},300)})();</script></body>
+<!-- Scorrimento fluido: barra contatori con position:sticky nativo, nessuno script a ogni scroll. --></body>
 </html>
