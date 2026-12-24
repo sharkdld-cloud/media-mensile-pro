@@ -1060,7 +1060,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 23 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 24 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -4147,7 +4147,7 @@ function closeTurnoPanel(panel){
   panel.classList.add("hidden"); panel.innerHTML=""; panel.classList.remove("turnolist");
   if(wrap){
     var inp=wrap.querySelector("input[data-code]");
-    if(inp){ inp.value=inp.getAttribute("data-label")||""; inp.setAttribute("aria-expanded","false"); }
+    if(inp){ inp.value=inp.getAttribute("data-label")||""; inp.setAttribute("aria-expanded","false"); inp.removeAttribute("data-altri-list"); }
     var arrow=wrap.querySelector(".turnoarrow");
     if(arrow) arrow.setAttribute("aria-expanded","false");
   }
@@ -4436,6 +4436,8 @@ function renderDays(){
          numerico: stessa strada e stesso salvataggio, così Periodo,
          peso, saldo e media si comportano come prima. */
       function applyTurnoChoice(code){
+        var fromAltriList=!!tInp.getAttribute("data-altri-list");
+        tInp.removeAttribute("data-altri-list");
         if(rowStale()) return;
         var wasMeaningful=entryWasMeaningful(key);
         var chosenPeriod=pSel.value, restored=false;
@@ -4444,7 +4446,8 @@ function renderDays(){
         }else if(/^PA\d+$/.test(code) && chosenPeriod==="Altri_Turni" && periodBeforeAltriGet(key)){
           chosenPeriod=periodBeforeAltriGet(key); restored=true;
         }else if(code && chosenPeriod!=="Altri_Turni" &&
-                 pesoOf(chosenPeriod,code)===null && pesoOf("Altri_Turni",code)!==null){
+                 ((fromAltriList && ["DM","DI","DS"].indexOf(code)>=0) ||
+                  (pesoOf(chosenPeriod,code)===null && pesoOf("Altri_Turni",code)!==null))){
           /* CAPL e le altre voci solo di Altri turni: il giorno passa
              ad Altri turni ricordando il Periodo di prima, così dalla
              freccia si può tornare ai PA di quel Periodo */
@@ -4584,6 +4587,7 @@ function renderDays(){
         }
         function hide(restore){
           mode=""; highlightedPick=null;
+          inp.removeAttribute("data-altri-list");
           sug.classList.add("hidden"); sug.innerHTML=""; sug.classList.remove("turnolist");
           setExpanded(false);
           if(restore) inp.value=savedLabel();
@@ -4958,10 +4962,10 @@ function renderDays(){
       }
       wireTurnoField(tInp, tArrow, tSug,
         function(){ return pSel.value; },
-        function(){ return turnoListItems(pSel.value, key, savedTurnoCode()); },
+        function(){ return turnoListItems(tInp.getAttribute("data-altri-list")?"Altri_Turni":pSel.value, key, savedTurnoCode()); },
         function(code, fromList){
           if(!code) return true; /* — Turno — toglie il turno */
-          if(fromList) return turnoListItems(pSel.value, key, savedTurnoCode()).some(function(it){ return it.code===code; });
+          if(fromList) return turnoListItems(tInp.getAttribute("data-altri-list")?"Altri_Turni":pSel.value, key, savedTurnoCode()).some(function(it){ return it.code===code; });
           return /^PA\d+$/.test(code) && pesoOf(pSel.value,code)!==null;
         },
         applyTurnoChoice,
@@ -5457,7 +5461,7 @@ function renderDays(){
         });
       });
       row.querySelectorAll("[data-q]").forEach(function(btn){
-        btn.addEventListener("click",function(){
+        btn.addEventListener("click",function(ev){
           if(rowStale()) return;
           var q=btn.getAttribute("data-q");
           if(q==="CLEAR"){
@@ -5493,42 +5497,26 @@ function renderDays(){
             return;
           }
           if(q==="ALTRI"){
-            /* Altri Turni: mette il Periodo su Altri turni e fa scegliere
-               il codice dall'elenco (DM, DI, DS, permessi, congedi...).
-               Il Periodo del giorno viene ricordato: scegliendo una di
-               queste voci il giorno torna su quel Periodo. Se il turno
-               attuale non c'è in Altri turni, prima si chiede conferma:
-               un tocco sbagliato non deve far perdere il turno.
-               Il Turno straordinario invece non viene mai tolto da
-               questo tocco e non cambia valore: resta sul suo Periodo,
-               anche se il Periodo del giorno era stato cambiato a mano
-               rispetto al calendario (PA129 estivo resta 06:19). */
-            var existingA=entries[key]||null;
-            var turnoA=existingA?normalizeTurnoCode(existingA.turno):"";
-            var turnoAMissing=!!(turnoA && pesoOf("Altri_Turni",turnoA)===null);
-            function applyAltri(){
-              var wasMeaningful=entryWasMeaningful(key);
-              if(pSel.value!=="Altri_Turni") periodBeforeAltriSet(key, pSel.value);
-              var curA=getEntry(key, "Altri_Turni");
-              curA.period="Altri_Turni"; curA.periodManual=true;
-              if(curA.turno && pesoOf("Altri_Turni",curA.turno)===null) curA.turno="";
-              if(!curA.strdTurnoPeriodo && pSel.value!=="Altri_Turni") curA.strdTurnoPeriodo=pSel.value;
-              entries[key]=curA; commitEntry(key,curA,wasMeaningful); renderAll();
-              /* l'elenco di Altri turni si apre subito nello stesso
-                 campo Turno, senza tastiera: si tocca la voce e basta */
-              setTimeout(function(){
-                var arrow=document.querySelector('#day-'+key+' [data-f="turnoArrow"]');
-                var field=document.querySelector('#day-'+key+' [data-f="turno"]');
-                if(arrow) arrow.click();
-                if(field) field.scrollIntoView({behavior:"smooth",block:"nearest"});
-              },80);
-            }
-            if(turnoAMissing){
-              askConfirm(dayLabel+": il turno "+turnoDisplay(turnoA)+" non c'è in Altri turni e verrà tolto.\nContinuare?",
-                applyAltri, {yesLabel:"Sì, togli il turno"});
+            /* Altri Turni apre sempre l'elenco delle 22 voci, anche
+               con un turno PA già inserito e anche nel Festivo:
+               aprire non cambia niente, il PA resta finché non si
+               sceglie una voce; Esc o tocco fuori lascia il giorno
+               com'era. La voce scelta sostituisce il turno con le
+               regole di sempre (Riposo/Ferie/Legge 104 restano sul
+               Periodo del giorno, Festivo compreso; CAPL e le altre
+               voci solo di Altri turni passano ad Altri turni
+               ricordando il Periodo di prima). */
+            ev.stopPropagation(); /* il clic non deve richiudere l'elenco appena aperto */
+            var altriAlreadyOpen=!tSug.classList.contains("hidden") &&
+              tInp.getAttribute("data-altri-list");
+            if(altriAlreadyOpen){
+              try{ tInp.focus({preventScroll:true}); }catch(e){ tInp.focus(); }
               return;
             }
-            applyAltri();
+            if(!tSug.classList.contains("hidden")) tArrow.click(); /* chiude elenco PA aperto */
+            tInp.setAttribute("data-altri-list","1");
+            tArrow.click();
+            tInp.scrollIntoView({behavior:"smooth",block:"nearest"});
             return;
           }
           /* Riposo, Ferie e Malattia restano sul Periodo del giorno,
