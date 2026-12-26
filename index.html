@@ -939,6 +939,8 @@ nav.tabs{margin-bottom:6px}
 .panel,.sumcard,.sum-simple{margin-bottom:6px}
 .feriebox{margin-top:6px;padding-top:6px}
 @media (max-width:639px){.wrap{padding-left:7px;padding-right:7px}.day{padding-left:7px;padding-right:7px}}
+.minisum .lab-short{display:none}
+@media (max-width:639px){.minisum dt.long{white-space:nowrap}.minisum .lab-full{display:none}.minisum .lab-short{display:inline}}
 </style></head>
 <body>
 <div class="wrap">
@@ -963,9 +965,9 @@ nav.tabs{margin-bottom:6px}
           <dt>Ticket</dt><dd id="miniTicket">0</dd>
           <dt>Diaria</dt><dd id="miniDiaria">0</dd>
           <dt>Eccedenza</dt><dd id="miniStrd">0:00</dd>
-          <dt>Turno di straordinario</dt><dd id="miniTotTurno">0:00</dd>
+          <dt class="long" aria-label="Turno di straordinario"><span class="lab-full" aria-hidden="true">Turno di straordinario</span><span class="lab-short" aria-hidden="true">Straordinario</span></dt><dd id="miniTotTurno">0:00</dd>
           <dt>Saldo mese</dt><dd id="miniSaldo">—</dd>
-          <dt>Saldo progressivo</dt><dd id="miniProgressivo">—</dd>
+          <dt class="long" aria-label="Saldo progressivo"><span class="lab-full" aria-hidden="true">Saldo progressivo</span><span class="lab-short" aria-hidden="true">Saldo progr.</span></dt><dd id="miniProgressivo">—</dd>
           <dt>Media/giorno</dt><dd id="miniMedia">—</dd>
         </dl>
       </div>
@@ -1065,7 +1067,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 24 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app del 26 dicembre 2026</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
