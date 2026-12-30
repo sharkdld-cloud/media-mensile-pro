@@ -235,7 +235,13 @@
   .namebox .nlab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
   .opchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
   .opchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;padding:8px 16px;cursor:pointer;min-height:44px}
+  /* Rosso = saldo progressivo semestrale negativo, anche se la
+     persona non è attiva. Persona attiva positiva: verde scuro in
+     negativo come prima. Attiva negativa: rossa con anello evidente,
+     così si capisce che è selezionata. Inattiva positiva: bianca. */
   .opchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .opchip.opchip-negative{background:#b91c1c;color:#ffffff;border-color:#b91c1c}
+  .opchip.opchip-negative[aria-pressed="true"]{background:#b91c1c;color:#ffffff;border-color:#7f1d1d;box-shadow:0 0 0 2px var(--surface),0 0 0 5px #111827}
   .opfields{display:grid;grid-template-columns:1fr;gap:8px}
   @media (min-width:640px){ .opfields{grid-template-columns:2fr 1fr} }
   .opbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -1070,7 +1076,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app v42 del 30 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app v43 del 30 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -1547,6 +1553,137 @@ function sortProfiles(list){
   decorated.forEach(function(x,i){ list[i]=x.p; });
   return list;
 }
+/* Conversione una tantum (v43): le persone già salvate prima di
+   questa versione possono essere MISTE, alcune nome-cognome e
+   alcune già cognome-nome. Non si gira alla cieca: si riconosce
+   l'ordine. Particella all'inizio (De Rossi Mario) = cognome già
+   davanti, resta. Particella in mezzo (Mario De Rossi) = cognome
+   composto dopo il nome, si gira. Senza particella si confrontano
+   prima e ultima parola con un elenco di nomi propri italiani
+   comuni: prima nome proprio e ultima no = si gira; ultima nome
+   proprio e prima no = già cognome-nome, resta. Se entrambe o
+   nessuna sono nomi propri riconosciuti è ambiguo: non si
+   indovina, il nome resta com'è e viene segnato ambiguo nei dati
+   locali; chi vuole lo riscrive una volta cognome-nome e il segno
+   cognomeNome impedisce nuove conversioni. Il segno resta nei
+   dati locali: alle aperture dopo non si gira più niente, e le
+   persone nuove, scritte già cognome-nome come dice la dicitura,
+   nascono col segno e non vengono toccate. Le parole restano le
+   stesse, con maiuscole e accenti come scritti: identità, giorni,
+   matricola, Ferie e copie Drive/Esporta non cambiano persona.
+   Una sola parola (solo cognome) e nome vuoto restano come sono. */
+var SURNAME_PARTICLES={DE:1,DI:1,DA:1,DEL:1,DELLO:1,DELLA:1,DELLE:1,DEI:1,DEGLI:1,
+  LO:1,LA:1,LE:1,LI:1,GLI:1,IL:1,VAN:1,VON:1,DER:1,DEN:1,TEN:1,TER:1,
+  SAN:1,SANTA:1,SANTO:1};
+function surnameParticleKey(token){
+  var t=String(token||"");
+  if(t.normalize) t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return t.toUpperCase().replace(/[^A-Z]/g,"");
+}
+/* Nomi propri italiani comuni, solo per riconoscere l'ordine di un
+   nome già salvato. Nessun elenco di colleghi, nessun dato reale. */
+var GIVEN_NAMES={};
+("ACHILLE ADA ADAMO ADELE ADOLFO ADRIANA ADRIANO AGATA AGNESE AGOSTINO AIDA ALBERTO "+
+"ALBINA ALDO ALESSANDRA ALESSANDRO ALESSIA ALESSIO ALFIO ALFONSO ALFREDO ALICE ALIDA ALINA "+
+"ALMA ALVARO AMALIA AMEDEO AMELIA AMERICO ANASTASIA ANDREA ANDREINA ANGELA ANGELICA ANGELINA "+
+"ANGELO ANITA ANNA ANNALISA ANTONELLA ANTONELLO ANTONIA ANTONIETTA ANTONINA ANTONINO ANTONIO ARIANNA "+
+"ARMANDO ARNALDO ARTURO ASSUNTA ATTILIO AUGUSTO AURELIA AURELIO AURORA BARBARA BARTOLOMEO BEATRICE "+
+"BENEDETTA BENEDETTO BENIAMINO BENITO BERNARDO BERTA BIAGIO BIANCA BRIGIDA BRUNA BRUNO CAMILLA "+
+"CAMILLO CARLA CARLO CARMELA CARMELO CARMEN CARMINE CAROLINA CATERINA CATIA CECILIA CELESTE "+
+"CESARE CHIARA CHRISTIAN CIRO CLARA CLAUDIA CLAUDIO CLELIA CLEMENTE CONCETTA CONSIGLIA CORRADO "+
+"COSIMO COSTANTINO COSTANZA CRISTIAN CRISTIANO CRISTINA CRISTOFORO DAMIANO DANIEL DANIELA DANIELE DANILO "+
+"DARIA DARIO DAVIDE DEBORA DEMETRIO DENIS DENISE DIANA DIEGO DILETTA DINA DINO "+
+"DOMENICA DOMENICO DONATA DONATELLA DONATO DORA DORIANA DORINA DOROTEA EDDA EDOARDO EDVIGE "+
+"EFISIO EGIDIO ELDA ELENA ELEONORA ELIA ELIANA ELIDE ELIO ELISA ELISABETTA ELISEO "+
+"ELSA ELVIRA ELVIO EMANUELA EMANUELE EMILIA EMILIANO EMILIO EMMA ENEA ENNIO ENRICA "+
+"ENRICO ENZO ERASMO ERCOLE ERICA ERMANNO ERMINIA ERMINIO ERNESTA ERNESTINA ERNESTO EROS "+
+"ERSILIA ESTER ETTORE EUGENIA EUGENIO EVA EVELINA EZIO FABIANA FABIANO FABIO FABIOLA "+
+"FABRIZIO FAUSTA FAUSTINO FAUSTO FEDERICA FEDERICO FELICE FELICIA FELICITA FERDINANDA FERDINANDO FERNANDA "+
+"FERNANDO FERRUCCIO FILIPPO FILOMENA FIORELLA FIORENZO FLAVIA FLAVIO FLORA FLORIANA FLORIANO FRANCESCA "+
+"FRANCESCO FRANCO FULVIA FULVIO GABRIELE GABRIELLA GAETANO GAIA GELSOMINA GEMMA GENEROSO GENNARA "+
+"GENNARINA GENNARO GENOVEFFA GERARDO GEREMIA GERMANA GERMANO GEROLAMO GHERARDO GIACINTA GIACINTO GIACOMINA "+
+"GIACOMO GIADA GIAMBATTISTA GIAMPIERO GIANBATTISTA GIANCARLA GIANCARLO GIANFRANCA GIANFRANCO GIANLUCA GIANLUIGI GIANMARCO "+
+"GIANMARIA GIANNA GIANNINA GIANNINO GIANNI GILDA GILDO GINA GINETTA GINO GIOACCHINO GIOELE "+
+"GIOIA GIORDANA GIORDANO GIORGIA GIORGIO GIOVANNA GIOVANNI GIOVANNINA GIROLAMO GISELLA GIULIA GIULIANA "+
+"GIULIANO GIULIO GIUSEPPA GIUSEPPINA GIUSEPPE GIUSTINA GIUSTINO GLORIA GOFFREDO GRAZIA GRAZIANA GRAZIANO "+
+"GREGORIO GUALTIERO GUENDALINA GUGLIELMA GUGLIELMO GUIDO GUSTAVO IACOPO ILARIA ILDA ILEANA ILIO "+
+"IMMA IMMACOLATA INES INGRID IOLANDA IOLE IONE IRENE IRENEO IRIS IRMA ISA "+
+"ISABELLA ISAIA ISIDORO ISMAELE ISOTTA ITALIA ITALO IVA IVANA IVANO IVO JACOPO "+
+"JESSICA JOLANDA JOLE KARIN KARINA KATIA LAILA LAMBERTO LANFRANCO LARA LARISSA LAURA "+
+"LAURETTA LAURO LAVINIA LEA LEANDRO LEDA LEILA LELIO LENA LEO LEONARDO LEONE "+
+"LEONELLA LEONELLO LEONIDA LEONORA LEOPOLDA LEOPOLDO LOREDANA LORELLA LORENA LORENZA LORENZO LORETTA "+
+"LORIANA LORIANO LORIS LUCA LUCIA LUCIANA LUCIANO LUCILLA LUCINA LUCIO LUCREZIA LUDOVICA "+
+"LUDOVICO LUIGI LUIGIA LUIGINA LUISA MADDALENA MAFALDA MAGDA MAIA MAIDA MAILA MAIRA "+
+"MAJA MANFREDI MANUEL MANUELA MARA MARCELLA MARCELLINA MARCELLINO MARCELLO MARCO MARGHERITA MARGOT "+
+"MARIA MARIAGRAZIA MARIANA MARIANGELA MARIANNA MARIANO MARICA MARIELLA MARIETTA MARIKA MARILENA MARILIA "+
+"MARINA MARINELLA MARINO MARIO MARISA MARISTELLA MARITA MARIUCCIA MARLENE MARTA MARTINA MARTINO "+
+"MARUSCA MARZIA MARZIO MASSIMILIANA MASSIMILIANO MASSIMO MATILDE MATTEO MATTIA MATTIAS MAURA MAURIZIA "+
+"MAURIZIO MAURO MELANIA MELINA MELISSA MERCEDES MERI MERY MIA MICAELA MICHAEL MICHELA "+
+"MICHELE MICHELINA MICHELINO MIGUEL MILA MILENA MIMMA MIMMO MINA MINO MIRA MIRANDA "+
+"MIRELLA MIRIAM MIRIANA MIRIANO MIRKO MIRNA MIRO MIRTA MIRTO MODESTA MODESTO MONALISA "+
+"MONIA MONICA MONIKA MORENA MORENO MORGANA MORGANO NADIA NANDO NATALE NATALIA NATALINA "+
+"NATALINO NATASCIA NAZZARENO NELLA NELLO NERINA NERINO NICOLA NICOLETTA NICOLINA NICOLINO NICOLO "+
+"NINA NINO NOEMI NORA NORBERTO NORMA NUNZIA NUNZIATINA NUNZIO OFELIA OLGA OLIMPIA "+
+"OLIVIA ONOFRIO ORAZIO ORESTE ORIANA ORIETTA ORLANDO ORNELLA ORSOLA OSCAR OSVALDO OTELLO "+
+"OTTAVIA OTTAVIO PALMIRA PAMELA PANCRAZIO PANTALEONE PAOLA PAOLO PASQUALE PASQUALINA PASQUALINO PATRIZIA "+
+"PATRIZIO PERLA PIERINA PIERINO PIERO PIETRO PINA PINO PIO PRIMO QUINTINO QUINTO "+
+"QUIRINO RACHELE RAFFAELE RAFFAELINA RAFFAELLA RAIMONDO RAMONA RANIERO RAOUL RAUL REBECCA REGINA "+
+"REMIGIO REMO RENATA RENATO RENZO RICCARDA RICCARDO RINA RINO RITA ROBERTA ROBERTO "+
+"ROCCO RODOLFO ROLANDO ROMANA ROMANO ROMINA ROMOLO ROSA ROSALBA ROSALIA ROSARIA ROSARIO "+
+"ROSETTA ROSINA ROSITA ROSSANA ROSSANO ROSSELLA RUGGERA RUGGERO SABINA SABINO SABRINA SALVATORE "+
+"SALVATRICE SALVO SAMUELA SAMUELE SANDRA SANDRO SANTA SANTINA SANTINO SANTO SARA SAVERIA "+
+"SAVERIO SAVINA SEBASTIANA SEBASTIANO SELENE SERENA SERGIA SERGIO SEVERA SEVERINA SEVERINO SILVANA "+
+"SILVANO SILVESTRO SILVIA SILVIO SIMEONE SIMONA SIMONE SIMONETTA SOFIA SONIA SORAIA SORAYA "+
+"SPERANZA STEFANIA STEFANO STELLA STELLINA SUSANNA TAMARA TANIA TATIANA TECLA TEODORO TERENZIO "+
+"TERESA TERESINA TERESIO TINA TINO TITO TIZIANA TIZIANO TOMMASA TOMMASINA TOMMASINO TOMMASO "+
+"TONINA TONINO TONY TOSCA TULLIA TULLIO UBALDA UBALDO UBERTO UGO ULISSE UMBERTA "+
+"UMBERTO URBANA URBANO URSULA VALENTINA VALENTINO VALERIA VALERIO VANDA VANESSA VANNA VANNI "+
+"VASCO VENANZIO VERA VERONICA VILMA VILMO VINCENZA VINCENZINA VINCENZINO VINCENZO VINICIA VINICIO "+
+"VIOLA VIOLETA VIOLETTA VIRGILIA VIRGILIO VIRGINIA VIRGINIO VITA VITALE VITALIA VITALIANO VITALINA "+
+"VITO VITTORIA VITTORIANA VITTORIANO VITTORINA VITTORINO VITTORIO VIVIANA VIVIANO VLADIMIRA VLADIMIRO WALTER "+
+"WANDA WILMA ZACCARIA ZAIRA ZELIA ZELINDA ZELINDO ZELMIRA ZENO ZENOBIA ZENOBIO ZITA "+
+"ZOE ZORAIDA ZORAIDE")
+.split(" ").forEach(function(n){ GIVEN_NAMES[n]=1; });
+function isGivenName(token){
+  var k=surnameParticleKey(token);
+  return !!(k && GIVEN_NAMES[k]);
+}
+function recognizeSurnameName(name){
+  var clean=cleanText(name);
+  var tokens=clean.split(" ").filter(function(t){ return !!t; });
+  if(tokens.length<2) return {name:clean,flipped:false,ambiguous:false};
+  if(SURNAME_PARTICLES[surnameParticleKey(tokens[0])])
+    return {name:clean,flipped:false,ambiguous:false};
+  for(var i=1;i<tokens.length-1;i++){
+    if(SURNAME_PARTICLES[surnameParticleKey(tokens[i])])
+      return {name:tokens.slice(i).concat(tokens.slice(0,i)).join(" "),
+        flipped:true,ambiguous:false};
+  }
+  var firstGiven=isGivenName(tokens[0]);
+  var lastGiven=isGivenName(tokens[tokens.length-1]);
+  if(firstGiven && !lastGiven)
+    return {name:tokens.slice(tokens.length-1).concat(tokens.slice(0,tokens.length-1)).join(" "),
+      flipped:true,ambiguous:false};
+  if(!firstGiven && lastGiven)
+    return {name:clean,flipped:false,ambiguous:false};
+  return {name:clean,flipped:false,ambiguous:true};
+}
+function nameSurnameToSurnameName(name){
+  return recognizeSurnameName(name).name;
+}
+function migrateProfileNames(list){
+  if(!Array.isArray(list)) return list;
+  list.forEach(function(p){
+    if(!p || typeof p!=="object") return;
+    if(p.cognomeNome) return;
+    var r=recognizeSurnameName(p.name||"");
+    p.name=r.name;
+    p.cognomeNome=true;
+    if(r.ambiguous) p.cognomeNomeAmbiguo=true;
+    else delete p.cognomeNomeAmbiguo;
+  });
+  return list;
+}
 function ferieInt(v){ if(v===null||v===undefined||String(v).trim()==="") return null; var n=Number(v); return (isFinite(n)&&Math.floor(n)===n&&n>=0&&n<=999)?n:null; }
 function normalizeFerieSettings(v){
   var o=(v&&typeof v==="object"&&!Array.isArray(v))?v:{};
@@ -1596,12 +1733,14 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
     seenIds[id]=1;
     cleanProfiles.push({id:id, name:String(p.name||""),
       matricola:String(p.matricola||""), note:String(p.note||""),
-      principale:!!p.principale, ferie:normalizeFerieSettings(p.ferie)});
+      principale:!!p.principale, cognomeNome:!!p.cognomeNome,
+      cognomeNomeAmbiguo:!!p.cognomeNomeAmbiguo,
+      ferie:normalizeFerieSettings(p.ferie)});
     if(id!==p.id && entriesByProfile[p.id] && !entriesByProfile[id])
       entriesByProfile[id]=entriesByProfile[p.id];
   });
   if(!cleanProfiles.length)
-    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", principale:true, ferie:normalizeFerieSettings(null)});
+    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", principale:true, cognomeNome:true, ferie:normalizeFerieSettings(null)});
   profiles=cleanProfiles;
   Object.keys(entriesByProfile).forEach(function(pid){
     var byDay=entriesByProfile[pid];
@@ -1627,6 +1766,30 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
       e.periodManual=!!e.periodManual;
     });
   });
+})();
+(function migrateNamesOnce(){
+  var before={};
+  profiles.forEach(function(p){ if(p && !p.cognomeNome) before[p.id]=cleanText(p.name||""); });
+  migrateProfileNames(profiles);
+  /* bozza di nome non salvata scritta prima della conversione con
+     le stesse parole del nome vecchio: si allinea al nome girato,
+     così il campo non rimette l'ordine vecchio salvando */
+  var drafts=lsGet(LS.opDraft);
+  if(drafts && typeof drafts==="object" && !Array.isArray(drafts)){
+    var changed=false;
+    Object.keys(before).forEach(function(pid){
+      var d=drafts[pid];
+      if(!d || typeof d!=="object") return;
+      var dn=cleanText(d.name||"");
+      if(dn && dn.split(" ").sort().join(" ")===before[pid].split(" ").sort().join(" ")){
+        var prof=null;
+        profiles.forEach(function(x){ if(x.id===pid) prof=x; });
+        d.name=prof ? prof.name : recognizeSurnameName(dn).name;
+        changed=true;
+      }
+    });
+    if(changed) lsSet(LS.opDraft, drafts);
+  }
 })();
 ensureMainProfile(profiles);
 sortProfiles(profiles);
@@ -1693,7 +1856,9 @@ function canonicalProfileSnap(p){
   if(!isPlainObj(p)) return null;
   return {id:String(p.id||""), name:String(p.name||""),
     matricola:String(p.matricola||""), note:String(p.note||""),
-    principale:!!p.principale, ferie:normalizeFerieSettings(p.ferie)};
+    principale:!!p.principale, cognomeNome:!!p.cognomeNome,
+    cognomeNomeAmbiguo:!!p.cognomeNomeAmbiguo,
+    ferie:normalizeFerieSettings(p.ferie)};
 }
 function entriesSnapString(byDay){
   var out={};
@@ -1836,6 +2001,10 @@ function operatorLabel(){
 function saveProfiles(){
   dataVersion++;
   var stored=lsGet(LS.profiles), storedActive=lsGet(LS.activeProfile)||"";
+  /* una scheda rimasta alla versione vecchia può risalvare i nomi
+     nome-cognome senza segno: si girano anche quelli prima di
+     unire, così il nome convertito non torna indietro */
+  if(Array.isArray(stored)) migrateProfileNames(stored);
   if(baseProfiles===null){ baseProfiles=Array.isArray(stored)?cloneJson(stored):cloneJson(profiles); baseActiveProfileId=storedActive||activeProfileId; }
   if(Array.isArray(stored) && stored.length){
     var toMap=function(list){ var m={}; list.forEach(function(x){ if(x&&x.id) m[x.id]=x; }); return m; };
@@ -3272,19 +3441,23 @@ document.addEventListener("focusin",function(ev){
    nascere una cancellazione vera cancellando una nota appena messa
    su un giorno vuoto. */
 var noteEditStarts={};
-function monthStats(mi){
+function monthStats(mi, sourceEntries, profileId){
   var M=MONTHS[mi], count=0, sumPeso=0, sumStrd=0, strdCounted=0, festCount=0;
+  var srcEntries=sourceEntries||entries;
+  var statsProfileId=profileId||activeProfileId;
   var sumStrdTurno=0, strdTurnoCount=0;
   var dtCount={ticketCount:0, diariaCount:0};
   for(var d=1; d<=M.days; d++){
     var key=keyOf(M.y,M.m,d);
-    var e=entries[key];
+    var e=srcEntries[key];
     if(!e && pendingStrdEdit && pendingStrdEdit.key===key &&
-       pendingStrdEdit.profileId===activeProfileId)
+       pendingStrdEdit.profileId===statsProfileId &&
+       statsProfileId===activeProfileId)
       e={period:suggestedPeriodForKey(key), turno:"", strd:"", strdTurno:"", buses:[], note:""};
     if(!e) continue;
     var sv=(pendingStrdEdit && pendingStrdEdit.key===key &&
-      pendingStrdEdit.profileId===activeProfileId)
+      pendingStrdEdit.profileId===statsProfileId &&
+      statsProfileId===activeProfileId)
       ? pendingStrdEdit.mins : parseStrd(e.strd);
     /* festivo lavorato: fuori da saldo e media come prima, ma il
        turno principale selezionato conta per Ticket/Diaria se in
@@ -3327,10 +3500,40 @@ function totalStats(){
   for(var i=0;i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; ticketCount+=s.ticketCount; diariaCount+=s.diariaCount; }
   return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, festCount:festCount, ticketCount:ticketCount, diariaCount:diariaCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
 }
-function semesterStats(fromIdx, toIdx){
+function semesterStats(fromIdx, toIdx, sourceEntries, profileId){
   var count=0,sumPeso=0,sumStrd=0,strdCounted=0,saldo=0,festCount=0,sumStrdTurno=0,strdTurnoCount=0,ticketCount=0,diariaCount=0;
-  for(var i=fromIdx;i<=toIdx && i<MONTHS.length;i++){ var s=monthStats(i); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; ticketCount+=s.ticketCount; diariaCount+=s.diariaCount; }
+  for(var i=fromIdx;i<=toIdx && i<MONTHS.length;i++){ var s=monthStats(i,sourceEntries,profileId); count+=s.count; sumPeso+=s.sumPeso; sumStrd+=s.sumStrd; sumStrdTurno+=s.sumStrdTurno; strdTurnoCount+=s.strdTurnoCount; strdCounted+=s.strdCounted; saldo+=s.saldo; festCount+=s.festCount; ticketCount+=s.ticketCount; diariaCount+=s.diariaCount; }
   return {count:count, sumPeso:sumPeso, sumStrd:sumStrd, sumStrdTurno:sumStrdTurno, strdTurnoCount:strdTurnoCount, festCount:festCount, ticketCount:ticketCount, diariaCount:diariaCount, saldo:saldo, media: count? (sumPeso+strdCounted)/count : null};
+}
+/* Saldo progressivo di una persona qualsiasi dell'elenco: stesso
+   semestre e stesso mese aperto di quadratino e barra. Serve a
+   colorare di rosso, nell'elenco nomi, chi è in negativo anche se
+   non è la persona attiva. */
+function profileProgressivoSaldo(p){
+  if(!p || typeof curMonth!=="number") return 0;
+  var semStart=curMonth<6?0:6;
+  var src=(p.id===activeProfileId) ? entries : (entriesByProfile[p.id]||{});
+  return semesterStats(semStart,curMonth,src,p.id).saldo;
+}
+function applyOpChipState(b,p){
+  if(!b || !p) return;
+  var saldo=profileProgressivoSaldo(p);
+  var negative=saldo<0;
+  b.classList.toggle("opchip-negative",negative);
+  b.setAttribute("data-saldo-progressivo",String(saldo));
+  var lbl=(p.name||"").trim() || "Senza nome";
+  if(p.matricola) lbl+=" · "+p.matricola;
+  b.setAttribute("aria-label",lbl+(negative?", saldo progressivo negativo":""));
+}
+function updateOpChipStates(){
+  var box=document.getElementById("opChips");
+  if(!box || typeof curMonth!=="number") return;
+  var byId={};
+  profiles.forEach(function(p){ byId[p.id]=p; });
+  box.querySelectorAll(".opchip").forEach(function(b){
+    var p=byId[b.getAttribute("data-profile-id")];
+    if(p) applyOpChipState(b,p);
+  });
 }
 /* Solo avvisi necessari: errori e cose non andate a buon fine.
    Le azioni normali non mostrano notifiche: si vede gia' il tasto
@@ -3601,6 +3804,7 @@ function renderKpis(){
     document.getElementById("miniProgressivo").textContent=progMiniHas?fmtDur(progMini):"—";
     document.getElementById("miniMedia").textContent=t.count?fmtClock(t.media):"—";
   }
+  updateOpChipStates();
   var pills=document.getElementById("monthPills"); pills.innerHTML="";
   MONTHS.forEach(function(M,i){
     if(i===0){ var l1=document.createElement("div"); l1.className="semlabel"; l1.textContent="Gen – Giu"; pills.appendChild(l1); }
@@ -3757,6 +3961,7 @@ function renderOperator(){
     var lbl=(p.name||"").trim() || "Senza nome";
     if(p.matricola) lbl+=" · "+p.matricola;
     b.textContent=lbl;
+    applyOpChipState(b,p);
     b.addEventListener("click",function(){
       if(p.id===activeProfileId) return;
       activeProfileId=p.id; syncFromActive(); saveProfiles();
@@ -3947,6 +4152,7 @@ function autosaveOperatorFromFields(){
       b.textContent=lbl;
       b.setAttribute("data-op-idx", i);
       b.setAttribute("aria-pressed", pp.id===activeProfileId?"true":"false");
+      applyOpChipState(b,pp);
       chipBox.appendChild(b);
     });
   }
@@ -4028,7 +4234,7 @@ function saveSimilarAnyway(){
 }
 function addOperator(){
   var id=makeProfileId();
-  profiles.push({id:id, name:"", matricola:"", note:"", ferie:normalizeFerieSettings(null)});
+  profiles.push({id:id, name:"", matricola:"", note:"", cognomeNome:true, ferie:normalizeFerieSettings(null)});
   entriesByProfile[id]={};
   activeProfileId=id; syncFromActive(); saveProfiles(); saveEntries();
   fillOpFields(); renderOperator(); renderAll();
@@ -4093,7 +4299,7 @@ function deleteOperator(){
   lsSet(LS.altri, periodBeforeAltri);
   if(!profiles.length){
     var id=makeProfileId();
-    profiles.push({id:id, name:"", matricola:"", note:"", ferie:normalizeFerieSettings(null)});
+    profiles.push({id:id, name:"", matricola:"", note:"", cognomeNome:true, ferie:normalizeFerieSettings(null)});
     entriesByProfile[id]={};
   }
   activeProfileId=profiles[0].id; syncFromActive(); saveProfiles(); saveEntries();
@@ -5701,7 +5907,7 @@ function renderSummary(){
    diversi senza motivo */
 function renderTablesVersionLabel(){
   var el=document.getElementById("appVersionInfo");
-  if(el) el.textContent="app v42 del 30 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
+  if(el) el.textContent="app v43 del 30 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
 }
 function renderWeights(){
   var sel=document.getElementById("wPeriod");
@@ -7403,6 +7609,12 @@ function buildExportCsv(){
   var ferieOut=normalizeFerieSettings(curFerie);
   rows[0].push("Ferie_pregresse","Ferie_spettanza","Ferie_godute","Ferie_exfest");
   rows.forEach(function(r,i){ if(i>0) r.push(ferieOut.configured?ferieOut.pregresse:"",ferieOut.configured?ferieOut.spettanza:"",ferieOut.configured?ferieOut.godute:"",ferieOut.configured?ferieOut.exfest:""); });
+  /* il nome nel file è già cognome-nome: la colonna lo dichiara,
+     così importando su un apparecchio nuovo non viene girato di
+     nuovo. I file vecchi senza colonna si importano come prima,
+     girando il nome una volta sola se qui è ancora vuoto */
+  rows[0].push("Nome_ordine");
+  rows.forEach(function(r,i){ if(i>0) r.push("cognome-nome"); });
   return rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
 }
 document.getElementById("btnCsv").addEventListener("click",function(){
@@ -9033,7 +9245,7 @@ function driveCsvDays(csv){
   if(!rows.length) return {days:{}, meta:{operatore:"",matricola:"",nota:""}, bad:false, deleted:{}};
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
-  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","periodoturnostraordinario","giornicancellati","periodomanuale","feriepregresse","feriespettanza","feriegodute","ferieexfest"].forEach(function(name){
+  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","periodoturnostraordinario","giornicancellati","periodomanuale","feriepregresse","feriespettanza","feriegodute","ferieexfest","nomeordine"].forEach(function(name){
     var i=head.indexOf(name); if(i>=0) idx[name]=i;
   });
   var startRow=1;
@@ -9055,7 +9267,7 @@ function driveCsvDays(csv){
     var info=periodFromImportInfo(raw, date);
     return info.recognized ? info.period : "?"+raw.toLowerCase();
   };
-  var days={}, meta={operatore:"",matricola:"",nota:"",ferie:""}, bad=false, deleted={};
+  var days={}, meta={operatore:"",matricola:"",nota:"",ferie:"",nomeOrdine:""}, bad=false, deleted={};
   for(var ri=startRow; ri<rows.length; ri++){
     var r=rows[ri];
     var rowOp=cleanText(cell(r,"operatore")).toUpperCase();
@@ -9065,6 +9277,7 @@ function driveCsvDays(csv){
     if(!meta.operatore) meta.operatore=rowOp;
     if(!meta.matricola) meta.matricola=rowMatr;
     if(!meta.nota) meta.nota=cleanText(cell(r,"notapersona") || cell(r,"nota")).toUpperCase();
+    if(!meta.nomeOrdine) meta.nomeOrdine=cleanText(cell(r,"nomeordine")).toLowerCase();
     var ferieVals=[cell(r,"feriepregresse"),cell(r,"feriespettanza"),cell(r,"feriegodute"),cell(r,"ferieexfest")];
     if(ferieVals.some(function(v){ return v!==""; })){
       var ferieParsed=(ferieInt(ferieVals[0])!==null&&ferieInt(ferieVals[2])!==null&&(ferieVals[3]===""||ferieInt(ferieVals[3])!==null)&&(ferieVals[1]==="25"||ferieVals[1]==="26")) ? ferieVals[0]+"|"+ferieVals[1]+"|"+ferieVals[2]+"|"+(ferieVals[3]===""?"4":ferieVals[3]) : "";
@@ -9149,6 +9362,7 @@ function mergeDriveCsvs(parts){
     if(parsed.meta.matricola) meta.matricola=parsed.meta.matricola;
     if(parsed.meta.nota) meta.nota=parsed.meta.nota;
     if(parsed.meta.ferie) meta.ferie=parsed.meta.ferie;
+    if(parsed.meta.nomeOrdine) meta.nomeOrdine=parsed.meta.nomeOrdine;
     Object.keys(parsed.deleted||{}).forEach(function(k){
       /* cancellazione con orologio sfasato in avanti: non può
          essere dopo il salvataggio del file che la porta, quindi
@@ -9186,12 +9400,15 @@ function mergeDriveCsvs(parts){
     var pp=driveCsvDays(part.csv);
     if(pp && pp.meta.operatore && curOperator &&
        driveNameWords(pp.meta.operatore)===driveNameWords(curOperator))
-      meta.operatore=pp.meta.operatore;
+      meta.operatore=curOperator;
     if(pp && pp.meta.matricola && curMatricola &&
        matrKey(pp.meta.matricola)===matrKey(curMatricola))
       meta.matricola=pp.meta.matricola;
   });
-  var rows=[["Operatore","Matricola","Nota_giorno","Data","Giorno","Periodo","Turno","Peso","Differenza","Eccedenza","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario","Nota_persona","Giorni_cancellati","Periodo_manuale","Ferie_pregresse","Ferie_spettanza","Ferie_godute","Ferie_exfest"]];
+  if(meta.operatore && meta.nomeOrdine!=="cognome-nome" &&
+     !(curOperator && driveNameWords(meta.operatore)===driveNameWords(curOperator)))
+    meta.operatore=nameSurnameToSurnameName(meta.operatore);
+  var rows=[["Operatore","Matricola","Nota_giorno","Data","Giorno","Periodo","Turno","Peso","Differenza","Eccedenza","Autobus","Turno_straordinario","Straordinario_da_turno_min","Periodo_turno_straordinario","Nota_persona","Giorni_cancellati","Periodo_manuale","Ferie_pregresse","Ferie_spettanza","Ferie_godute","Ferie_exfest","Nome_ordine"]];
   var delVal=Object.keys(deleted).sort().map(function(k){ return k+"@"+deleted[k]; }).join(" ");
   var keys=Object.keys(days).sort();
   var label=function(pk){
@@ -9205,10 +9422,10 @@ function mergeDriveCsvs(parts){
     var date=new Date(+parts[0], (+parts[1])-1, +parts[2]);
     rows.push([meta.operatore, meta.matricola, f[6]||"", k, DOW_IT[date.getDay()],
       label(f[0]), f[1]||"", "", "", (+f[2]?fmtStrd(+f[2]):""), f[3]||"", f[4]||"", "0",
-      label(f[5]), meta.nota, idx===0?delVal:"", f[7]==="1"?"Sì":""].concat(meta.ferie?meta.ferie.split("|"):["","","",""]));
+      label(f[5]), meta.nota, idx===0?delVal:"", f[7]==="1"?"Sì":""].concat(meta.ferie?meta.ferie.split("|"):["","","",""]).concat(["cognome-nome"]));
   });
   if(!keys.length)
-    rows.push([meta.operatore, meta.matricola, "", "", "", "", "", "", "", "", "", "", "0", "", meta.nota, delVal, ""].concat(meta.ferie?meta.ferie.split("|"):["","","",""]));
+    rows.push([meta.operatore, meta.matricola, "", "", "", "", "", "", "", "", "", "", "0", "", meta.nota, delVal, ""].concat(meta.ferie?meta.ferie.split("|"):["","","",""]).concat(["cognome-nome"]));
   return rows.map(function(r){ return r.map(csvField).join(";"); }).join("\r\n");
 }
 /* Doppioni Drive in conflitto tra loro: stesso giorno diverso,
@@ -12535,7 +12752,12 @@ function applyImportNow(includeConflicts, p, dr){
   var ap=activeProfile(), nameFilled=false;
   if(ap) entriesByProfile[ap.id]=entries;
   if(ap){
-    if(!ap.name && p.name){ ap.name=p.name; nameFilled=true; }
+    if(!ap.name && p.name){
+      if(p.nomeOrdine==="cognome-nome"){ ap.name=p.name; delete ap.cognomeNomeAmbiguo; }
+      else { var recName=recognizeSurnameName(p.name); ap.name=recName.name;
+        if(recName.ambiguous) ap.cognomeNomeAmbiguo=true; else delete ap.cognomeNomeAmbiguo; }
+      ap.cognomeNome=true; nameFilled=true;
+    }
     if(!ap.matricola && p.matricola){ ap.matricola=p.matricola; nameFilled=true; }
     if(!ap.note && p.note){ ap.note=p.note; nameFilled=true; }
     if(p.ferie && (includeConflicts || !normalizeFerieSettings(ap.ferie).configured)){
@@ -12613,7 +12835,7 @@ function startImport(text){
   if(!rows.length){ pendingDriveRestore=null; toast("File non valido"); return; }
   var head=rows[0].map(function(h){ return String(h||"").toLowerCase().replace(/[\s_]+/g,""); });
   var idx={};
-  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario","giornicancellati","periodomanuale","feriepregresse","feriespettanza","feriegodute","ferieexfest"].forEach(function(name){
+  ["operatore","matricola","nota","notagiorno","notapersona","data","periodo","turno","eccedenza","strdmin","strd","autobus","turnostraordinario","straordinariodaturnomin","periodoturnostraordinario","giornicancellati","periodomanuale","feriepregresse","feriespettanza","feriegodute","ferieexfest","nomeordine"].forEach(function(name){
     var i=head.indexOf(name); if(i>=0) idx[name]=i;
   });
   var startRow=1;
@@ -12624,7 +12846,7 @@ function startImport(text){
     startRow=0;
   }
   var cell=function(r,name){ var i=idx[name]; return i===undefined ? "" : csvUnfield(String(r[i]===undefined?"":r[i]).trim()); };
-  var imported={}, importedDeleted={}, name="", matricola="", note="", valid=0, importedFerie="", invalidFerieCount=0;
+  var imported={}, importedDeleted={}, name="", matricola="", note="", nomeOrdine="", valid=0, importedFerie="", invalidFerieCount=0;
   var outsideCount=0, outsideExamples=[], periodChangeCount=0, periodChangeExamples=[], unknownCount=0, unknownExamples=[];
   var duplicateCount=0, duplicateExamples=[], invalidTurnoCount=0, invalidTurnoExamples=[], invalidBusCount=0, invalidBusExamples=[], unknownBusCount=0, unknownBusExamples=[], invalidStrdTurnoCount=0, invalidStrdTurnoExamples=[], unknownStrdTurnoCount=0, unknownStrdTurnoExamples=[], invalidStrdCount=0, invalidStrdExamples=[];
   var invalidDeletedCount=0, strdPeriodUnknownCount=0, strdPeriodUnknownExamples=[];
@@ -12643,6 +12865,7 @@ function startImport(text){
        viene sparsa sui giorni. La Nota del giorno è Nota_giorno,
        una per giornata. */
     if(!note) note=cleanText(cell(r,"notapersona") || cell(r,"nota"));
+    if(!nomeOrdine) nomeOrdine=cleanText(cell(r,"nomeordine")).toLowerCase();
     var ferieValsImp=[cell(r,"feriepregresse"),cell(r,"feriespettanza"),cell(r,"feriegodute"),cell(r,"ferieexfest")];
     if(ferieValsImp.some(function(v){ return v!==""; })){
       var ferieKeyImp=(ferieInt(ferieValsImp[0])!==null&&ferieInt(ferieValsImp[2])!==null&&(ferieValsImp[3]===""||ferieInt(ferieValsImp[3])!==null)&&(ferieValsImp[1]==="25"||ferieValsImp[1]==="26")) ? ferieValsImp[0]+"|"+ferieValsImp[1]+"|"+ferieValsImp[2]+"|"+(ferieValsImp[3]===""?"4":ferieValsImp[3]) : "";
@@ -12990,7 +13213,7 @@ function startImport(text){
       if(entryHasSomething(k, entries[k]) && !imported[k]) localOnly.push(k);
     });
   }
-  pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note, ferie:importedFerie,
+  pendingImport={fresh:fresh, conflicts:conflicts, name:name, matricola:matricola, note:note, nomeOrdine:nomeOrdine, ferie:importedFerie,
                  outsideCount:outsideCount, periodChangeCount:periodChangeCount,
                  profileId:importProfileId, deleted:importedDeleted,
                  deleteApply:deleteApply, localOnly:localOnly,
@@ -13091,6 +13314,7 @@ function reloadExternalState(){
     profiles=storedProfiles;
   if(isPlainObj(storedEntries)) entriesByProfile=storedEntries;
   if(isPlainObj(storedDeleted)) deletedByProfile=storedDeleted;
+  migrateProfileNames(profiles);
   ensureMainProfile(profiles);
   sortProfiles(profiles);
   if(storedActive && profiles.some(function(x){ return x.id===storedActive; }))
