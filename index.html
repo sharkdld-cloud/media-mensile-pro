@@ -959,7 +959,7 @@ nav.tabs{margin-bottom:6px}
     <div class="opchips" id="opChips"></div>
     <div class="namegrid">
       <div class="opfields">
-        <div><label class="flabel" for="opName">Nome e cognome</label><input type="text" id="opName" placeholder="Nome e cognome" autocomplete="off" /></div>
+        <div><label class="flabel" for="opName">Cognome e nome</label><input type="text" id="opName" placeholder="Cognome e nome" autocomplete="off" /></div>
         <div><label class="flabel" for="opMatr">Matricola</label><input type="text" id="opMatr" placeholder="Matricola" autocomplete="off" /></div>
       </div>
       <div class="minisum" role="region" aria-label="Contatori totali">
@@ -1070,7 +1070,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app v41 del 28 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app v42 del 30 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -1492,6 +1492,61 @@ var busList = (function(){
 })();
 /* ---------- persone: più profili sullo stesso telefono, ognuno con i suoi giorni ---------- */
 function cleanText(v){ return String(v||"").replace(/\s+/g," ").trim(); }
+/* La persona principale di questo apparecchio resta sempre prima;
+   le altre in ordine alfabetico italiano: accenti e maiuscole non
+   spostano un nome fuori posto, a parità di nome decide la matricola
+   e chi non ha ancora nome resta in fondo. Nessun nome è scritto
+   nell'app: principale è la prima persona già presente su questo
+   apparecchio (su un apparecchio nuovo, la prima che viene scritta),
+   segnata solo nei dati locali. Si ordina l'elenco vero delle
+   persone: id, giorni, Ferie e persona attiva restano agganciati
+   alla stessa persona, cambia solo la posizione. */
+var profileNameCollator=null, profileNameTieCollator=null, profileMatricolaCollator=null;
+try{
+  profileNameCollator=new Intl.Collator("it",{sensitivity:"base",numeric:true});
+  profileNameTieCollator=new Intl.Collator("it",{sensitivity:"variant",numeric:true});
+  profileMatricolaCollator=new Intl.Collator("it",{sensitivity:"base",numeric:true});
+}catch(e){}
+function compareProfileText(a,b,collator){
+  if(collator) return collator.compare(a,b);
+  return a.localeCompare(b,"it",{sensitivity:"base",numeric:true});
+}
+function compareProfiles(a,b){
+  var ap=!!(a&&a.principale), bp=!!(b&&b.principale);
+  if(ap && !bp) return -1;
+  if(bp && !ap) return 1;
+  var an=cleanText(a&&a.name), bn=cleanText(b&&b.name);
+  if(!an && bn) return 1;
+  if(an && !bn) return -1;
+  var byName=compareProfileText(an,bn,profileNameCollator);
+  if(byName) return byName;
+  var am=cleanText(a&&a.matricola), bm=cleanText(b&&b.matricola);
+  if(!am && bm) return 1;
+  if(am && !bm) return -1;
+  var byMatricola=compareProfileText(am,bm,profileMatricolaCollator);
+  if(byMatricola) return byMatricola;
+  var byExactName=compareProfileText(an,bn,profileNameTieCollator);
+  if(byExactName) return byExactName;
+  var ai=String((a&&a.id)||""), bi=String((b&&b.id)||"");
+  return ai<bi?-1:(ai>bi?1:0);
+}
+function ensureMainProfile(list){
+  if(!Array.isArray(list) || !list.length) return list;
+  var found=false;
+  list.forEach(function(p){
+    if(p && p.principale && !found) found=true;
+    else if(p) p.principale=false;
+  });
+  if(!found && list[0]) list[0].principale=true;
+  return list;
+}
+function sortProfiles(list){
+  if(!Array.isArray(list)) return list;
+  var decorated=list.map(function(p,i){ return {p:p,i:i}; });
+  decorated.sort(function(x,y){ return compareProfiles(x.p,y.p) || (x.i-y.i); });
+  decorated.forEach(function(x,i){ list[i]=x.p; });
+  return list;
+}
 function ferieInt(v){ if(v===null||v===undefined||String(v).trim()==="") return null; var n=Number(v); return (isFinite(n)&&Math.floor(n)===n&&n>=0&&n<=999)?n:null; }
 function normalizeFerieSettings(v){
   var o=(v&&typeof v==="object"&&!Array.isArray(v))?v:{};
@@ -1523,7 +1578,7 @@ if(!Array.isArray(profiles)){
   var legacyMatr = cleanText(lsGet(LS.matricola) || "");
   var legacyEntries = lsGet(LS.entries) || {};
   var firstId = makeProfileId();
-  profiles.push({id:firstId, name:legacyName, matricola:legacyMatr, note:"", ferie:normalizeFerieSettings(null)});
+  profiles.push({id:firstId, name:legacyName, matricola:legacyMatr, note:"", principale:true, ferie:normalizeFerieSettings(null)});
   entriesByProfile[firstId] = legacyEntries;
   activeProfileId = firstId;
   lsSet(LS.profiles, profiles); lsSet(LS.entriesBy, entriesByProfile); lsSet(LS.activeProfile, activeProfileId);
@@ -1540,12 +1595,13 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
     if(!id || seenIds[id]) id=makeProfileId();
     seenIds[id]=1;
     cleanProfiles.push({id:id, name:String(p.name||""),
-      matricola:String(p.matricola||""), note:String(p.note||""), ferie:normalizeFerieSettings(p.ferie)});
+      matricola:String(p.matricola||""), note:String(p.note||""),
+      principale:!!p.principale, ferie:normalizeFerieSettings(p.ferie)});
     if(id!==p.id && entriesByProfile[p.id] && !entriesByProfile[id])
       entriesByProfile[id]=entriesByProfile[p.id];
   });
   if(!cleanProfiles.length)
-    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", ferie:normalizeFerieSettings(null)});
+    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", principale:true, ferie:normalizeFerieSettings(null)});
   profiles=cleanProfiles;
   Object.keys(entriesByProfile).forEach(function(pid){
     var byDay=entriesByProfile[pid];
@@ -1572,6 +1628,8 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
     });
   });
 })();
+ensureMainProfile(profiles);
+sortProfiles(profiles);
 /* Fotografie di conferma (Azzera giorno/mese, Elimina persona):
    memoria e telefono si confrontano nella stessa forma
    normalizzata. Al caricamento la sanitizzazione aggiunge in
@@ -1634,7 +1692,8 @@ function entrySnapString(e, key){
 function canonicalProfileSnap(p){
   if(!isPlainObj(p)) return null;
   return {id:String(p.id||""), name:String(p.name||""),
-    matricola:String(p.matricola||""), note:String(p.note||""), ferie:normalizeFerieSettings(p.ferie)};
+    matricola:String(p.matricola||""), note:String(p.note||""),
+    principale:!!p.principale, ferie:normalizeFerieSettings(p.ferie)};
 }
 function entriesSnapString(byDay){
   var out={};
@@ -1816,6 +1875,8 @@ function saveProfiles(){
       activeProfileId=profiles[0].id;
     syncFromActive();
   }
+  ensureMainProfile(profiles);
+  sortProfiles(profiles);
   baseProfiles=cloneJson(profiles); baseActiveProfileId=activeProfileId;
   lsSet(LS.profiles, profiles); lsSet(LS.activeProfile, activeProfileId);
   lsSet(LS.operator, curOperator); lsSet(LS.matricola, curMatricola);
@@ -3691,6 +3752,7 @@ function renderOperator(){
   profiles.forEach(function(p, opIdx){
     var b=document.createElement("button"); b.type="button"; b.className="opchip";
     b.setAttribute("data-op-idx", opIdx);
+    b.setAttribute("data-profile-id", p.id);
     b.setAttribute("aria-pressed", p.id===activeProfileId?"true":"false");
     var lbl=(p.name||"").trim() || "Senza nome";
     if(p.matricola) lbl+=" · "+p.matricola;
@@ -3869,12 +3931,25 @@ function autosaveOperatorFromFields(){
     who.innerHTML = curOperator ? "<strong>"+esc(operatorLabel())+"</strong>" : "";
     who.classList.toggle("hidden", !curOperator);
   }
-  document.querySelectorAll("#opChips .opchip").forEach(function(b,i){
-    var pp=profiles[i]; if(!pp) return;
-    var lbl=(pp.name||"").trim() || "Senza nome";
-    if(pp.matricola) lbl+=" · "+pp.matricola;
-    b.textContent=lbl;
-  });
+  /* mentre si scrive il nome può cambiare posizione: le etichette
+     si spostano con la loro persona (stesso id), senza ridisegnare
+     il campo e senza perdere fuoco o cursore */
+  var chipBox=document.getElementById("opChips");
+  if(chipBox){
+    var chipsById={};
+    chipBox.querySelectorAll(".opchip").forEach(function(b){
+      chipsById[b.getAttribute("data-profile-id")]=b;
+    });
+    profiles.forEach(function(pp,i){
+      var b=chipsById[pp.id]; if(!b) return;
+      var lbl=(pp.name||"").trim() || "Senza nome";
+      if(pp.matricola) lbl+=" · "+pp.matricola;
+      b.textContent=lbl;
+      b.setAttribute("data-op-idx", i);
+      b.setAttribute("aria-pressed", pp.id===activeProfileId?"true":"false");
+      chipBox.appendChild(b);
+    });
+  }
 }
 function saveOperatorFromFields(){
   var ap=activeProfile(); if(!ap) return;
@@ -5626,7 +5701,7 @@ function renderSummary(){
    diversi senza motivo */
 function renderTablesVersionLabel(){
   var el=document.getElementById("appVersionInfo");
-  if(el) el.textContent="app v41 del 28 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
+  if(el) el.textContent="app v42 del 30 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
 }
 function renderWeights(){
   var sel=document.getElementById("wPeriod");
@@ -7631,7 +7706,7 @@ function renderDrive(){
   }
   driveDraftNote(statusEl, s);
   if(!curOperator){
-    statusEl.textContent+=" Scrivi prima nome e cognome qui sopra: senza nome la copia su Drive non si salva.";
+    statusEl.textContent+=" Scrivi prima cognome e nome qui sopra: senza nome la copia su Drive non si salva.";
   } else if(!String(curMatricola||"").trim()){
     statusEl.textContent+=" Scrivi anche la matricola sopra: distingue gli omonimi sulla stessa mail Google.";
   }
@@ -10907,7 +10982,7 @@ function saveToDriveLocked(interactive, presetToken, silentToken, quiet, touchSn
      ritrovare. Prima nome e cognome, poi la copia. */
   if(!String(curOperator||"").trim() || !driveNameWords(curOperator)){
     if(interactive){
-      toast("Scrivi prima nome e cognome qui sopra, poi salva la copia su Drive");
+      toast("Scrivi prima cognome e nome qui sopra, poi salva la copia su Drive");
       var opNameEl=document.getElementById("opName");
       if(opNameEl) opNameEl.focus();
     }
@@ -13016,6 +13091,8 @@ function reloadExternalState(){
     profiles=storedProfiles;
   if(isPlainObj(storedEntries)) entriesByProfile=storedEntries;
   if(isPlainObj(storedDeleted)) deletedByProfile=storedDeleted;
+  ensureMainProfile(profiles);
+  sortProfiles(profiles);
   if(storedActive && profiles.some(function(x){ return x.id===storedActive; }))
     activeProfileId=storedActive;
   if(!profiles.some(function(x){ return x.id===activeProfileId; }) && profiles.length)
