@@ -1076,7 +1076,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app v43 del 30 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app v44 del 30 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -1553,7 +1553,7 @@ function sortProfiles(list){
   decorated.forEach(function(x,i){ list[i]=x.p; });
   return list;
 }
-/* Conversione una tantum (v43): le persone già salvate prima di
+/* Conversione una tantum (v43, ricontrollo v44): le persone già salvate prima di
    questa versione possono essere MISTE, alcune nome-cognome e
    alcune già cognome-nome. Non si gira alla cieca: si riconosce
    l'ordine. Particella all'inizio (De Rossi Mario) = cognome già
@@ -1599,7 +1599,7 @@ var GIVEN_NAMES={};
 "ENRICO ENZO ERASMO ERCOLE ERICA ERMANNO ERMINIA ERMINIO ERNESTA ERNESTINA ERNESTO EROS "+
 "ERSILIA ESTER ETTORE EUGENIA EUGENIO EVA EVELINA EZIO FABIANA FABIANO FABIO FABIOLA "+
 "FABRIZIO FAUSTA FAUSTINO FAUSTO FEDERICA FEDERICO FELICE FELICIA FELICITA FERDINANDA FERDINANDO FERNANDA "+
-"FERNANDO FERRUCCIO FILIPPO FILOMENA FIORELLA FIORENZO FLAVIA FLAVIO FLORA FLORIANA FLORIANO FRANCESCA "+
+"FERNANDO FERRUCCIO FILIPPO FILOMENA FIORAVANTE FIORELLA FIORENZO FLAVIA FLAVIO FLORA FLORIANA FLORIANO FRANCESCA "+
 "FRANCESCO FRANCO FULVIA FULVIO GABRIELE GABRIELLA GAETANO GAIA GELSOMINA GEMMA GENEROSO GENNARA "+
 "GENNARINA GENNARO GENOVEFFA GERARDO GEREMIA GERMANA GERMANO GEROLAMO GHERARDO GIACINTA GIACINTO GIACOMINA "+
 "GIACOMO GIADA GIAMBATTISTA GIAMPIERO GIANBATTISTA GIANCARLA GIANCARLO GIANFRANCA GIANFRANCO GIANLUCA GIANLUIGI GIANMARCO "+
@@ -1611,7 +1611,7 @@ var GIVEN_NAMES={};
 "ISABELLA ISAIA ISIDORO ISMAELE ISOTTA ITALIA ITALO IVA IVANA IVANO IVO JACOPO "+
 "JESSICA JOLANDA JOLE KARIN KARINA KATIA LAILA LAMBERTO LANFRANCO LARA LARISSA LAURA "+
 "LAURETTA LAURO LAVINIA LEA LEANDRO LEDA LEILA LELIO LENA LEO LEONARDO LEONE "+
-"LEONELLA LEONELLO LEONIDA LEONORA LEOPOLDA LEOPOLDO LOREDANA LORELLA LORENA LORENZA LORENZO LORETTA "+
+"LEONELLA LEONELLO LEONIDA LEONORA LEOPOLDA LILIANA LEOPOLDO LOREDANA LORELLA LORENA LORENZA LORENZO LORETTA "+
 "LORIANA LORIANO LORIS LUCA LUCIA LUCIANA LUCIANO LUCILLA LUCINA LUCIO LUCREZIA LUDOVICA "+
 "LUDOVICO LUIGI LUIGIA LUIGINA LUISA MADDALENA MAFALDA MAGDA MAIA MAIDA MAILA MAIRA "+
 "MAJA MANFREDI MANUEL MANUELA MARA MARCELLA MARCELLINA MARCELLINO MARCELLO MARCO MARGHERITA MARGOT "+
@@ -1648,6 +1648,26 @@ function isGivenName(token){
   var k=surnameParticleKey(token);
   return !!(k && GIVEN_NAMES[k]);
 }
+/* Cognomi italiani comuni che sono anche nomi propri. Servono solo
+   a sciogliere i casi misti: Nome + uno di questi cognomi si gira,
+   uno di questi cognomi + Nome resta. Se entrambe le parole sono
+   in questo elenco resta ambiguo e non si indovina. Nessun elenco
+   di colleghi, nessun dato reale. */
+var SURNAMES_ALSO_GIVEN={};
+("ALBA AMATO ANGELO AUGUSTO BENEDETTO BRUNO CARLO CESARE CIRO CLEMENTE COSIMO "+
+"COSTANTINO CRISTIANO DARIO DAVIDE DONATO ELIA EMILIO ENRICO ERNESTO EUGENIO FABRIZIO "+
+"FEDERICO FELICE FERDINANDO FILIPPO FRANCO GABRIELE GAETANO GENNARO GERARDO GIACOMO "+
+"GIORGIO GIOVANNI GIUSEPPE GREGORIO GUIDO IPPOLITO LEO LEONE LORENZO LUCA LUCIANO "+
+"LUIGI MARCO MARIA MARINO MARTINO MATTEO MAURO MICHELE MODESTO NATALE NICOLA "+
+"NICOLO ONOFRIO ORLANDO OTTAVIO PAOLO PASQUALE PIETRO PIO PRIMO RAFFAELE RAIMONDO "+
+"RENATO RICCARDO ROBERTO ROCCO ROMANO ROMEO ROSA ROSARIO RUGGERO SABINO SALVATORE "+
+"SANTO SAVERIO SEBASTIANO SILVESTRO SIMONE STEFANO STELLA TOMMASO URBANO VALENTE "+
+"VALENTINO VALERIO VENANZIO VINCENZO VIOLA VITALE VITO VITTORIO")
+.split(" ").forEach(function(n){ SURNAMES_ALSO_GIVEN[n]=1; });
+function isSurnameAlsoGiven(token){
+  var k=surnameParticleKey(token);
+  return !!(k && SURNAMES_ALSO_GIVEN[k]);
+}
 function recognizeSurnameName(name){
   var clean=cleanText(name);
   var tokens=clean.split(" ").filter(function(t){ return !!t; });
@@ -1661,6 +1681,18 @@ function recognizeSurnameName(name){
   }
   var firstGiven=isGivenName(tokens[0]);
   var lastGiven=isGivenName(tokens[tokens.length-1]);
+  var firstSurname=isSurnameAlsoGiven(tokens[0]);
+  var lastSurname=isSurnameAlsoGiven(tokens[tokens.length-1]);
+  /* Cognome che è anche nome proprio: Valentino/Leo e simili.
+     Nome + quel cognome si gira; quel cognome + Nome resta.
+     Entrambe parole cognome/nome proprio: ambiguo, non si tocca. */
+  if(firstGiven && lastSurname && !firstSurname)
+    return {name:tokens.slice(tokens.length-1).concat(tokens.slice(0,tokens.length-1)).join(" "),
+      flipped:true,ambiguous:false};
+  if(firstSurname && lastGiven && !lastSurname)
+    return {name:clean,flipped:false,ambiguous:false};
+  if(firstSurname && lastSurname)
+    return {name:clean,flipped:false,ambiguous:true};
   if(firstGiven && !lastGiven)
     return {name:tokens.slice(tokens.length-1).concat(tokens.slice(0,tokens.length-1)).join(" "),
       flipped:true,ambiguous:false};
@@ -1675,10 +1707,11 @@ function migrateProfileNames(list){
   if(!Array.isArray(list)) return list;
   list.forEach(function(p){
     if(!p || typeof p!=="object") return;
-    if(p.cognomeNome) return;
+    if(p.cognomeNomeV44) return;
     var r=recognizeSurnameName(p.name||"");
     p.name=r.name;
     p.cognomeNome=true;
+    p.cognomeNomeV44=true;
     if(r.ambiguous) p.cognomeNomeAmbiguo=true;
     else delete p.cognomeNomeAmbiguo;
   });
@@ -1734,13 +1767,14 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
     cleanProfiles.push({id:id, name:String(p.name||""),
       matricola:String(p.matricola||""), note:String(p.note||""),
       principale:!!p.principale, cognomeNome:!!p.cognomeNome,
+      cognomeNomeV44:!!p.cognomeNomeV44,
       cognomeNomeAmbiguo:!!p.cognomeNomeAmbiguo,
       ferie:normalizeFerieSettings(p.ferie)});
     if(id!==p.id && entriesByProfile[p.id] && !entriesByProfile[id])
       entriesByProfile[id]=entriesByProfile[p.id];
   });
   if(!cleanProfiles.length)
-    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", principale:true, cognomeNome:true, ferie:normalizeFerieSettings(null)});
+    cleanProfiles.push({id:makeProfileId(), name:"", matricola:"", note:"", principale:true, cognomeNome:true, cognomeNomeV44:true, ferie:normalizeFerieSettings(null)});
   profiles=cleanProfiles;
   Object.keys(entriesByProfile).forEach(function(pid){
     var byDay=entriesByProfile[pid];
@@ -1769,7 +1803,7 @@ if(!entriesByProfile || typeof entriesByProfile!=="object" || Array.isArray(entr
 })();
 (function migrateNamesOnce(){
   var before={};
-  profiles.forEach(function(p){ if(p && !p.cognomeNome) before[p.id]=cleanText(p.name||""); });
+  profiles.forEach(function(p){ if(p && !p.cognomeNomeV44) before[p.id]=cleanText(p.name||""); });
   migrateProfileNames(profiles);
   /* bozza di nome non salvata scritta prima della conversione con
      le stesse parole del nome vecchio: si allinea al nome girato,
@@ -1857,6 +1891,7 @@ function canonicalProfileSnap(p){
   return {id:String(p.id||""), name:String(p.name||""),
     matricola:String(p.matricola||""), note:String(p.note||""),
     principale:!!p.principale, cognomeNome:!!p.cognomeNome,
+    cognomeNomeV44:!!p.cognomeNomeV44,
     cognomeNomeAmbiguo:!!p.cognomeNomeAmbiguo,
     ferie:normalizeFerieSettings(p.ferie)};
 }
@@ -4234,7 +4269,7 @@ function saveSimilarAnyway(){
 }
 function addOperator(){
   var id=makeProfileId();
-  profiles.push({id:id, name:"", matricola:"", note:"", cognomeNome:true, ferie:normalizeFerieSettings(null)});
+  profiles.push({id:id, name:"", matricola:"", note:"", cognomeNome:true, cognomeNomeV44:true, ferie:normalizeFerieSettings(null)});
   entriesByProfile[id]={};
   activeProfileId=id; syncFromActive(); saveProfiles(); saveEntries();
   fillOpFields(); renderOperator(); renderAll();
@@ -4299,7 +4334,7 @@ function deleteOperator(){
   lsSet(LS.altri, periodBeforeAltri);
   if(!profiles.length){
     var id=makeProfileId();
-    profiles.push({id:id, name:"", matricola:"", note:"", cognomeNome:true, ferie:normalizeFerieSettings(null)});
+    profiles.push({id:id, name:"", matricola:"", note:"", cognomeNome:true, cognomeNomeV44:true, ferie:normalizeFerieSettings(null)});
     entriesByProfile[id]={};
   }
   activeProfileId=profiles[0].id; syncFromActive(); saveProfiles(); saveEntries();
@@ -5907,7 +5942,7 @@ function renderSummary(){
    diversi senza motivo */
 function renderTablesVersionLabel(){
   var el=document.getElementById("appVersionInfo");
-  if(el) el.textContent="app v43 del 30 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
+  if(el) el.textContent="app v44 del 30 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
 }
 function renderWeights(){
   var sel=document.getElementById("wPeriod");
@@ -12756,7 +12791,7 @@ function applyImportNow(includeConflicts, p, dr){
       if(p.nomeOrdine==="cognome-nome"){ ap.name=p.name; delete ap.cognomeNomeAmbiguo; }
       else { var recName=recognizeSurnameName(p.name); ap.name=recName.name;
         if(recName.ambiguous) ap.cognomeNomeAmbiguo=true; else delete ap.cognomeNomeAmbiguo; }
-      ap.cognomeNome=true; nameFilled=true;
+      ap.cognomeNome=true; ap.cognomeNomeV44=true; nameFilled=true;
     }
     if(!ap.matricola && p.matricola){ ap.matricola=p.matricola; nameFilled=true; }
     if(!ap.note && p.note){ ap.note=p.note; nameFilled=true; }
