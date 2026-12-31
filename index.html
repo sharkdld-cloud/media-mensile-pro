@@ -99,6 +99,14 @@
   .drivestatus strong{color:var(--ink)}
   .drivestatus.warn{color:var(--neg);font-weight:700;text-align:left}
   .btn.big.import{background:var(--accent-soft);border:2px solid var(--accent);color:var(--ink)}
+  /* Avviso copia vecchia: corto, non bloccante, sopra le sezioni.
+     Si chiude e non torna per 3 giorni; sparisce da solo appena
+     una copia Esporta o Drive riesce. */
+  .copywarn{background:var(--surface);border:2px solid var(--amber);border-radius:14px;padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+  .copywarn p{margin:0 0 10px;font-size:15.5px;line-height:1.4}
+  .copywarn .copywarnbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .copywarn .btn{flex:1 1 170px;min-height:48px;font-size:15.5px;font-weight:800}
+  .transfer{scroll-margin-top:124px}
   .confirmbox.importconfirm{border-color:var(--accent)}
   /* day rows */
   .days{display:flex;flex-direction:column;gap:8px}
@@ -1021,6 +1029,14 @@ nav.tabs{margin-bottom:6px}
     <div class="cell" id="kpiFerieCell" aria-label="Ferie residue: 26"><div class="lab">Ferie residue</div><div class="val" id="kpiFerie">26</div></div>
   </div>
 
+  <div id="copyWarn" class="copywarn hidden" role="status" aria-live="polite">
+    <p id="copyWarnText"></p>
+    <div class="copywarnbtns">
+      <button type="button" class="btn primary" id="btnCopyWarnGo">Vai a Riepilogo</button>
+      <button type="button" class="btn" id="btnCopyWarnClose">Ricordamelo tra 3 giorni</button>
+    </div>
+  </div>
+
   <nav class="tabs" role="tablist" aria-label="Sezioni">
     <button role="tab" aria-selected="true" data-view="giorni">Giorni</button>
     <button role="tab" aria-selected="false" data-view="riepilogo">Riepilogo</button>
@@ -1040,7 +1056,7 @@ nav.tabs{margin-bottom:6px}
   <!-- VIEW: RIEPILOGO -->
   <section id="view-riepilogo" class="hidden">
     <div class="sum-simple" id="sumSimple"></div>
-    <div class="transfer">
+    <div class="transfer" id="copySection">
       <div class="exportcol">
         <button class="btn primary big" id="btnCsv">Esporta</button>
         <p class="lastcopy" id="lastExportInfo">Falla prima di cambiare telefono. Ultima copia: mai</p>
@@ -1076,14 +1092,14 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app v44 del 30 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app v45 del 31 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
       <p id="importConfirmText"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn primary" id="btnImportYes">Sì, importa</button>
-        <button class="btn" id="btnImportOnlyNew">Importa solo i giorni nuovi</button>
+        <button class="btn" id="btnImportOnlyNew">Aggiungi solo turni nuovi</button>
         <button class="btn" id="btnImportNo">Annulla</button>
       </div>
     </div>
@@ -1255,7 +1271,7 @@ var dataVersion = 0;
 /* Controlli di coerenza in tutta l'app: campo Eccedenza, contatori,
    Esporta, Importa, copia Drive, ripristino, cancellazioni e omonimi
    seguono le stesse regole in ogni percorso. */
-var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1" };
+var LS = { entries:"mmpub.entries.v1", tables:"mmpub.tables.v1", buses:"mmpub.buses.v1", busesRef:"mmpub.busesRef.v1", operator:"mmpub.operator.v1", matricola:"mmpub.matricola.v1", pinOld:"mmpub.pin.v1", profiles:"mmpub.profiles.v1", entriesBy:"mmpub.entriesBy.v1", activeProfile:"mmpub.activeProfile.v1", lastExport:"mmpub.lastExport.v1", drive:"mmpub.drive.v1", deleted:"mmpub.deleted.v1", driveDeletedNames:"mmpub.driveDeletedNames.v1", opDraft:"mmpub.opDraft.v1", serverOffset:"mmpub.serverOffset.v1", strdDraft:"mmpub.strdDraft.v1", altri:"mmpub.altri.v1", copyWarn:"mmpub.copyWarn.v1" };
 /* Anteprima con localStorage bloccato: memoria di sessione, dati di
    prova conservati finché la pagina resta aperta, nessun avviso. */
 var lsMemory={};
@@ -1284,7 +1300,7 @@ var baseEntriesBy=null, baseProfiles=null, baseActiveProfileId=null, baseDeleted
    esportazione e nomi eliminati: un salvataggio in una scheda non
    deve sovrascrivere quello appena fatto nell'altra */
 var baseBuses=null, baseTablesJson=null, baseDriveMap=null, baseAltri=null,
-    baseOpDraft=null, baseLastExport=null, baseDriveDeletedNames=null;
+    baseOpDraft=null, baseLastExport=null, baseDriveDeletedNames=null, baseCopyWarn=null;
 function mergeMap3(base, local, stored){
   return merge3(base||{}, local||{}, stored||{}) || {};
 }
@@ -2020,6 +2036,7 @@ baseTablesJson=JSON.stringify(lsGet(LS.tables) || null);
 baseDriveMap=cloneJson(lsGet(LS.drive) || {});
 baseOpDraft=cloneJson(lsGet(LS.opDraft) || {});
 baseLastExport=cloneJson(lsGet(LS.lastExport) || {});
+baseCopyWarn=cloneJson(lsGet(LS.copyWarn) || {});
 baseDriveDeletedNames=(lsGet(LS.driveDeletedNames) || []).slice();
 baseAltri=cloneJson(lsGet(LS.altri) || {});
 var curOperator = activeProfile() ? (activeProfile().name||"") : "";
@@ -5942,7 +5959,7 @@ function renderSummary(){
    diversi senza motivo */
 function renderTablesVersionLabel(){
   var el=document.getElementById("appVersionInfo");
-  if(el) el.textContent="app v44 del 30 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
+  if(el) el.textContent="app v45 del 31 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
 }
 function renderWeights(){
   var sel=document.getElementById("wPeriod");
@@ -7348,6 +7365,7 @@ function lastExportMap(){
   return (v && typeof v==="object" && !Array.isArray(v)) ? v : {};
 }
 function renderLastExport(){
+  renderCopyWarning();
   var el=document.getElementById("lastExportInfo"); if(!el) return;
   var ap=activeProfile();
   var raw=ap ? lastExportMap()[ap.id] : null;
@@ -7375,6 +7393,90 @@ function forgetLastExport(id){
   var map=lastExportMap();
   if(id in map){ delete map[id]; lastExportWrite(map); }
 }
+/* Avviso copia vecchia (v45): se per la persona attiva ci sono
+   giorni inseriti e l'ultima copia, Esporta o Drive, non c'è mai
+   stata oppure è più vecchia di 7 giorni (oltre 7 giorni: a 7
+   giorni esatti niente avviso), un avviso corto e non bloccante
+   dice dove fare la copia. Non cambia nessuna impostazione: con
+   «Ogni mese» o «Solo a mano» la scelta resta com'è e il testo lo
+   dice, senza contraddire. Chiuso con «Ricordamelo tra 3 giorni»
+   non torna per 3 giorni; appena una copia Esporta o Drive riesce
+   sparisce subito (renderLastExport e renderDrive lo ridisegnano).
+   Senza giorni inseriti non disturba. */
+var COPY_WARN_AGE_MS=7*24*60*60*1000;
+function copyWarnMap(){
+  var v=lsGet(LS.copyWarn);
+  return (v && typeof v==="object" && !Array.isArray(v)) ? v : {};
+}
+function copyWarnWrite(map){
+  var stored=copyWarnMap();
+  if(baseCopyWarn===null) baseCopyWarn=cloneJson(stored);
+  map=mergeMap3(baseCopyWarn, map, stored);
+  baseCopyWarn=cloneJson(map);
+  lsSet(LS.copyWarn, map);
+}
+function lastCopyMs(){
+  var ap=activeProfile(); if(!ap) return null;
+  var best=null;
+  var consider=function(raw, fromServer){
+    if(!raw) return;
+    var t=new Date(raw).getTime();
+    if(isNaN(t)) return;
+    /* data scritta qui con orologio sfasato in avanti: riportata
+       all'ora vera come le altre date locali; la data della copia
+       su Drive è ora del server e vale com'è */
+    if(!fromServer) t=effectiveLocalMs(t);
+    if(t>0 && (best===null || t>best)) best=t;
+  };
+  consider(lastExportMap()[ap.id], false);
+  var ds=driveState();
+  consider(ds.last, false);
+  consider(ds.seenModified, true);
+  return best;
+}
+function renderCopyWarning(){
+  var box=document.getElementById("copyWarn");
+  var txt=document.getElementById("copyWarnText");
+  if(!box || !txt) return;
+  var ap=activeProfile();
+  var hasDays=!!ap && Object.keys(entries||{}).some(function(k){
+    return entryHasSomething(k, entries[k]); });
+  if(!hasDays){ box.classList.add("hidden"); return; }
+  var now=correctedNowMs();
+  var last=lastCopyMs();
+  if(last!==null && now-last<=COPY_WARN_AGE_MS){
+    box.classList.add("hidden"); return;
+  }
+  var dismissed=copyWarnMap()[ap.id];
+  var dismissedUntil=dismissed ? new Date(dismissed).getTime() : NaN;
+  if(!isNaN(dismissedUntil) && dismissedUntil>now){
+    box.classList.add("hidden"); return;
+  }
+  var freq=driveState().freq;
+  var head=(last===null)
+    ? "Copia di sicurezza mai fatta: hai giorni inseriti, ma nessuna copia Esporta o su Drive."
+    : "Ultima copia più di 7 giorni fa ("+fmtDriveDate(new Date(last))+"), Esporta o Drive.";
+  var where=" Fai una copia in Riepilogo: «Esporta» oppure «Salva copia su Drive ora».";
+  var freqText=(freq==="month")
+    ? " Hai scelto «Ogni mese» per Drive: la scelta resta così, questo avviso non la cambia."
+    : (freq==="manual")
+    ? " Hai scelto «Solo a mano» per Drive: la scelta resta così, questo avviso non la cambia."
+    : " Consigliata una copia ogni settimana.";
+  txt.textContent=head+where+freqText;
+  box.classList.remove("hidden");
+}
+document.getElementById("btnCopyWarnGo").addEventListener("click",function(){
+  showView("riepilogo");
+  var sec=document.getElementById("copySection");
+  if(sec) sec.scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("btnCopyWarnClose").addEventListener("click",function(){
+  var ap=activeProfile(); if(!ap) return;
+  var map=copyWarnMap();
+  map[ap.id]=new Date(correctedNowMs()+3*24*60*60*1000).toISOString();
+  copyWarnWrite(map);
+  renderCopyWarning();
+});
 /* Nome del file esportato: nome, mese aperto e anno. Accenti e segni
    diventano lettere semplici e trattini bassi; il contenuto del file
    non cambia, quindi Importa lo rilegge come i file vecchi. */
@@ -7905,6 +8007,7 @@ function driveLocalHasData(){
     normalizeFerieSettings(curFerie).configured;
 }
 function renderDrive(){
+  renderCopyWarning();
   var emailEl=document.getElementById("driveEmail");
   var statusEl=document.getElementById("driveStatus");
   if(!emailEl || !statusEl) return;
@@ -12844,7 +12947,7 @@ function applyImportNow(includeConflicts, p, dr){
   var skipped=Object.keys(p.conflicts).length-replaced;
   var warnTail="";
   if(resurrectSkipped) warnTail+=" Giorni cancellati qui non rimessi: "+resurrectSkipped+
-    ". Per farli tornare importa di nuovo e scegli «Sì, sostituisci».";
+    ". Per farli tornare importa di nuovo e scegli «Sostituisci giorni presenti».";
   if(p.outsideCount) warnTail+=" "+p.outsideCount+(p.outsideCount===1?" riga fuori dal 2027 non è stata importata.":" righe fuori dal 2027 non sono state importate.");
   if(p.periodChangeCount) warnTail+=" Periodo cambiato: "+p.periodChangeCount+(p.periodChangeCount===1?" giorno.":" giorni.");
   if(!added && !replaced && !removed){
@@ -13139,7 +13242,7 @@ function startImport(text){
   if(invalidFerieCount){
     warnings.push("ATTENZIONE — Impostazioni Ferie non valide nel file: non importate."); importedFerie="";
   } else if(importedFerie && normalizeFerieSettings(curFerie).configured && importedFerie!==ferieSettingsKey(curFerie)){
-    warnings.push("ATTENZIONE — Impostazioni Ferie diverse da quelle attuali: con «Sì, sostituisci» vengono sostituite.");
+    warnings.push("ATTENZIONE — Impostazioni Ferie diverse da quelle attuali: vengono sostituite solo con «Sostituisci giorni presenti».");
   }
   if(invalidDeletedCount){
     warnings.push("ATTENZIONE — "+invalidDeletedCount+
@@ -13187,8 +13290,10 @@ function startImport(text){
        cancellato qui torna solo se la persona conferma, mai in
        silenzio */
     warnings.push("ATTENZIONE — "+resurrectCount+(resurrectCount===1?" giorno cancellato qui è presente":" giorni cancellati qui sono presenti")+
-      (pendingDriveRestore ? " nella copia Drive: ripristinando " : " nel file: importando ")+
-      (resurrectCount===1?"torna":"tornano")+".");
+      (pendingDriveRestore
+        ? " nella copia Drive: ripristinando "+(resurrectCount===1?"torna":"tornano")+"."
+        : " nel file: "+(resurrectCount===1?"torna":"tornano")+
+          " solo con «Sostituisci giorni presenti»."));
   }
   if(!valid && !Object.keys(importedDeleted).length && !importedFerie){
     if(warnings.length){
@@ -13257,17 +13362,44 @@ function startImport(text){
                  text:text, version:dataVersion};
   var nFresh=Object.keys(fresh).length, nConf=Object.keys(conflicts).length;
   var nDelete=Object.keys(deleteApply).length;
-  if(!nConf && !warnings.length && !nDelete && !localOnly.length){ finishImport(false); return; }
+  /* Importa da file (v45): la conferma c'è sempre prima di scrivere,
+     anche con soli giorni nuovi e stesso nome, con tre scelte corte:
+     «Sostituisci giorni presenti» (i giorni importati vanno a
+     sostituire quelli già presenti per le stesse date della persona
+     attiva, non si aggiungono soltanto; si tolgono anche i giorni
+     cancellati nel file), «Aggiungi solo turni nuovi» (solo date
+     vuote, giorni presenti intatti) e «Annulla» (tutto intatto).
+     I conteggi sono detti in chiaro. Restano gli avvisi già
+     esistenti (nome diverso, matricola diversa, righe fuori dal
+     2027, turni non trovati...), detti una volta sola in questa
+     stessa conferma. Il ripristino da Drive non cambia: lì la
+     conferma è già stata data («Sì, ripristina») e restano le sue
+     protezioni e le sue scritte. */
+  var manualImport=!pendingDriveRestore;
+  if(!manualImport && !nConf && !warnings.length && !nDelete && !localOnly.length){ finishImport(false); return; }
   var parts=warnings.slice();
-  if(nFresh) parts.push("Giorni nuovi da importare: "+nFresh+".");
+  if(manualImport){
+    var whoImport=curOperator ? "«"+curOperator+"»" : "questa persona";
+    var nImportDays=nFresh+nConf+same;
+    parts.push("Importare "+nImportDays+" "+giorniWord(nImportDays)+" per "+whoImport+"?");
+    parts.push("«Sostituisci giorni presenti»: i giorni importati vanno a sostituire quelli già presenti per le stesse date di "+
+      whoImport+" (presenti diversi: "+nConf+"), più i nuovi: "+nFresh+". "+
+      "I giorni di altre date restano.");
+    parts.push("«Aggiungi solo turni nuovi»: inserisce solo le date vuote (nuovi: "+nFresh+
+      ") e lascia intatti i giorni già presenti.");
+    parts.push("«Annulla» lascia tutto intatto.");
+  }
+  if(!manualImport && nFresh) parts.push("Giorni nuovi da importare: "+nFresh+".");
   if(same) parts.push("Giorni già uguali: "+same+".");
-  if(nConf){
+  if(nConf && !manualImport){
     var fc=parseImportDate(firstConflict);
     var fcLabel=fc ? (fc.day+" "+MONTHS[fc.month].n.toLowerCase()) : firstConflict;
     parts.push("Giorni diversi già presenti: "+nConf+" ("+fcLabel+").");
   }
   if(nDelete){
-    parts.push("Giorni cancellati nella copia da togliere anche qui: "+nDelete+".");
+    parts.push(manualImport
+      ? "Giorni cancellati nel file: "+nDelete+". Si tolgono solo con «Sostituisci giorni presenti»."
+      : "Giorni cancellati nella copia da togliere anche qui: "+nDelete+".");
   }
   if(localOnly.length){
     parts.push("Giorni presenti qui ma non nella copia Drive: "+localOnly.length+
@@ -13278,9 +13410,13 @@ function startImport(text){
     parts.push("Nessun giorno nuovo da importare.");
   }
   document.getElementById("importConfirmText").textContent=parts.join("\n\n");
-  document.getElementById("btnImportYes").textContent=(nConf||nDelete||(importedFerie&&normalizeFerieSettings(curFerie).configured&&importedFerie!==ferieSettingsKey(curFerie)))? "Sì, sostituisci" : "Sì, importa";
+  document.getElementById("btnImportYes").textContent=manualImport
+    ? "Sostituisci giorni presenti"
+    : ((nConf||nDelete||(importedFerie&&normalizeFerieSettings(curFerie).configured&&importedFerie!==ferieSettingsKey(curFerie)))? "Sì, sostituisci" : "Sì, importa");
   document.getElementById("btnImportYes").classList.remove("hidden");
-  document.getElementById("btnImportOnlyNew").classList.toggle("hidden", !(nConf||nDelete||(importedFerie&&normalizeFerieSettings(curFerie).configured&&importedFerie!==ferieSettingsKey(curFerie))));
+  /* da file le tre scelte ci sono sempre; da Drive «solo nuovi»
+     compare solo quando c'è qualcosa da proteggere, come prima */
+  document.getElementById("btnImportOnlyNew").classList.toggle("hidden", !manualImport && !(nConf||nDelete||(importedFerie&&normalizeFerieSettings(curFerie).configured&&importedFerie!==ferieSettingsKey(curFerie))));
   document.getElementById("btnImportNo").textContent="Annulla";
   var box=document.getElementById("importConfirm");
   box.classList.remove("hidden");
@@ -13366,6 +13502,7 @@ function reloadExternalState(){
   baseDriveMap=cloneJson(lsGet(LS.drive) || {});
   baseOpDraft=cloneJson(lsGet(LS.opDraft) || {});
   baseLastExport=cloneJson(lsGet(LS.lastExport) || {});
+  baseCopyWarn=cloneJson(lsGet(LS.copyWarn) || {});
   baseDriveDeletedNames=(lsGet(LS.driveDeletedNames) || []).slice();
   var storedAltri=lsGet(LS.altri);
   if(storedAltri && typeof storedAltri==="object" && !Array.isArray(storedAltri))
