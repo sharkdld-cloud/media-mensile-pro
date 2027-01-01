@@ -925,11 +925,22 @@
     .feriefields input[type="number"],.feriefields select{height:44px;min-height:44px;padding:4px 2px;font-size:15px;border-radius:8px}
   }
   /* Fluidita scorrimento dito: i giorni fuori schermo non vengono disegnati finche non servono. */
-  .day{content-visibility:auto;contain-intrinsic-size:auto 398px}
-  @media (min-width:360px){.day{contain-intrinsic-size:auto 390px}}
-  @media (min-width:640px){.day{contain-intrinsic-size:auto 277px}}
-  @media (min-width:760px){.day{contain-intrinsic-size:auto 284px}}
-  @media (min-width:860px){.day{contain-intrinsic-size:auto 240px}}
+  .day{content-visibility:auto;contain-intrinsic-size:auto 397.7px}
+  @media (min-width:360px){.day{contain-intrinsic-size:auto 389.7px}}
+  @media (min-width:640px){.day{contain-intrinsic-size:auto 277.4px}}
+  @media (min-width:760px){.day{contain-intrinsic-size:auto 284.3px}}
+  @media (min-width:860px){.day{contain-intrinsic-size:auto 240.3px}}
+  /* Scheda OGGI: il badge nella colonna data la rende più alta delle
+     altre (cellulare +11px circa, computer +16px circa). La stima
+     dell'altezza fuori vista deve essere la sua vera, altrimenti al
+     ridisegno si restringe alla stima delle altre e la pagina salta
+     selezionando un giorno vicino a oggi. Solo stima: a video la
+     scheda resta identica. */
+  .day.today{contain-intrinsic-size:auto 409.2px}
+  @media (min-width:360px){.day.today{contain-intrinsic-size:auto 401.2px}}
+  @media (min-width:640px){.day.today{contain-intrinsic-size:auto 292.9px}}
+  @media (min-width:760px){.day.today{contain-intrinsic-size:auto 299.8px}}
+  @media (min-width:860px){.day.today{contain-intrinsic-size:auto 255.8px}}
   /* Elenco aperto: niente contenimento, altrimenti il pannello che esce dalla casella viene tagliato. */
   .day:has(.turnopanel:not(.hidden)),.day:has(.bussuggest:not(.hidden)){content-visibility:visible}
 </style>
@@ -1092,7 +1103,7 @@ nav.tabs{margin-bottom:6px}
         <li><strong>Data:</strong> nel 2027 l'app si apre da sola sul giorno di oggi (prima del 2027 sul 1° gennaio, dopo sul 31 dicembre). Se si apre su un giorno sbagliato, controlla che sull'apparecchio data, ora e fuso orario siano automatici, poi chiudi e riapri.</li>
         <li><strong>Privacy:</strong> i giorni restano su questo apparecchio; la copia su Drive va solo sul tuo Drive. <a href="assets/privacy.html">Leggi la pagina privacy</a>.</li>
         <li><strong>Aggiornamento e cache:</strong> per vedere l'ultima versione chiudi e riapri l'app; sul computer ricarica con Ctrl+F5. Non cancellare i <strong>dati del sito</strong> senza prima aver fatto Esporta o la copia su Drive: i giorni inseriti stanno sull'apparecchio e si perderebbero.</li>
-        <li><strong>Versione:</strong> <span id="appVersionInfo">app v45 del 31 dicembre 2026 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
+        <li><strong>Versione:</strong> <span id="appVersionInfo">app v46 del 1 gennaio 2027 · Tabelle 1</span>. Se un collega vede una versione diversa, chiudete e riaprite l'app prima di confrontare i conti.</li>
       </ul>
     </details>
     <div id="importConfirm" class="confirmbox importconfirm hidden">
@@ -5959,7 +5970,7 @@ function renderSummary(){
    diversi senza motivo */
 function renderTablesVersionLabel(){
   var el=document.getElementById("appVersionInfo");
-  if(el) el.textContent="app v45 del 31 dicembre 2026 \u00b7 Tabelle "+tablesVersion;
+  if(el) el.textContent="app v46 del 1 gennaio 2027 \u00b7 Tabelle "+tablesVersion;
 }
 function renderWeights(){
   var sel=document.getElementById("wPeriod");
@@ -6002,6 +6013,7 @@ function focusSelectSuppressed(){ return monoNow()<suppressFocusSelectUntil; }
    rapidi, Periodo, autobus) la pagina resta ferma su quel giorno, non
    torna a quello sopra o sotto. Cambiando mese il giorno ricordato non
    c'è più e non si corregge niente, come prima. */
+var renderAnchorSeq=0;
 function renderAll(preserveTyped){
   try{ renderFerieCounter(); }catch(err){}
   var list=document.getElementById("dayList");
@@ -6053,6 +6065,28 @@ function renderAll(preserveTyped){
     if(el){
       var delta=el.getBoundingClientRect().top-anchorTop;
       if(delta) scrollHostBy(el,delta);
+      /* Ri-ancoraggio dopo l'assestamento: le schede fuori vista
+         hanno un'altezza stimata (content-visibility) e quella vera
+         si sa solo dopo qualche frame; se nel frattempo il giorno
+         ricordato si è spostato, lo si rimette dov'era. Solo se lo
+         scroll non si è già mosso da solo (utente o browser): in
+         quel caso non si tira indietro la pagina. Un ridisegno più
+         recente annulla questo controllo. */
+      var seq=++renderAnchorSeq;
+      var host0=scrollHostFor(el);
+      var yAfter=host0?host0.scrollTop:window.scrollY;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        if(seq!==renderAnchorSeq) return;
+        var g=document.getElementById("view-giorni");
+        if(!g||g.classList.contains("hidden")) return;
+        var el2=document.getElementById(anchorId);
+        if(!el2) return;
+        var host2=scrollHostFor(el2);
+        var yNow=host2?host2.scrollTop:window.scrollY;
+        if(Math.abs(yNow-yAfter)>2) return;
+        var delta2=el2.getBoundingClientRect().top-anchorTop;
+        if(Math.abs(delta2)>2&&Math.abs(delta2)<=60) scrollHostBy(el2,delta2);
+      }); });
     }
   }
   if(focusSel){
